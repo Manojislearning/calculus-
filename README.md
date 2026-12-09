@@ -1,0 +1,39 @@
+# Delta: Calculus Quest
+
+A Duolingo-style game for learning the core of calculus on an Android phone.
+
+## What it teaches
+
+Six short units on a path. Each unit unlocks the next.
+
+| Unit | Topic | You learn |
+| --- | --- | --- |
+| Warm-up | Functions and powers | slope of a line, power rules |
+| 1 | Limits | plug in, factor 0/0, limits at infinity, sin x / x |
+| 2 | Derivative = slope | secant to tangent, speed |
+| 3 | Derivative rules | power rule, sin/cos/eˣ/ln x, product, chain |
+| 4 | Max and min | f′(x) = 0, second-derivative test |
+| 5 | Integrals | area under a curve, reverse power rule, definite integrals |
+
+## How it teaches
+
+- **Intuition first:** every unit opens with a moving graph you drag (secant turning into a tangent, rectangles filling an area).
+- **Active recall:** short questions of four kinds: multiple choice, true/false, typed numbers and tap-the-tiles.
+- **Instant feedback:** every answer shows a one-line reason.
+- **No hearts:** a wrong answer comes back at the end of the lesson instead of ending it.
+- **Spaced review:** the Practice tab mixes all open units and picks the ones you missed more often.
+- **Fresh numbers every time:** questions are generated, so you can't memorise answers.
+- **After the game:** the Notes tab has the full rule book and a paper practice sheet with answers.
+
+## Play on Android
+
+1. Open the GitHub Pages link in Chrome.
+2. Tap the menu (⋮), then **Add to Home screen** or **Install app**.
+3. It opens full-screen like an app and works offline after the first visit.
+
+Progress (XP, streak, crowns) is saved on the phone.
+
+## Files
+
+- `index.html`: the whole game
+- `manifest.webmanifest`, `sw.js`, `icon-*.png`: install and offline support

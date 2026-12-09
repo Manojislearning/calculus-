@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Delta: Calculus Quest</title>
+<meta name="claude:search" content="A Duolingo-style game for learning calculus on a phone. Players follow a path of six short units from functions and limits to derivatives, maxima and minima and integrals, with moving graphs, quick questions, XP, a daily streak, a timed lightning round and a notes page with a printable practice sheet. A friendly triangle mascot called Delta cheers you on.">
+<meta name="theme-color" content="#ff7a1a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful coach, short sentences, never scolding
+   IDEA: a trail map of stepping stones, like a board game, with Delta (a triangle) as guide
+   PICTURE: the path itself, plus live graphs you drag in each lesson
+   COLOUR+TYPE: warm orange lead, ink, green for right, coral for wrong; Nunito rounded
+   LAYOUT: phone-first single column, top stats bar, bottom tab bar, full-screen lessons */
+:root{color-scheme:light dark;--bg:light-dark(#fff8ef,#17130f);--card:light-dark(#ffffff,#231d17);--ink:light-dark(#2b2118,#f6ede2);--mute:light-dark(#8a7a6a,#b3a493);--line:light-dark(#f0e2d0,#3a3028);--or:#ff7a1a;--or2:#e05f00;--ok:#3cb44a;--ok2:#2a8f36;--no:#ef4f4f;--no2:#c73535;--sky:#2f8fd8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+sup{font-size:.68em;line-height:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn{all:unset;box-sizing:border-box;display:block;text-align:center;cursor:pointer;font-weight:900;font-size:17px;letter-spacing:.02em;padding:14px 18px;border-radius:16px;background:var(--or);color:#fff;box-shadow:0 5px 0 var(--or2);min-height:52px;width:100%}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--or2)}
+.btn:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn.ok{background:var(--ok);box-shadow:0 5px 0 var(--ok2)}.btn.no{background:var(--no);box-shadow:0 5px 0 var(--no2)}
+.btn[disabled]{background:var(--line);box-shadow:0 5px 0 var(--line);color:var(--mute);cursor:default}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:2px solid var(--line)}
+#top .logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px;margin-right:auto}
+.stat{display:flex;align-items:center;gap:4px;font-weight:900}
+.stat svg{width:22px;height:22px}
+#goal{width:30px;height:30px}
+main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+#tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:4px;background:var(--card);border-top:2px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+#tabs button{all:unset;cursor:pointer;flex:1;max-width:170px;text-align:center;padding:8px 4px;border-radius:12px;font-weight:800;font-size:13px;color:var(--mute);min-height:44px}
+#tabs button svg{display:block;margin:0 auto 2px;width:26px;height:26px}
+#tabs button[aria-current=true]{color:var(--or);background:color-mix(in srgb,var(--or) 12%,transparent)}
+#tabs button:focus-visible{outline:3px solid var(--sky)}
+</style>
+<header id="top">
+  <div class="logo"><svg width="30" height="28" viewBox="0 0 60 56" aria-hidden="true"><path d="M30 3 57 52H3Z" fill="#ff7a1a" stroke="#e05f00" stroke-width="4" stroke-linejoin="round"/><circle cx="23" cy="36" r="4" fill="#fff"/><circle cx="37" cy="36" r="4" fill="#fff"/><circle cx="24" cy="37" r="2" fill="#2b2118"/><circle cx="38" cy="37" r="2" fill="#2b2118"/></svg>Delta</div>
+  <div class="stat" title="Day streak"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9Z" fill="#ff7a1a"/></svg><span id="streak">0</span></div>
+  <div class="stat" title="Total XP"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7Z" fill="#f6b800"/></svg><span id="xp">0</span></div>
+  <svg id="goal" viewBox="0 0 36 36" aria-label="Daily goal"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="goalArc" cx="18" cy="18" r="15" fill="none" stroke="var(--ok)" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 100" transform="rotate(-90 18 18)" pathLength="100"/></svg>
+</header>
+
+<style>
+.hello{display:flex;gap:12px;align-items:center;margin:18px 0 6px}
+.bubble{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-size:15px;position:relative}
+.bubble::before{content:"";position:absolute;left:-9px;top:50%;width:14px;height:14px;background:var(--card);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateY(-50%) rotate(45deg)}
+.unit{margin:26px 0 8px;border-radius:18px;padding:14px 16px;color:#fff;background:var(--uc);box-shadow:0 5px 0 color-mix(in srgb,var(--uc) 70%,#000)}
+.unit small{display:block;opacity:.9;font-size:13px;font-weight:800}
+.unit h2{font-size:21px}
+.unit p{margin:4px 0 0;font-size:14px;opacity:.95}
+.path{position:relative;height:150px}
+.node{all:unset;cursor:pointer;position:absolute;top:22px;width:84px;height:78px;border-radius:50%;background:var(--uc);box-shadow:0 8px 0 color-mix(in srgb,var(--uc) 65%,#000);display:grid;place-items:center;transition:transform .15s}
+.node:active{transform:translateY(5px);box-shadow:0 3px 0 color-mix(in srgb,var(--uc) 65%,#000)}
+.node:focus-visible{outline:4px solid var(--sky);outline-offset:4px}
+.node svg{width:40px;height:40px}
+.node.lock{background:var(--line);box-shadow:0 8px 0 color-mix(in srgb,var(--line) 70%,#000);cursor:default}
+.node .crowns{position:absolute;bottom:-34px;left:50%;transform:translateX(-50%);display:flex;gap:2px}
+.node .crowns i{width:14px;height:10px;background:var(--line);clip-path:polygon(0 100%,0 20%,25% 60%,50% 0,75% 60%,100% 20%,100% 100%)}
+.node .crowns i.on{background:#f6b800}
+.start{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--card);border:2px solid var(--line);color:var(--uc);font-size:12px;font-weight:900;padding:2px 10px;border-radius:10px;white-space:nowrap;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-5px)}}
+</style>
+<main>
+<section id="vLearn">
+  <div class="hello"><div id="mascot1"></div><div class="bubble" id="hi">Tap the glowing stone to start. Five minutes is enough.</div></div>
+  <div id="map"></div>
+</section>
+
+<style>
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin-top:18px}
+.panel h2{font-size:22px;margin-bottom:6px}
+.panel p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.best{font-size:14px;color:var(--mute);margin-top:10px;text-align:center}
+.notes h3{font-size:18px;margin:18px 0 8px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;font-size:16px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.rule b{font-weight:900}
+.sheet ol{padding-left:22px;margin:8px 0}
+.sheet li{margin:8px 0}
+.sheet .a{color:var(--ok2);font-weight:900}
+:root[data-theme=dark] .sheet .a{color:#7bd987}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sheet .a{color:#7bd987}}
+.sheet.noans .a{display:none}
+</style>
+<section id="vPractice" class="hide">
+  <div class="panel"><h2>Mixed review</h2><p>10 questions from every unit you've opened. Delta picks the ones you missed before more often.</p><button class="btn" id="goMix">Start review</button></div>
+  <div class="panel"><h2>Lightning round</h2><p>60 seconds. Answer as many as you can. Wrong answers just cost time.</p><button class="btn" id="goBolt" style="background:var(--sky);box-shadow:0 5px 0 #1f6aa3">Start 60 s</button><div class="best" id="best"></div></div>
+  <div class="panel"><h2>Sound</h2><p>Little sounds and a buzz for right and wrong answers.</p><button class="btn ghost" id="snd">Sound: on</button></div>
+</section>
+
+<section id="vNotes" class="hide notes">
+  <div class="panel">
+    <h2>Your rule book</h2>
+    <p>Everything the game teaches, on one screen. Keep it open while you practise on paper.</p>
+    <h3>Powers</h3>
+    <div class="rule"><span>x<sup>a</sup>·x<sup>b</sup></span><b>x<sup>a+b</sup></b></div>
+    <div class="rule"><span>(x<sup>a</sup>)<sup>b</sup></span><b>x<sup>ab</sup></b></div>
+    <div class="rule"><span>1/x<sup>n</sup></span><b>x<sup>−n</sup></b></div>
+    <div class="rule"><span>√x</span><b>x<sup>1/2</sup></b></div>
+    <h3>Limits</h3>
+    <div class="rule"><span>Can you plug in?</span><b>Do it</b></div>
+    <div class="rule"><span>Got 0/0?</span><b>Factor and cancel</b></div>
+    <div class="rule"><span>x → ∞</span><b>Compare top powers</b></div>
+    <div class="rule"><span>sin x / x, x → 0</span><b>1</b></div>
+    <h3>Derivatives</h3>
+    <div class="rule"><span>x<sup>n</sup></span><b>n·x<sup>n−1</sup></b></div>
+    <div class="rule"><span>constant</span><b>0</b></div>
+    <div class="rule"><span>sin x</span><b>cos x</b></div>
+    <div class="rule"><span>cos x</span><b>−sin x</b></div>
+    <div class="rule"><span>e<sup>x</sup></span><b>e<sup>x</sup></b></div>
+    <div class="rule"><span>ln x</span><b>1/x</b></div>
+    <div class="rule"><span>u·v</span><b>u′v + uv′</b></div>
+    <div class="rule"><span>f(g(x))</span><b>f′(g(x))·g′(x)</b></div>
+    <h3>Using derivatives</h3>
+    <div class="rule"><span>Turning point</span><b>f′(x) = 0</b></div>
+    <div class="rule"><span>f″ &gt; 0 there</span><b>minimum</b></div>
+    <div class="rule"><span>f″ &lt; 0 there</span><b>maximum</b></div>
+    <div class="rule"><span>ax²+bx+c turns at</span><b>x = −b/(2a)</b></div>
+    <h3>Integrals</h3>
+    <div class="rule"><span>∫x<sup>n</sup> dx</span><b>x<sup>n+1</sup>/(n+1) + C</b></div>
+    <div class="rule"><span>∫cos x dx</span><b>sin x + C</b></div>
+    <div class="rule"><span>∫e<sup>x</sup> dx</span><b>e<sup>x</sup> + C</b></div>
+    <div class="rule"><span>∫1/x dx</span><b>ln|x| + C</b></div>
+    <div class="rule"><span>∫<sub>a</sub><sup>b</sup> f dx</span><b>F(b) − F(a)</b></div>
+  </div>
+  <div class="panel sheet noans" id="sheet">
+    <h2>Paper practice sheet</h2>
+    <p>Fresh questions from the units you've opened. Solve them in a notebook, then check.</p>
+    <div id="sheetBody"></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" id="newSheet">New sheet</button><button class="btn" id="showAns">Show answers</button></div>
+  </div>
+  <div class="panel"><h2>After this game</h2><p style="margin:0">For the IGNOU BMTC131 exam you'll also meet curve tracing, continuity proofs, mean value theorems, Taylor series and arc length. This game gives you the base those build on.</p></div>
+</section>
+</main>
+
+<nav id="tabs">
+  <button data-v="vLearn" aria-current="true"><svg viewBox="0 0 24 24"><path d="M4 20c4-1 4-5 8-6s4-5 8-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="4" cy="20" r="2" fill="currentColor"/><circle cx="12" cy="14" r="2" fill="currentColor"/><circle cx="20" cy="8" r="2" fill="currentColor"/></svg>Path</button>
+  <button data-v="vPractice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7Z" fill="currentColor"/></svg>Practice</button>
+  <button data-v="vNotes"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 10h8M8 14h8M8 18h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Notes</button>
+</nav>
+
+<style>
+#lesson{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.lhead{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.x{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--mute)}
+.x:focus-visible{outline:3px solid var(--sky)}
+.bar{flex:1;height:16px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:9px;transition:width .35s;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.combo{font-weight:900;color:var(--or);min-width:52px;text-align:right}
+.lbody{flex:1;overflow-y:auto;padding:4px 18px 18px;max-width:560px;width:100%;margin:0 auto}
+.kind{font-size:14px;font-weight:900;color:var(--mute);margin:6px 0 4px}
+.q{font-size:clamp(21px,5.6vw,26px);font-weight:800;line-height:1.3;margin:0 0 18px}
+.q .m{white-space:nowrap}
+.ch{display:grid;gap:10px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:14px 16px;font-size:19px;font-weight:800;min-height:56px;display:flex;align-items:center}
+.opt:focus-visible{outline:3px solid var(--sky)}
+.opt.sel{border-color:var(--sky);background:color-mix(in srgb,var(--sky) 12%,var(--card))}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.bad{border-color:var(--no);background:color-mix(in srgb,var(--no) 12%,var(--card))}
+.tf{grid-template-columns:1fr 1fr}
+.tf .opt{justify-content:center}
+.slot{min-height:64px;border-bottom:3px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;margin-bottom:16px}
+.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tile{all:unset;cursor:pointer;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:12px;padding:8px 14px;font-size:21px;font-weight:900;min-width:44px;min-height:44px;box-sizing:border-box;text-align:center}
+.tile.used{visibility:hidden}
+.tile:focus-visible{outline:3px solid var(--sky)}
+.disp{font-size:30px;font-weight:900;text-align:center;min-height:56px;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:8px;margin-bottom:12px;letter-spacing:.04em}
+.disp:empty::before{content:"type your answer";color:var(--mute);font-size:17px;font-weight:700;letter-spacing:0;line-height:38px}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pad button{all:unset;cursor:pointer;text-align:center;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;font-size:22px;font-weight:900;min-height:50px;line-height:44px}
+.pad button:active{transform:translateY(2px)}
+.foot{padding:14px 18px calc(16px + env(safe-area-inset-bottom));border-top:2px solid var(--line);background:var(--bg);transition:background .2s}
+.foot>*{max-width:560px;margin-left:auto;margin-right:auto}
+.foot.good{background:color-mix(in srgb,var(--ok) 18%,var(--bg))}
+.foot.bad{background:color-mix(in srgb,var(--no) 15%,var(--bg))}
+.fb{display:none;margin-bottom:12px}
+.foot.good .fb,.foot.bad .fb{display:block}
+.fb h3{font-size:20px;margin-bottom:2px}
+.foot.good h3{color:var(--ok2)}.foot.bad h3{color:var(--no2)}
+:root[data-theme=dark] .foot.good h3{color:#7bd987}
+.fb p{margin:0;font-size:15px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
+.card h2{font-size:24px;margin-bottom:8px}
+.card p{margin:0 0 10px}
+.fig{position:relative;height:230px;margin:6px 0 4px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.slider{width:100%;accent-color:var(--or);height:36px}
+.readout{font-weight:900;text-align:center;font-size:17px}
+.ex{background:color-mix(in srgb,var(--or) 10%,var(--card));border-radius:12px;padding:10px 12px;font-size:16px}
+.done{text-align:center;padding-top:20px}
+.done h2{font-size:30px;margin:12px 0 6px}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.tiles3 div{border:2px solid var(--line);border-radius:14px;padding:10px 4px;background:var(--card)}
+.tiles3 b{display:block;font-size:24px}
+.tiles3 small{color:var(--mute);font-size:13px}
+.timer{font-weight:900;color:var(--sky);min-width:52px;text-align:right}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s ease-out}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .25s 2}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:30}
+</style>
+<div id="lesson" class="hide">
+  <div class="lhead"><button class="x" id="quit" aria-label="Quit lesson"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="bar"><i id="prog"></i></div><div class="combo" id="combo"></div></div>
+  <div class="lbody" id="lbody"></div>
+  <div class="foot" id="foot"><div class="fb" id="fb"></div><button class="btn" id="act" disabled>Check</button></div>
+</div>
+<canvas id="conf"></canvas>
+
+<script>
+{
+/* ---------- tiny helpers ---------- */
+const $=s=>document.querySelector(s);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let v=0;while(!v)v=ri(a,b);return v};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const frac=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?String(n):n+'/'+d};
+const neg=s=>String(s).replace(/-/g,'−');
+const sp=(s)=>`<span class="m">${s}</span>`;
+const pw=(n)=>n===1?'x':`x<sup>${neg(n)}</sup>`;
+const term=(c,n,first)=>{if(c===0)return'';const s=c<0?'−':(first?'':'+');const a=Math.abs(c);const body=n===0?String(a):(a===1?'':a)+pw(n);return (first?(c<0?'−':''):' '+s+' ')+body};
+const poly=cs=>{let out='',first=true;cs.forEach(([c,n])=>{const t=term(c,n,first);if(t){out+=t;first=false}});return out||'0'};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+
+/* ---------- saved progress ---------- */
+const KEY='delta-calc-v1';
+let S={xp:0,crowns:[0,0,0,0,0,0],seen:[0,0,0,0,0,0],streak:0,last:'',day:'',dayXp:0,weak:{},best:0,sound:1};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(S.day!==today()){S.day=today();S.dayXp=0}
+const GOAL=30;
+
+/* ---------- mascot ---------- */
+const delta=(mood='happy',size=64)=>`<svg width="${size}" height="${size*.93}" viewBox="0 0 60 56" aria-hidden="true"><path d="M30 3 57 52H3Z" fill="#ff7a1a" stroke="#e05f00" stroke-width="4" stroke-linejoin="round"/><circle cx="23" cy="34" r="5" fill="#fff"/><circle cx="37" cy="34" r="5" fill="#fff"/><circle cx="24" cy="35" r="2.6" fill="#2b2118"/><circle cx="38" cy="35" r="2.6" fill="#2b2118"/>${mood==='happy'?'<path d="M24 43q6 6 12 0" stroke="#2b2118" stroke-width="2.6" fill="none" stroke-linecap="round"/>':mood==='oops'?'<path d="M25 46q5-4 10 0" stroke="#2b2118" stroke-width="2.6" fill="none" stroke-linecap="round"/>':'<circle cx="30" cy="45" r="3.4" fill="#2b2118"/>'}</svg>`;
+$('#mascot1').innerHTML=delta('happy',62);
+
+/* ---------- units, learn cards and question makers ---------- */
+const U=[
+{t:'Warm-up',s:'Functions and powers',c:'#ff7a1a',d:'Slopes of lines and the power rules calculus leans on.',
+ cards:[{h:'Lines and slope',p:'A function is a machine: put x in, get f(x) out. For a line y = mx + c, the number m is the <b>slope</b>: how much y rises when x goes up by 1. Drag to change m.',v:'line'},
+        {h:'Power rules you will need',p:'These four come up in every calculus problem.',ex:'x<sup>a</sup>·x<sup>b</sup> = x<sup>a+b</sup><br>(x<sup>a</sup>)<sup>b</sup> = x<sup>ab</sup><br>1/x<sup>n</sup> = x<sup>−n</sup><br>√x = x<sup>1/2</sup>'}],
+ g:[()=>{const a=nz(-5,6),b=ri(-9,9),n=ri(-3,5);return{type:'num',k:'u0a',q:`f(x) = ${sp(poly([[a,1],[b,0]]))}.<br>What is f(${neg(n)})?`,ans:a*n+b,why:`Put x = ${neg(n)} in: ${neg(a)}·(${neg(n)}) ${b<0?'−':'+'} ${Math.abs(b)} = ${neg(a*n+b)}.`}},
+    ()=>{const m=nz(-7,8),c=ri(-9,9);return{type:'num',k:'u0b',q:`What is the slope of ${sp('y = '+poly([[m,1],[c,0]]))}?`,ans:m,why:`In y = mx + c the slope is the number in front of x: ${neg(m)}.`}},
+    ()=>{const a=ri(2,7),b=ri(2,7);return{type:'num',k:'u0c',q:`${sp(pw(a)+' · '+pw(b)+' = x<sup>?</sup>')}`,ans:a+b,why:`Multiplying same base: add the powers. ${a} + ${b} = ${a+b}.`}},
+    ()=>{const n=ri(2,6);return{type:'num',k:'u0d',q:`Write ${sp('1/'+pw(n))} as x<sup>?</sup>`,ans:-n,why:`Dividing by x<sup>${n}</sup> is the same as x<sup>−${n}</sup>.`}},
+    ()=>({type:'mc',k:'u0e',q:`${sp('√x')} is the same as…`,ch:['x<sup>1/2</sup>','x<sup>2</sup>','x<sup>−2</sup>','2x'],ans:0,why:'A square root is the power ½.'}),
+    ()=>{const a=ri(2,5),b=ri(2,5),tr=Math.random()<.5;return{type:'tf',k:'u0f',q:`True or false: ${sp('(x<sup>'+a+'</sup>)<sup>'+b+'</sup> = x<sup>'+(tr?a*b:a+b)+'</sup>')}`,ans:tr?0:1,why:`Power of a power: multiply. ${a}·${b} = ${a*b}, so it is x<sup>${a*b}</sup>.`}},
+    ()=>{const m=nz(-4,4);const up=m>0;return{type:'mc',k:'u0g',q:`The line ${sp('y = '+poly([[m,1],[ri(-5,5),0]]))} is…`,ch:['going up (increasing)','going down (decreasing)','flat'],ans:up?0:1,why:`Slope ${neg(m)} is ${up?'positive, so the line goes up':'negative, so the line goes down'} from left to right.`}}]},
+{t:'Unit 1',s:'Limits',c:'#2f8fd8',d:'What value a function heads towards.',
+ cards:[{h:'Getting close',p:'A <b>limit</b> asks: as x gets closer to a number, what value does f(x) head towards? It works even if f has a hole there. Slide x towards 2 and watch the value.',v:'limit'},
+        {h:'Three tricks',p:'Most limit questions fall to one of these.',ex:'1. Plug the number in if you can.<br>2. Got 0/0? Factor and cancel.<br>3. x → ∞? Compare the highest powers.'}],
+ g:[()=>{const k=ri(-3,3),a=nz(-3,3),b=ri(-5,5),c=ri(-6,6);return{type:'num',k:'u1a',q:`${sp('lim<sub>x→'+neg(k)+'</sub> ('+poly([[a,2],[b,1],[c,0]])+')')}`,ans:a*k*k+b*k+c,why:`No problem at x = ${neg(k)}, so just plug in: ${neg(a*k*k+b*k+c)}.`}},
+    ()=>{const a=nz(-5,6);return{type:'num',k:'u1b',q:`${sp('lim<sub>x→'+neg(a)+'</sub> (x² − '+a*a+') / (x '+(a<0?'+ '+(-a):'− '+a)+')')}`,ans:2*a,why:`Plugging in gives 0/0. Factor: x² − ${a*a} = (x ${a<0?'+ '+(-a):'− '+a})(x ${a<0?'− '+(-a):'+ '+a}). Cancel, then plug in: ${neg(a)} + ${neg(a)} = ${neg(2*a)}.`}},
+    ()=>{const a=nz(-6,7),c=ri(1,6),b=ri(-5,5),d=ri(-5,5);return{type:'num',k:'u1c',q:`${sp('lim<sub>x→∞</sub> ('+poly([[a,2],[b,0]])+') / ('+poly([[c,2],[d,1]])+')')}<br><small style="font-size:15px;color:var(--mute)">fractions like 3/4 are fine</small>`,ans:a/c,disp:frac(a,c),why:`Top and bottom both have x². Only those matter at ∞: ${neg(a)}/${c} = ${neg(frac(a,c))}.`}},
+    ()=>({type:'mc',k:'u1d',q:sp('lim<sub>x→0</sub> (sin x) / x = ?'),ch:['1','0','∞','does not exist'],ans:0,why:'This famous limit is 1. Near 0, sin x is almost exactly x.'}),
+    ()=>{const L=ri(-4,9);const v=[L-0.1,L-0.01,L-0.001,L+0.001,L+0.01];return{type:'num',k:'u1e',q:`As x gets close to 3, f(x) takes these values:<br><span style="font-size:18px">${v.map(x=>neg(x.toFixed(3))).join(', ')}</span><br>What is the limit?`,ans:L,why:`The values crowd around ${neg(L)} from both sides, so the limit is ${neg(L)}.`}},
+    ()=>({type:'tf',k:'u1f',q:`True or false: as x → ∞, ${sp('1/x')} → 0`,ans:0,why:'1 divided by a huge number is tiny, so it heads to 0.'}),
+    ()=>{const k=ri(2,5);return{type:'mc',k:'u1g',q:`Plugging x = ${k} into ${sp('(x² − '+k*k+') / (x − '+k+')')} gives…`,ch:['0/0, so factor first','the answer straight away','∞'],ans:0,why:`Top: ${k*k} − ${k*k} = 0. Bottom: ${k} − ${k} = 0. 0/0 means: factor and cancel.`}}]},
+{t:'Unit 2',s:'Derivative = slope',c:'#8a5cd6',d:'The slope of a curve at one point, and speed.',
+ cards:[{h:'Slope at a point',p:'Draw a line through two points on the curve (a <b>secant</b>). Slide the points together. The slope you approach is the <b>derivative</b> f′(x). Here f(x) = x² at x = 1.',v:'secant'},
+        {h:'Derivative = speed',p:'If s(t) is your position, s′(t) is your speed right now.',ex:'Average speed = change in position ÷ change in time<br>Speed at an instant = derivative'}],
+ g:[()=>{const a=ri(1,4),p=ri(0,3),q=p+ri(1,4);return{type:'num',k:'u2a',q:`A bike's position is ${sp('s(t) = '+(a===1?'':a)+'t²')} metres. Average speed from t = ${p} to t = ${q}?`,ans:a*(p+q),why:`(s(${q}) − s(${p})) ÷ (${q} − ${p}) = (${a*q*q} − ${a*p*p}) ÷ ${q-p} = ${a*(p+q)} m/s.`}},
+    ()=>{const k=ri(1,6),v=nz(-5,7);return{type:'mc',k:'u2b',q:`f′(${k}) = ${neg(v)} means…`,ch:[`the slope of the curve at x = ${k} is ${neg(v)}`,`f(${k}) = ${neg(v)}`,`the curve crosses y = ${neg(v)}`,`x = ${neg(v)} when y = ${k}`],ans:0,why:'f′ tells you slope, not height.'}},
+    ()=>{const c=ri(2,99);return{type:'num',k:'u2c',q:`f(x) = ${c}. What is f′(x)?`,ans:0,why:'A constant never changes, so its slope is 0.'}},
+    ()=>{const m=nz(-9,9),c=ri(-9,9);return{type:'num',k:'u2d',q:`f(x) = ${sp(poly([[m,1],[c,0]]))}. What is f′(x)?`,ans:m,why:`A line has the same slope everywhere: ${neg(m)}.`}},
+    ()=>{const t=Math.random()<.5;return{type:'tf',k:'u2e',q:t?'True or false: if f′(x) &gt; 0, f is going up there.':'True or false: if f′(x) &lt; 0, f is going up there.',ans:t?0:1,why:'Positive slope = going up. Negative slope = going down.'}},
+    ()=>({type:'mc',k:'u2f',q:'At the very top of a hill-shaped curve, the slope is…',ch:['0','positive','negative','infinite'],ans:0,why:'At the top the tangent line is flat, so the slope is 0.'})]},
+{t:'Unit 3',s:'Derivative rules',c:'#3cb44a',d:'Power rule, the big four functions, product and chain.',
+ cards:[{h:'The power rule',p:'Bring the power down in front, then take 1 off the power.',ex:'d/dx x<sup>n</sup> = n·x<sup>n−1</sup><br>5x<sup>3</sup> → 15x<sup>2</sup><br>7x → 7 &nbsp;&nbsp; 9 → 0'},
+        {h:'The rule book',p:'Learn these by heart. The game will keep asking.',ex:'sin x → cos x &nbsp; cos x → −sin x<br>e<sup>x</sup> → e<sup>x</sup> &nbsp; ln x → 1/x<br>Product: (uv)′ = u′v + uv′<br>Chain: outside′ × inside′'}],
+ g:[()=>{const a=ri(2,6),n=ri(3,7);const c=String(a*n),p=String(n-1);const toks=[c,'x','^'+p];const extra=[String(a),String(a*(n+1)),'^'+n,'^'+(n+1)].filter(t=>!toks.includes(t));return{type:'tiles',k:'u3a',q:`Build the derivative of ${sp(a+pw(n))}`,toks,bank:shuf(toks.concat(extra.slice(0,3))),why:`Power ${n} comes down: ${a}·${n} = ${a*n}. New power: ${n} − 1 = ${n-1}. Answer: ${a*n}${pw(n-1)}.`}},
+    ()=>{const a=nz(-3,3),b=ri(-4,4),c=ri(-6,6),d=ri(-9,9),k=ri(-2,2);return{type:'num',k:'u3b',q:`f(x) = ${sp(poly([[a,3],[b,2],[c,1],[d,0]]))}<br>Find f′(${neg(k)}).`,ans:3*a*k*k+2*b*k+c,why:`f′(x) = ${poly([[3*a,2],[2*b,1],[c,0]])}. Put x = ${neg(k)}: ${neg(3*a*k*k+2*b*k+c)}.`}},
+    ()=>{const R=[['sin x','cos x'],['cos x','−sin x'],['e<sup>x</sup>','e<sup>x</sup>'],['ln x','1/x']];const i=ri(0,3);const opts=['cos x','−sin x','e<sup>x</sup>','1/x','sin x','−cos x'];const ch=shuf([R[i][1]].concat(shuf(opts.filter(o=>o!==R[i][1])).slice(0,3)));return{type:'mc',k:'u3c',q:`d/dx ${sp(R[i][0])} = ?`,ch,ans:ch.indexOf(R[i][1]),why:`${R[i][0]} → ${R[i][1]}. Straight from the rule book.`}},
+    ()=>{const n=ri(3,5);let a=ri(2,5);while(a===n)a=ri(2,5);const b=nz(-5,5);const in_=`(${a}x ${b<0?'−':'+'} ${Math.abs(b)})`;const E=k=>`<sup>${k}</sup>`;const right=`${n*a}${in_}${E(n-1)}`;const ch=shuf([right,`${n}${in_}${E(n-1)}`,`${a}${in_}${E(n-1)}`,`${n*a}${in_}${E(n)}`]);return{type:'mc',k:'u3d',q:`d/dx ${sp(in_+E(n))} = ?`,ch,ans:ch.indexOf(right),why:`Chain rule: outside′ gives ${n}${in_}${E(n-1)}, then times inside′ = ${a}. Total ${n*a}${in_}${E(n-1)}.`}},
+    ()=>{const P=[['x² sin x','2x sin x + x² cos x',['2x cos x','x² cos x','2x sin x − x² cos x']],['x eˣ','eˣ + x eˣ',['eˣ','x eˣ','1 + eˣ']],['x³ ln x','3x² ln x + x²',['3x²/x','3x² ln x','x² ln x + 3x²']]];const p=pick(P);const ch=shuf([p[1]].concat(p[2]));return{type:'mc',k:'u3e',q:`d/dx ${sp(p[0])} = ?`,ch,ans:ch.indexOf(p[1]),why:`Product rule u′v + uv′ gives ${p[1]}.`}},
+    ()=>{const k=nz(-6,7);return{type:'num',k:'u3f',q:`f(x) = ${sp('e<sup>'+(k===1?'':k===-1?'−':neg(k))+'x</sup>')}. Find f′(0).`,ans:k,why:`f′(x) = ${neg(k)}e<sup>${neg(k)}x</sup> (chain rule). At 0, e<sup>0</sup> = 1, so f′(0) = ${neg(k)}.`}}]},
+{t:'Unit 4',s:'Max and min',c:'#e0458f',d:'Flat slope means the curve turns. Find tops and bottoms.',
+ cards:[{h:'Flat means turning',p:'Where f′(x) = 0 the tangent line is flat. That is where a curve can turn: a top (maximum) or a bottom (minimum). Slide along y = x² − 4x + 3.',v:'minmax'},
+        {h:'Top or bottom?',p:'Check the second derivative at that point.',ex:'f″ &gt; 0 → bowl → minimum<br>f″ &lt; 0 → hill → maximum<br>ax² + bx + c turns at x = −b/(2a)'}],
+ g:[()=>{const a=nz(-3,3),x0=ri(-4,4),b=-2*a*x0,c=ri(-5,5);return{type:'num',k:'u4a',q:`f(x) = ${sp(poly([[a,2],[b,1],[c,0]]))}<br>At which x is f′(x) = 0?`,ans:x0,why:`f′(x) = ${poly([[2*a,1],[b,0]])} = 0 gives x = ${neg(x0)}. (Or x = −b/(2a).)`}},
+    ()=>{const a=nz(-4,4),b=ri(-6,6);return{type:'mc',k:'u4b',q:`f(x) = ${sp(poly([[a,2],[b,1],[ri(-5,5),0]]))} has one turning point. Is it a…`,ch:['minimum','maximum'],ans:a>0?0:1,why:`f″(x) = ${neg(2*a)} which is ${a>0?'positive → bowl → minimum':'negative → hill → maximum'}.`}},
+    ()=>{const k=nz(-3,4);return{type:'num',k:'u4c',q:`Slope of the tangent to ${sp('y = x³')} at x = ${neg(k)}?`,ans:3*k*k,why:`y′ = 3x². At x = ${neg(k)}: 3·${k*k} = ${3*k*k}.`}},
+    ()=>{const p=ri(1,5);return{type:'num',k:'u4d',q:`f(x) = ${sp(poly([[1,3],[-3*p*p,1]]))}<br>f′(x) = 0 at x = ±?`,ans:p,why:`f′(x) = 3x² − ${3*p*p} = 0 → x² = ${p*p} → x = ±${p}.`}},
+    ()=>{const t=Math.random()<.5;return{type:'tf',k:'u4e',q:`f′(c) = 0 and f″(c) ${t?'&gt;':'&lt;'} 0. True or false: x = c is a minimum.`,ans:t?0:1,why:t?'Positive second derivative means a bowl, so it is a minimum.':'Negative second derivative means a hill, so it is a maximum, not a minimum.'}},
+    ()=>{const a=ri(1,5),b=ri(-6,8),k=ri(1,5);return{type:'num',k:'u4f',q:`A ball's position is ${sp('s(t) = '+poly([[a,2],[b,1]]))}. Its speed at t = ${k}?`,ans:2*a*k+b,why:`Speed = s′(t) = ${poly([[2*a,1],[b,0]])}. At t = ${k}: ${neg(2*a*k+b)}.`}}]},
+{t:'Unit 5',s:'Integrals',c:'#0f9e8f',d:'Area under a curve, and running derivatives backwards.',
+ cards:[{h:'Area under a curve',p:'An integral adds up thin rectangles under a curve. More rectangles → closer to the exact area. Here f(x) = x from 0 to 2. The exact area is 2.',v:'area'},
+        {h:'Derivative in reverse',p:'Integrating undoes differentiating.',ex:'∫x<sup>n</sup> dx = x<sup>n+1</sup>/(n+1) + C<br>Add 1 to the power, divide by the new power.<br>∫<sub>a</sub><sup>b</sup> f dx = F(b) − F(a)'}],
+ g:[()=>{const n=ri(2,7);const r=`x<sup>${n+1}</sup>/${n+1} + C`;const ch=shuf([r,`${n}x<sup>${n-1}</sup> + C`,`x<sup>${n+1}</sup> + C`,`x<sup>${n+1}</sup>/${n} + C`]);return{type:'mc',k:'u5a',q:`${sp('∫ '+pw(n)+' dx')} = ?`,ch,ans:ch.indexOf(r),why:`Add 1 to the power (${n+1}) and divide by it.`}},
+    ()=>{const k=ri(1,6);return{type:'num',k:'u5b',q:`${sp('∫<sub>0</sub><sup>'+k+'</sup> x dx')} = ?<br><small style="font-size:15px;color:var(--mute)">fractions like 9/2 are fine</small>`,ans:k*k/2,disp:frac(k*k,2),why:`∫x dx = x²/2. So ${k}²/2 − 0 = ${frac(k*k,2)}. It is the triangle area too!`}},
+    ()=>{const c=ri(2,9),a=ri(0,4),b=a+ri(1,5);return{type:'num',k:'u5c',q:`${sp('∫<sub>'+a+'</sub><sup>'+b+'</sup> '+c+' dx')} = ?`,ans:c*(b-a),why:`A rectangle ${c} tall and ${b-a} wide: ${c*(b-a)}.`}},
+    ()=>{const k=ri(1,4);return{type:'num',k:'u5d',q:`${sp('∫<sub>0</sub><sup>'+k+'</sup> 3x² dx')} = ?`,ans:k**3,why:`∫3x² dx = x³. So ${k}³ − 0 = ${k**3}.`}},
+    ()=>{const t=Math.random()<.5;return{type:'tf',k:'u5e',q:t?'True or false: an integral can give the area under a curve.':'True or false: an integral gives the slope of a curve.',ans:t?0:1,why:'Integrals add up area. Derivatives give slope.'}},
+    ()=>{const R=[['cos x','sin x + C'],['eˣ','eˣ + C'],['1/x','ln|x| + C'],['sin x','−cos x + C']];const i=ri(0,3);const all=R.map(r=>r[1]);const ch=shuf([R[i][1]].concat(shuf(all.filter(o=>o!==R[i][1])).slice(0,3)));return{type:'mc',k:'u5f',q:`${sp('∫ '+R[i][0]+' dx')} = ?`,ch,ans:ch.indexOf(R[i][1]),why:`Run the derivative rule backwards: ${R[i][1]}.`}},
+    ()=>({type:'mc',k:'u5g',q:'Why do we write + C after ∫?',ch:['A constant vanishes when you differentiate, so it could be any number','C stands for calculus','It makes the answer bigger','It is only needed for cos x'],ans:0,why:'d/dx of any constant is 0, so we add C to cover all of them.'})]}
+];
+
+/* ---------- graphs for learn cards ---------- */
+function plot(cv,o,draw){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);const W=r.width,H=r.height;
+ const X=x=>(x-o.x0)/(o.x1-o.x0)*W,Y=y=>H-(y-o.y0)/(o.y1-o.y0)*H;const cs=getComputedStyle(document.body);const ink=cs.color;
+ g.lineWidth=1;g.strokeStyle='rgba(128,110,90,.25)';for(let i=Math.ceil(o.x0);i<=o.x1;i++){g.beginPath();g.moveTo(X(i),0);g.lineTo(X(i),H);g.stroke()}for(let i=Math.ceil(o.y0);i<=o.y1;i++){g.beginPath();g.moveTo(0,Y(i));g.lineTo(W,Y(i));g.stroke()}
+ g.strokeStyle=ink;g.globalAlpha=.6;g.lineWidth=1.5;g.beginPath();g.moveTo(X(0),0);g.lineTo(X(0),H);g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.stroke();g.globalAlpha=1;
+ const P={g,X,Y,W,H,ink,curve(f,col,w=3.5){g.strokeStyle=col;g.lineWidth=w;g.beginPath();let on=false;for(let i=0;i<=W;i+=2){const x=o.x0+i/W*(o.x1-o.x0),y=f(x);if(!isFinite(y)){on=false;continue}on?g.lineTo(i,Y(y)):g.moveTo(i,Y(y));on=true}g.stroke()},
+  line(x1,y1,x2,y2,col,w=2.5){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(X(x1),Y(y1));g.lineTo(X(x2),Y(y2));g.stroke()},
+  dot(x,y,col,hollow){g.beginPath();g.arc(X(x),Y(y),6,0,7);if(hollow){g.fillStyle=getComputedStyle(document.body).backgroundColor;g.fill();g.strokeStyle=col;g.lineWidth=2.5;g.stroke()}else{g.fillStyle=col;g.fill()}}};
+ draw(P)}
+const VIS={
+ line(fig,sl,out){sl.min=-3;sl.max=3;sl.step=.5;sl.value=1;const go=()=>{const m=+sl.value;plot(fig,{x0:-4,x1:4,y0:-4,y1:4},P=>{P.curve(x=>m*x+1,'#ff7a1a');P.line(0,1,1,1,'#2f8fd8',2);P.line(1,1,1,1+m,'#2f8fd8',2);P.dot(0,1,'#ff7a1a')});out.innerHTML=`y = ${m===0?'':m===1?'x + ':m===-1?'−x + ':neg(m)+'x + '}1 &nbsp;·&nbsp; slope ${neg(m)}`};sl.oninput=go;return go},
+ limit(fig,sl,out){sl.min=0;sl.max=1;sl.step=.01;sl.value=0;const go=()=>{const t=+sl.value,x=1+t*.999;plot(fig,{x0:-1,x1:4,y0:-1,y1:6},P=>{P.curve(x=>Math.abs(x-2)<.03?NaN:(x*x-4)/(x-2),'#2f8fd8');P.dot(2,4,'#2f8fd8',true);P.dot(x,x+2,'#ff7a1a')});out.innerHTML=`x = ${x.toFixed(3)} &nbsp;→&nbsp; f(x) = ${(x+2).toFixed(3)} &nbsp;(heading to 4)`};sl.oninput=go;return go},
+ secant(fig,sl,out){sl.min=0;sl.max=1;sl.step=.01;sl.value=0;const go=()=>{const h=2-1.99*+sl.value;plot(fig,{x0:-1,x1:4,y0:-1,y1:9},P=>{P.curve(x=>x*x,'#8a5cd6');const m=2+h;P.line(-1,1+m*(-2),4,1+m*3,'#ff7a1a',2.5);P.dot(1,1,'#8a5cd6');P.dot(1+h,(1+h)**2,'#ff7a1a')});out.innerHTML=`gap h = ${h.toFixed(2)} &nbsp;·&nbsp; slope = ${(2+h).toFixed(2)} → 2`};sl.oninput=go;return go},
+ minmax(fig,sl,out){sl.min=0;sl.max=4;sl.step=.05;sl.value=.5;const go=()=>{const x=+sl.value,y=x*x-4*x+3,m=2*x-4;plot(fig,{x0:-1,x1:5,y0:-2,y1:6},P=>{P.curve(x=>x*x-4*x+3,'#e0458f');P.line(x-1.2,y-1.2*m,x+1.2,y+1.2*m,'#ff7a1a',3);P.dot(x,y,'#ff7a1a')});out.innerHTML=Math.abs(m)<.06?'slope 0: this is the minimum!':`x = ${x.toFixed(2)} &nbsp;·&nbsp; slope ${neg(m.toFixed(2))}`};sl.oninput=go;return go},
+ area(fig,sl,out){sl.min=1;sl.max=40;sl.step=1;sl.value=2;const go=()=>{const n=+sl.value,w=2/n;let A=0;plot(fig,{x0:-.3,x1:2.5,y0:-.3,y1:2.5},P=>{for(let i=0;i<n;i++){const h=(i+1)*w;A+=h*w;P.g.fillStyle='rgba(15,158,143,.35)';P.g.strokeStyle='#0f9e8f';P.g.lineWidth=1;const x=P.X(i*w),y=P.Y(h);P.g.fillRect(x,y,P.X(w)-P.X(0),P.Y(0)-y);P.g.strokeRect(x,y,P.X(w)-P.X(0),P.Y(0)-y)}P.curve(x=>x,'#0f9e8f')});out.innerHTML=`${n} rectangle${n>1?'s':''} &nbsp;·&nbsp; area ≈ ${A.toFixed(3)} → 2`};sl.oninput=go;return go}
+};
+
+/* ---------- sound and buzz ---------- */
+let ac;function tone(ok){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;(ok?[660,880]:[220,160]).forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain();o.type=ok?'sine':'square';o.frequency.value=f;v.gain.setValueAtTime(.0001,t+i*.09);v.gain.exponentialRampToValueAtTime(ok?.2:.06,t+i*.09+.02);v.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.16);o.connect(v).connect(ac.destination);o.start(t+i*.09);o.stop(t+i*.09+.18)})}catch(e){}try{navigator.vibrate&&navigator.vibrate(ok?20:[40,40,40])}catch(e){}}
+
+/* ---------- confetti ---------- */
+function confetti(){const c=$('#conf'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const P=Array.from({length:120},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,v:2+Math.random()*4,s:4+Math.random()*6,r:Math.random()*6,c:pick(['#ff7a1a','#2f8fd8','#3cb44a','#e0458f','#f6b800'])}));let f=0;const step=()=>{g.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin((p.y+p.r)/30);g.fillStyle=p.c;g.fillRect(p.x,p.y,p.s,p.s*.6)});if(++f<150)requestAnimationFrame(step);else g.clearRect(0,0,c.width,c.height)};step()}
+
+/* ---------- header + map ---------- */
+const PRAISE=['Nice slope!','You are on a roll.','Smooth as a curve.','Delta approves.','That is calculus, right there.','Clean work.'];
+function header(){$('#xp').textContent=S.xp;const live=S.last===today()||S.last===yesterday();$('#streak').textContent=live?S.streak:0;$('#goalArc').setAttribute('stroke-dasharray',Math.min(100,S.dayXp/GOAL*100)+' 100')}
+function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+const ICON=['<path d="M6 30 34 10" stroke="#fff" stroke-width="5" stroke-linecap="round"/>','<path d="M4 20h24m-6-7 7 7-7 7" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>','<path d="M4 34Q16 4 36 8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M8 26 32 4" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/>','<text x="20" y="31" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">d/dx</text>','<path d="M4 10Q20 44 36 10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="20" cy="27" r="4" fill="#fff"/>','<text x="20" y="34" text-anchor="middle" font-size="38" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">∫</text>'];
+const LOCK='<svg viewBox="0 0 40 40"><rect x="9" y="18" width="22" height="16" rx="4" fill="#b8a690"/><path d="M14 18v-5a6 6 0 0 1 12 0v5" stroke="#b8a690" stroke-width="4" fill="none"/></svg>';
+function map(){const open=i=>i===0||S.crowns[i-1]>0;const next=S.crowns.findIndex((c,i)=>open(i)&&c===0);
+ $('#map').innerHTML=U.map((u,i)=>{const pos=[50,30,62,38,66,50][i];const lk=!open(i);return `<div class="unit" style="--uc:${lk?'#b8a690':u.c}"><small>${u.t}</small><h2>${u.s}</h2><p>${u.d}</p></div>
+ <div class="path" style="--uc:${u.c}"><button class="node${lk?' lock':''}" data-u="${i}" style="left:calc(${pos}% - 42px)" aria-label="${u.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40">'+ICON[i]+'</svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${S.crowns[i]>k?'on':''}"></i>`).join('')}</span></button></div>`}).join('');
+ const done=S.crowns.filter(c=>c>0).length;$('#hi').textContent=done===0?'Tap the glowing stone to start. Five minutes is enough.':done===6?'All six units cleared! Earn more crowns or try the lightning round.':pick(['Keep going, one stone at a time.','Short and daily beats long and rare.','Next stone is waiting.'])}
+$('#map').addEventListener('click',e=>{const b=e.target.closest('.node');if(!b||b.classList.contains('lock'))return;startLesson(+b.dataset.u)});
+
+/* ---------- lesson engine ---------- */
+let L=null;
+function open(){$('#lesson').classList.remove('hide');document.body.style.overflow='hidden'}
+function close(){$('#lesson').classList.add('hide');document.body.style.overflow='';clearInterval(L&&L.tick);L=null;header();map()}
+$('#quit').onclick=()=>close();
+function startLesson(u){const cards=S.seen[u]?[]:U[u].cards;const gens=[];let pool=shuf(U[u].g);while(gens.length<8){if(!pool.length)pool=shuf(U[u].g);gens.push(pool.pop())}
+ L={mode:'unit',u,cards:cards.slice(),q:gens.map(g=>g()),done:0,total:8,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};open();cards.length?showCard():nextQ()}
+function weakPick(units){const list=[];units.forEach(u=>U[u].g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})}));const tot=list.reduce((a,b)=>a+b.w,0);let r=Math.random()*tot;for(const it of list){r-=it.w;if(r<=0)return it.g()}return list[0].g()}
+function openUnits(){return U.map((_,i)=>i).filter(i=>i===0||S.crowns[i-1]>0)}
+function startMix(){const us=openUnits();L={mode:'mix',u:-1,cards:[],q:Array.from({length:10},()=>weakPick(us)),done:0,total:10,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};open();nextQ()}
+function startBolt(){const us=openUnits();L={mode:'bolt',u:-1,cards:[],q:[],done:0,total:0,right:0,wrong:0,combo:0,best:0,xp:0,left:60,us,retried:new Set()};L.q.push(weakPick(us));open();$('#combo').className='timer';$('#combo').textContent='60 s';L.tick=setInterval(()=>{L.left--;$('#combo').textContent=L.left+' s';$('#prog').style.width=(L.left/60*100)+'%';if(L.left<=0){clearInterval(L.tick);finish()}},1000);nextQ()}
+$('#goMix').onclick=startMix;$('#goBolt').onclick=startBolt;
+
+function showCard(){const c=L.cards.shift(),u=U[L.u];$('#prog').style.width='0%';$('#combo').textContent='';
+ $('#lbody').innerHTML=`<div class="kind" style="color:${u.c}">NEW IDEA · ${u.s.toUpperCase()}</div><div class="card pop"><h2>${c.h}</h2><p>${c.p}</p>${c.v?'<div class="fig"><canvas></canvas></div><input type="range" class="slider" aria-label="Drag to explore"><div class="readout"></div>':''}${c.ex?'<div class="ex">'+c.ex+'</div>':''}</div><div style="display:flex;gap:10px;align-items:center;margin-top:16px">${delta('happy',48)}<span style="font-size:15px;color:var(--mute)">${c.v?'Drag the slider. Watch what changes.':'Read it once. The questions will lock it in.'}</span></div>`;
+ if(c.v){const go=VIS[c.v]($('#lbody canvas'),$('#lbody .slider'),$('#lbody .readout'));requestAnimationFrame(go);const ro=new ResizeObserver(go);ro.observe($('#lbody .fig'))}
+ setFoot('', 'Got it', ()=>{if(L.cards.length)showCard();else{S.seen[L.u]=1;save();nextQ()}})}
+
+function setFoot(state,label,fn,fbHtml){const f=$('#foot');f.className='foot'+(state?' '+state:'');$('#fb').innerHTML=fbHtml||'';const a=$('#act');a.textContent=label;a.disabled=!fn;a.className='btn'+(state==='good'?' ok':state==='bad'?' no':'');a.onclick=fn||null}
+
+let cur,answer;
+function nextQ(){if(L.mode!=='bolt'&&!L.q.length)return finish();if(L.mode==='bolt'&&!L.q.length)L.q.push(weakPick(L.us));cur=L.q.shift();answer=null;
+ if(L.mode!=='bolt'){$('#prog').style.width=(L.done/L.total*100)+'%';$('#combo').className='combo';$('#combo').textContent=L.combo>=3?L.combo+' in a row':''}
+ const lab={mc:'Pick the right answer',tf:'True or false?',num:'Type the answer',tiles:'Tap the tiles in order'}[cur.type];
+ let h=`<div class="kind">${lab}</div><p class="q pop">${cur.q}</p>`;
+ if(cur.type==='mc')h+=`<div class="ch">${cur.ch.map((c,i)=>`<button class="opt" data-i="${i}">${c}</button>`).join('')}</div>`;
+ if(cur.type==='tf')h+=`<div class="ch tf"><button class="opt" data-i="0">True</button><button class="opt" data-i="1">False</button></div>`;
+ if(cur.type==='num')h+=`<div class="disp" id="disp" aria-live="polite"></div><div class="pad">${['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','',''].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'delete':k}">${k}</button>`:'<span></span>').join('')}</div>`;
+ if(cur.type==='tiles')h+=`<div class="slot" id="slot"></div><div class="bank">${cur.bank.map((t,i)=>`<button class="tile" data-i="${i}">${tl(t)}</button>`).join('')}</div>`;
+ $('#lbody').innerHTML=h;$('#lbody').scrollTop=0;setFoot('','Check',null)}
+const tl=t=>t.startsWith('^')?`<sup>${neg(t.slice(1))}</sup>`:neg(t);
+
+$('#lbody').addEventListener('click',e=>{if(!cur||$('#foot').classList.contains('good')||$('#foot').classList.contains('bad'))return;
+ const o=e.target.closest('.opt');if(o){document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');answer=+o.dataset.i;setFoot('','Check',check);return}
+ const k=e.target.closest('.pad button');if(k){key(k.dataset.k);return}
+ const t=e.target.closest('.bank .tile');if(t&&!t.classList.contains('used')){t.classList.add('used');const s=document.createElement('button');s.className='tile pop';s.dataset.from=t.dataset.i;s.innerHTML=t.innerHTML;$('#slot').appendChild(s);tilesAns();return}
+ const st=e.target.closest('#slot .tile');if(st){document.querySelector(`.bank .tile[data-i="${st.dataset.from}"]`).classList.remove('used');st.remove();tilesAns()}});
+function tilesAns(){answer=[...document.querySelectorAll('#slot .tile')].map(s=>cur.bank[+s.dataset.from]);setFoot('','Check',answer.length?check:null)}
+function key(k){const d=$('#disp');if(!d)return;let v=d.textContent;if(k==='⌫')v=v.slice(0,-1);else if(v.length<9)v+=k;d.textContent=v;answer=v;setFoot('','Check',v&&v!=='−'?check:null)}
+addEventListener('keydown',e=>{if($('#lesson').classList.contains('hide'))return;if(e.key==='Enter'){const a=$('#act');if(!a.disabled)a.click();return}if(cur&&cur.type==='num'&&!$('#foot').className.match(/good|bad/)){if(/^[0-9./]$/.test(e.key))key(e.key);else if(e.key==='-')key('−');else if(e.key==='Backspace')key('⌫')}});
+function num(s){s=String(s).replace(/−/g,'-').trim();if(/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)){const [a,b]=s.split('/');return +a/+b}return s===''?NaN:+s}
+
+function check(){let ok;
+ if(cur.type==='num')ok=Math.abs(num(answer)-cur.ans)<1e-6;
+ else if(cur.type==='tiles')ok=answer.join('|')===cur.toks.join('|');
+ else ok=answer===cur.ans;
+ const right=cur.type==='num'?neg(cur.disp||cur.ans):cur.type==='tiles'?cur.toks.map(tl).join(''):cur.type==='tf'?['True','False'][cur.ans]:cur.ch[cur.ans];
+ if(cur.type==='mc'||cur.type==='tf'){const os=document.querySelectorAll('.opt');os[cur.ans].classList.add('good');if(!ok)os[answer].classList.add('bad')}
+ tone(ok);
+ if(ok){L.right++;L.combo++;L.best=Math.max(L.best,L.combo);L.done++;L.xp+=L.mode==='bolt'?3:(L.combo>=3?3:2);if(S.weak[cur.k])S.weak[cur.k]--;
+  setFoot('good','Continue',nextQ,`<h3>${pick(PRAISE)}</h3><p>${cur.why}</p>`)}
+ else{L.wrong++;L.combo=0;S.weak[cur.k]=Math.min(4,(S.weak[cur.k]||0)+1);$('#lbody .q').classList.add('shake');
+  if(L.mode==='unit'&&!L.retried.has(cur)){L.retried.add(cur);L.q.push(cur)}else if(L.mode!=='bolt')L.done++;
+  if(L.mode==='bolt'){L.left=Math.max(1,L.left-3)}
+  setFoot('bad','Got it',nextQ,`<h3>Not quite. Answer: ${right}</h3><p>${cur.why}${L.mode==='unit'?' You will see this one again.':''}</p>`)}
+ save()}
+
+function finish(){clearInterval(L.tick);const acc=L.right+L.wrong?Math.round(L.right/(L.right+L.wrong)*100):0;let bonus=L.mode==='unit'?10:L.mode==='mix'?8:0;const xp=L.xp+bonus;
+ S.xp+=xp;S.dayXp+=xp;const t=today();if(S.last!==t){S.streak=S.last===yesterday()?S.streak+1:1;S.last=t}
+ let title='Lesson complete!',extra='';
+ if(L.mode==='unit'){const before=S.crowns[L.u];S.crowns[L.u]=Math.min(3,before+1);extra=before<3?`Crown ${S.crowns[L.u]} of 3 for ${U[L.u].s}.`:`${U[L.u].s} is fully crowned.`;if(before===0&&L.u<5)extra+=` ${U[L.u+1].s} is now open.`}
+ if(L.mode==='mix'){title='Review done!';extra='Weak spots get a little stronger every time.'}
+ if(L.mode==='bolt'){title=L.right>S.best?'New record!':'Time!';if(L.right>S.best)S.best=L.right;extra=`${L.right} right in 60 seconds. Best: ${S.best}.`}
+ save();header();$('#prog').style.width='100%';$('#combo').textContent='';
+ $('#lbody').innerHTML=`<div class="done">${delta(acc>=70?'happy':'wow',110)}<h2>${title}</h2><p>${extra}</p><div class="tiles3"><div><b>+${xp}</b><small>XP</small></div><div><b>${acc}%</b><small>accuracy</small></div><div><b>${L.best}</b><small>best streak</small></div></div><p style="color:var(--mute);font-size:15px">${S.dayXp>=GOAL?'Daily goal reached. Rest is part of learning too.':`${GOAL-S.dayXp} XP to today's goal.`}</p></div>`;
+ setFoot('','Continue',close);if(acc>=70)confetti()}
+
+/* ---------- practice sheet ---------- */
+function sheet(){const us=openUnits();let h='';us.forEach(u=>{h+=`<h3>${U[u].s}</h3><ol>`;shuf(U[u].g).slice(0,4).forEach(g=>{const q=g();const a=q.type==='num'?neg(q.disp||q.ans):q.type==='tiles'?q.toks.map(tl).join(''):q.type==='tf'?['True','False'][q.ans]:q.ch[q.ans];h+=`<li>${q.q.replace(/<br><small.*?<\/small>/,'')}${q.type==='mc'?'<br><span style="font-size:14px;color:var(--mute)">'+q.ch.join(' · ')+'</span>':''} <span class="a">→ ${a}</span></li>`});h+='</ol>'});$('#sheetBody').innerHTML=h}
+$('#newSheet').onclick=()=>{sheet();$('#sheet').classList.add('noans');$('#showAns').textContent='Show answers'};
+$('#showAns').onclick=()=>{const s=$('#sheet');s.classList.toggle('noans');$('#showAns').textContent=s.classList.contains('noans')?'Show answers':'Hide answers'};
+
+/* ---------- tabs, settings ---------- */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-current',x===b));['vLearn','vPractice','vNotes'].forEach(v=>$('#'+v).classList.toggle('hide',v!==b.dataset.v));if(b.dataset.v==='vNotes')sheet();if(b.dataset.v==='vPractice')$('#best').textContent=S.best?`Your best: ${S.best} right`:'';scrollTo(0,0)});
+$('#snd').textContent='Sound: '+(S.sound?'on':'off');$('#snd').onclick=()=>{S.sound=S.sound?0:1;save();$('#snd').textContent='Sound: '+(S.sound?'on':'off')};
+header();map();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+window.__U=U;
+}
+</script>
+</body>
+</html>
