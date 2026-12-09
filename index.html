@@ -225,6 +225,26 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .hardb{all:unset;cursor:pointer;display:flex;align-items:center;gap:4px;font-weight:900;font-size:14px;color:var(--mute);border:2px solid var(--line);border-radius:12px;padding:0 10px;min-height:40px}
 .hardb:focus-visible{outline:3px solid var(--sky)}
 .hardb.on{color:#fff;background:var(--no);border-color:var(--no)}
+.recap{font-size:14px;color:var(--mute);border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:12px;max-height:84px;overflow:hidden}
+.recap small{display:none}
+.slide{background:var(--card);border:2px solid var(--line);border-bottom-width:6px;border-radius:24px;padding:22px 18px;min-height:clamp(240px,42vh,420px);display:flex;flex-direction:column;justify-content:center;cursor:pointer;user-select:none}
+.slide:focus-visible{outline:3px solid var(--sky)}
+.foot.good~* .slide,.slide{transition:transform .2s}
+.stepn{font-size:14px;font-weight:900;letter-spacing:.04em;color:var(--or);margin-bottom:10px}
+.st{font-size:clamp(21px,5.8vw,25px);font-weight:800;line-height:1.3;margin:0;animation:fadeUp .3s ease-out both}
+.sm{margin-top:16px;font-size:clamp(25px,7.4vw,34px);font-weight:900;line-height:1.35;text-align:center;padding:16px 12px;border-radius:18px;background:color-mix(in srgb,var(--or) 13%,var(--card));overflow-wrap:anywhere;animation:popIn .4s .15s cubic-bezier(.3,1.5,.6,1) both}
+.sm.ok{background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.sm u{text-decoration:none;background:#f6b800;color:#2b2118;border-radius:8px;padding:0 6px}
+.sm s{opacity:.55}.sm s.yours{opacity:1;color:var(--no)}
+.yours{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-thickness:3px}
+.dots{display:flex;justify-content:center;gap:8px;margin:14px 0 4px}
+.dots i{width:10px;height:10px;border-radius:5px;background:var(--line);transition:width .25s}
+.dots i.on{width:28px;background:var(--or)}
+.more{text-align:center;font-size:14px;color:var(--mute);margin:6px 0 0}
+.in-r{animation:inR .28s ease-out}.in-l{animation:inL .28s ease-out}
+@keyframes inR{from{transform:translateX(60px);opacity:0}}@keyframes inL{from{transform:translateX(-60px);opacity:0}}
+@keyframes fadeUp{from{transform:translateY(8px);opacity:0}}
+@keyframes popIn{from{transform:scale(.7);opacity:0}}
 #swipeTag{position:absolute;right:16px;top:50%;transform:translateY(-50%) rotate(8deg);z-index:2;pointer-events:none;opacity:0;font-weight:900;font-size:26px;letter-spacing:.06em;color:var(--no);border:4px solid var(--no);border-radius:12px;padding:4px 14px;background:var(--bg)}
 .lbody{touch-action:pan-y}
 .hint{font-size:13px;font-weight:800;color:var(--mute)}
@@ -279,64 +299,106 @@ const delta=(mood='happy',size=64)=>`<svg width="${size}" height="${size*.93}" v
 $('#mascot1').innerHTML=delta('happy',62);
 
 /* ---------- units, learn cards and question makers ---------- */
+const T=(t,m='')=>[t,m];
+const sg=v=>v<0?'− '+(-v):'+ '+v;
+const pr=v=>v<0?'('+neg(v)+')':String(v);
 const U=[
 {t:'Warm-up',s:'Functions and powers',c:'#ff7a1a',d:'Slopes of lines and the power rules calculus leans on.',
  cards:[{h:'Lines and slope',p:'A function is a machine: put x in, get f(x) out. For a line y = mx + c, the number m is the <b>slope</b>: how much y rises when x goes up by 1. Drag to change m.',v:'line'},
         {h:'Power rules you will need',p:'These four come up in every calculus problem.',ex:'x<sup>a</sup>·x<sup>b</sup> = x<sup>a+b</sup><br>(x<sup>a</sup>)<sup>b</sup> = x<sup>ab</sup><br>1/x<sup>n</sup> = x<sup>−n</sup><br>√x = x<sup>1/2</sup>'}],
- g:[()=>{const a=nz(-5,6),b=ri(-9,9),n=ri(-3,5);return{type:'num',k:'u0a',q:`f(x) = ${sp(poly([[a,1],[b,0]]))}.<br>What is f(${neg(n)})?`,ans:a*n+b,why:`Put x = ${neg(n)} in: ${neg(a)}·(${neg(n)}) ${b<0?'−':'+'} ${Math.abs(b)} = ${neg(a*n+b)}.`}},
-    ()=>{const m=nz(-7,8),c=ri(-9,9);return{type:'num',k:'u0b',q:`What is the slope of ${sp('y = '+poly([[m,1],[c,0]]))}?`,ans:m,why:`In y = mx + c the slope is the number in front of x: ${neg(m)}.`}},
-    ()=>{const a=ri(2,7),b=ri(2,7);return{type:'num',k:'u0c',q:`${sp(pw(a)+' · '+pw(b)+' = x<sup>?</sup>')}`,ans:a+b,why:`Multiplying same base: add the powers. ${a} + ${b} = ${a+b}.`}},
-    ()=>{const n=ri(2,6);return{type:'num',k:'u0d',q:`Write ${sp('1/'+pw(n))} as x<sup>?</sup>`,ans:-n,why:`Dividing by x<sup>${n}</sup> is the same as x<sup>−${n}</sup>.`}},
-    ()=>({type:'mc',k:'u0e',q:`${sp('√x')} is the same as…`,ch:['x<sup>1/2</sup>','x<sup>2</sup>','x<sup>−2</sup>','2x'],ans:0,why:'A square root is the power ½.'}),
-    ()=>{const a=ri(2,5),b=ri(2,5),tr=Math.random()<.5;return{type:'tf',k:'u0f',q:`True or false: ${sp('(x<sup>'+a+'</sup>)<sup>'+b+'</sup> = x<sup>'+(tr?a*b:a+b)+'</sup>')}`,ans:tr?0:1,why:`Power of a power: multiply. ${a}·${b} = ${a*b}, so it is x<sup>${a*b}</sup>.`}},
-    ()=>{const m=nz(-4,4);const up=m>0;return{type:'mc',k:'u0g',q:`The line ${sp('y = '+poly([[m,1],[ri(-5,5),0]]))} is…`,ch:['going up (increasing)','going down (decreasing)','flat'],ans:up?0:1,why:`Slope ${neg(m)} is ${up?'positive, so the line goes up':'negative, so the line goes down'} from left to right.`}}]},
+ g:[()=>{const a=nz(-5,6),b=ri(-9,9),n=ri(-3,5),r=a*n+b;return{type:'num',k:'u0a',q:`f(x) = ${sp(poly([[a,1],[b,0]]))}.<br>What is f(${neg(n)})?`,ans:r,why:`Put x = ${neg(n)} in: ${neg(a)}·${pr(n)} ${sg(b)} = ${neg(r)}.`,
+     st:[T('f(x) is a machine. Swap every x for the number.',`f(${neg(n)}) = ${neg(a)}·${pr(n)} ${sg(b)}`),T('Multiply first.',`${neg(a)} × ${pr(n)} = ${neg(a*n)}`),T(`Then ${b<0?'subtract':'add'} ${Math.abs(b)}.`,`${neg(a*n)} ${sg(b)} = ${neg(r)}`)]}},
+    ()=>{const m=nz(-7,8),c=ri(-9,9);return{type:'num',k:'u0b',q:`What is the slope of ${sp('y = '+poly([[m,1],[c,0]]))}?`,ans:m,why:`In y = mx + c the slope is the number in front of x: ${neg(m)}.`,
+     st:[T('Every straight line can be written like this:','y = <u>m</u>x + c'),T('m is the slope. It sits in front of x.',`y = <u>${neg(m)}</u>x ${sg(c)}`),T(`So the slope is ${neg(m)}. Every step right, y ${m>0?'rises':'falls'} by ${Math.abs(m)}.`,`slope = ${neg(m)}`)]}},
+    ()=>{const a=ri(2,7),b=ri(2,7);return{type:'num',k:'u0c',q:`${sp(pw(a)+' · '+pw(b)+' = x<sup>?</sup>')}`,ans:a+b,why:`Multiplying same base: add the powers. ${a} + ${b} = ${a+b}.`,
+     st:[T(`x<sup>${a}</sup> means ${a} x's multiplied. x<sup>${b}</sup> is ${b} more.`,`${'x·'.repeat(a).slice(0,-1)} · ${'x·'.repeat(b).slice(0,-1)}`),T('Count all the x’s together.',`${a} + ${b} = ${a+b}`),T('Rule: same base multiplied → add the powers.',`x<sup>${a}</sup>·x<sup>${b}</sup> = x<sup>${a+b}</sup>`)]}},
+    ()=>{const n=ri(2,6);return{type:'num',k:'u0d',q:`Write ${sp('1/'+pw(n))} as x<sup>?</sup>`,ans:-n,why:`Dividing by x<sup>${n}</sup> is the same as x<sup>−${n}</sup>.`,
+     st:[T('A power on the bottom of a fraction can move to the top.','1/x<sup>n</sup> = x<sup>−n</sup>'),T('Moving it flips the sign of the power.',`1/x<sup>${n}</sup> = x<sup>−${n}</sup>`),T('Check: x<sup>2</sup> · x<sup>−2</sup> = x<sup>0</sup> = 1. It works.',`answer: −${n}`)]}},
+    ()=>({type:'mc',k:'u0e',q:`${sp('√x')} is the same as…`,ch:['x<sup>1/2</sup>','x<sup>2</sup>','x<sup>−2</sup>','2x'],ans:0,why:'A square root is the power ½.',
+     st:[T('Ask: what power, done twice, gives x?','x<sup>?</sup> · x<sup>?</sup> = x<sup>1</sup>'),T('Powers add when multiplying, so ? + ? = 1.','½ + ½ = 1'),T('So the square root is the power ½.','√x = x<sup>1/2</sup>')]}),
+    ()=>{const a=ri(2,5),b=ri(2,5),tr=Math.random()<.5;return{type:'tf',k:'u0f',q:`True or false: ${sp('(x<sup>'+a+'</sup>)<sup>'+b+'</sup> = x<sup>'+(tr?a*b:a+b)+'</sup>')}`,ans:tr?0:1,why:`Power of a power: multiply. ${a}·${b} = ${a*b}, so it is x<sup>${a*b}</sup>.`,
+     st:[T(`(x<sup>${a}</sup>)<sup>${b}</sup> means x<sup>${a}</sup> written ${b} times.`,Array(b).fill(`x<sup>${a}</sup>`).join(' · ')),T('Add those powers, or just multiply.',`${a} × ${b} = ${a*b}`),T(tr?'So the statement is TRUE.':`So it is x<sup>${a*b}</sup>, not x<sup>${a+b}</sup>. FALSE.`,`(x<sup>a</sup>)<sup>b</sup> = x<sup>ab</sup>`)]}},
+    ()=>{const m=nz(-4,4),c=ri(-5,5),up=m>0;return{type:'mc',k:'u0g',q:`The line ${sp('y = '+poly([[m,1],[c,0]]))} is…`,ch:['going up (increasing)','going down (decreasing)','flat'],ans:up?0:1,why:`Slope ${neg(m)} is ${up?'positive, so the line goes up':'negative, so the line goes down'}.`,
+     st:[T('Look at the slope: the number in front of x.',`slope = ${neg(m)}`),T(up?'Positive slope: walking right, you climb.':'Negative slope: walking right, you go downhill.',up?'↗ going up':'↘ going down')]}}]},
 {t:'Unit 1',s:'Limits',c:'#2f8fd8',d:'What value a function heads towards.',
  cards:[{h:'Getting close',p:'A <b>limit</b> asks: as x gets closer to a number, what value does f(x) head towards? It works even if f has a hole there. Slide x towards 2 and watch the value.',v:'limit'},
         {h:'Three tricks',p:'Most limit questions fall to one of these.',ex:'1. Plug the number in if you can.<br>2. Got 0/0? Factor and cancel.<br>3. x → ∞? Compare the highest powers.'}],
- g:[()=>{const k=ri(-3,3),a=nz(-3,3),b=ri(-5,5),c=ri(-6,6);return{type:'num',k:'u1a',q:`${sp('lim<sub>x→'+neg(k)+'</sub> ('+poly([[a,2],[b,1],[c,0]])+')')}`,ans:a*k*k+b*k+c,why:`No problem at x = ${neg(k)}, so just plug in: ${neg(a*k*k+b*k+c)}.`}},
-    ()=>{const a=nz(-5,6);return{type:'num',k:'u1b',q:`${sp('lim<sub>x→'+neg(a)+'</sub> (x² − '+a*a+') / (x '+(a<0?'+ '+(-a):'− '+a)+')')}`,ans:2*a,why:`Plugging in gives 0/0. Factor: x² − ${a*a} = (x ${a<0?'+ '+(-a):'− '+a})(x ${a<0?'− '+(-a):'+ '+a}). Cancel, then plug in: ${neg(a)} + ${neg(a)} = ${neg(2*a)}.`}},
-    ()=>{const a=nz(-6,7),c=ri(1,6),b=ri(-5,5),d=ri(-5,5);return{type:'num',k:'u1c',q:`${sp('lim<sub>x→∞</sub> ('+poly([[a,2],[b,0]])+') / ('+poly([[c,2],[d,1]])+')')}<br><small style="font-size:15px;color:var(--mute)">fractions like 3/4 are fine</small>`,ans:a/c,disp:frac(a,c),why:`Top and bottom both have x². Only those matter at ∞: ${neg(a)}/${c} = ${neg(frac(a,c))}.`}},
-    ()=>({type:'mc',k:'u1d',q:sp('lim<sub>x→0</sub> (sin x) / x = ?'),ch:['1','0','∞','does not exist'],ans:0,why:'This famous limit is 1. Near 0, sin x is almost exactly x.'}),
-    ()=>{const L=ri(-4,9);const v=[L-0.1,L-0.01,L-0.001,L+0.001,L+0.01];return{type:'num',k:'u1e',q:`As x gets close to 3, f(x) takes these values:<br><span style="font-size:18px">${v.map(x=>neg(x.toFixed(3))).join(', ')}</span><br>What is the limit?`,ans:L,why:`The values crowd around ${neg(L)} from both sides, so the limit is ${neg(L)}.`}},
-    ()=>({type:'tf',k:'u1f',q:`True or false: as x → ∞, ${sp('1/x')} → 0`,ans:0,why:'1 divided by a huge number is tiny, so it heads to 0.'}),
-    ()=>{const k=ri(2,5);return{type:'mc',k:'u1g',q:`Plugging x = ${k} into ${sp('(x² − '+k*k+') / (x − '+k+')')} gives…`,ch:['0/0, so factor first','the answer straight away','∞'],ans:0,why:`Top: ${k*k} − ${k*k} = 0. Bottom: ${k} − ${k} = 0. 0/0 means: factor and cancel.`}}]},
+ g:[()=>{const k=ri(-3,3),a=nz(-3,3),b=ri(-5,5),c=ri(-6,6),r=a*k*k+b*k+c;return{type:'num',k:'u1a',q:`${sp('lim<sub>x→'+neg(k)+'</sub> ('+poly([[a,2],[b,1],[c,0]])+')')}`,ans:r,why:`No problem at x = ${neg(k)}, so just plug in: ${neg(r)}.`,
+     st:[T('First trick: can you just plug the number in? A polynomial never breaks, so yes.',`x = ${neg(k)}`),T('Substitute it everywhere.',`${neg(a)}·${pr(k)}² ${sg(b)}·${pr(k)} ${sg(c)}`),T('Work it out piece by piece.',`${neg(a*k*k)} ${sg(b*k)} ${sg(c)} = ${neg(r)}`)]}},
+    ()=>{const a=nz(-5,6),m=a<0?'+ '+(-a):'− '+a,p=a<0?'− '+(-a):'+ '+a;return{type:'num',k:'u1b',q:`${sp('lim<sub>x→'+neg(a)+'</sub> (x² − '+a*a+') / (x '+m+')')}`,ans:2*a,why:`Factor the top, cancel, then plug in: ${neg(2*a)}.`,
+     st:[T('Try plugging in first.',`(${a*a} − ${a*a}) / (${neg(a)} ${m}) = 0/0`),T('0/0 means: factor! The top is a difference of squares.',`x² − ${a*a} = (x ${m})(x ${p})`),T('The same bracket is on top and bottom. Cancel it.',`<s>(x ${m})</s>(x ${p}) / <s>(x ${m})</s> = x ${p}`),T('Now plug in safely.',`${neg(a)} ${p} = ${neg(2*a)}`)]}},
+    ()=>{const a=nz(-6,7),c=ri(1,6),b=ri(-5,5),d=ri(-5,5);return{type:'num',k:'u1c',q:`${sp('lim<sub>x→∞</sub> ('+poly([[a,2],[b,0]])+') / ('+poly([[c,2],[d,1]])+')')}<br><small style="font-size:15px;color:var(--mute)">fractions like 3/4 are fine</small>`,ans:a/c,disp:frac(a,c),why:`Only the x² terms matter at ∞: ${neg(a)}/${c} = ${neg(frac(a,c))}.`,
+     st:[T('When x is huge, the biggest power wins. Everything else is tiny next to it.','x = 1,000,000 → x² = 1,000,000,000,000'),T('Top and bottom both have x². Keep just those.',`${neg(a)}x² / ${c===1?'':c}x²`),T('x² cancels.',`${neg(a)} / ${c} = ${neg(frac(a,c))}`)]}},
+    ()=>({type:'mc',k:'u1d',q:sp('lim<sub>x→0</sub> (sin x) / x = ?'),ch:['1','0','∞','does not exist'],ans:0,why:'This famous limit is 1.',
+     st:[T('Plugging in gives 0/0, so look closer.','sin 0 / 0 = 0/0'),T('For tiny x, sin x is almost exactly x. Try x = 0.01:','sin(0.01) = 0.0099998…'),T('So sin x / x is almost x / x.','→ 1'),T('Learn this one by heart. It is the key to the derivative of sin x.','lim sin x / x = 1')]}),
+    ()=>{const L=ri(-4,9);const v=[L-0.1,L-0.01,L-0.001,L+0.001,L+0.01];return{type:'num',k:'u1e',q:`As x gets close to 3, f(x) takes these values:<br><span style="font-size:18px">${v.map(x=>neg(x.toFixed(3))).join(', ')}</span><br>What is the limit?`,ans:L,why:`The values crowd around ${neg(L)}.`,
+     st:[T('From the left the values climb up…',`${neg(v[0].toFixed(3))} → ${neg(v[2].toFixed(3))}`),T('…and from the right they come down.',`${neg(v[4].toFixed(3))} → ${neg(v[3].toFixed(3))}`),T('Both sides squeeze towards the same number. That number is the limit.',`limit = ${neg(L)}`)]}},
+    ()=>({type:'tf',k:'u1f',q:`True or false: as x → ∞, ${sp('1/x')} → 0`,ans:0,why:'1 divided by a huge number is tiny.',
+     st:[T('Try bigger and bigger x.','1/10 = 0.1 &nbsp; 1/1000 = 0.001'),T('The answer keeps shrinking but never goes below 0.','1/1,000,000 = 0.000001'),T('So it heads to 0. TRUE.','1/x → 0')]}),
+    ()=>{const k=ri(2,5);return{type:'mc',k:'u1g',q:`Plugging x = ${k} into ${sp('(x² − '+k*k+') / (x − '+k+')')} gives…`,ch:['0/0, so factor first','the answer straight away','∞'],ans:0,why:`Top and bottom are both 0.`,
+     st:[T('Top:',`${k}² − ${k*k} = 0`),T('Bottom:',`${k} − ${k} = 0`),T('0/0 is not an answer. It is a signal: factor and cancel.','0/0 → factor')]}}]},
 {t:'Unit 2',s:'Derivative = slope',c:'#8a5cd6',d:'The slope of a curve at one point, and speed.',
  cards:[{h:'Slope at a point',p:'Draw a line through two points on the curve (a <b>secant</b>). Slide the points together. The slope you approach is the <b>derivative</b> f′(x). Here f(x) = x² at x = 1.',v:'secant'},
         {h:'Derivative = speed',p:'If s(t) is your position, s′(t) is your speed right now.',ex:'Average speed = change in position ÷ change in time<br>Speed at an instant = derivative'}],
- g:[()=>{const a=ri(1,4),p=ri(0,3),q=p+ri(1,4);return{type:'num',k:'u2a',q:`A bike's position is ${sp('s(t) = '+(a===1?'':a)+'t²')} metres. Average speed from t = ${p} to t = ${q}?`,ans:a*(p+q),why:`(s(${q}) − s(${p})) ÷ (${q} − ${p}) = (${a*q*q} − ${a*p*p}) ÷ ${q-p} = ${a*(p+q)} m/s.`}},
-    ()=>{const k=ri(1,6),v=nz(-5,7);return{type:'mc',k:'u2b',q:`f′(${k}) = ${neg(v)} means…`,ch:[`the slope of the curve at x = ${k} is ${neg(v)}`,`f(${k}) = ${neg(v)}`,`the curve crosses y = ${neg(v)}`,`x = ${neg(v)} when y = ${k}`],ans:0,why:'f′ tells you slope, not height.'}},
-    ()=>{const c=ri(2,99);return{type:'num',k:'u2c',q:`f(x) = ${c}. What is f′(x)?`,ans:0,why:'A constant never changes, so its slope is 0.'}},
-    ()=>{const m=nz(-9,9),c=ri(-9,9);return{type:'num',k:'u2d',q:`f(x) = ${sp(poly([[m,1],[c,0]]))}. What is f′(x)?`,ans:m,why:`A line has the same slope everywhere: ${neg(m)}.`}},
-    ()=>{const t=Math.random()<.5;return{type:'tf',k:'u2e',q:t?'True or false: if f′(x) &gt; 0, f is going up there.':'True or false: if f′(x) &lt; 0, f is going up there.',ans:t?0:1,why:'Positive slope = going up. Negative slope = going down.'}},
-    ()=>({type:'mc',k:'u2f',q:'At the very top of a hill-shaped curve, the slope is…',ch:['0','positive','negative','infinite'],ans:0,why:'At the top the tangent line is flat, so the slope is 0.'})]},
+ g:[()=>{const a=ri(1,4),p=ri(0,3),q=p+ri(1,4),A=a===1?'':a;return{type:'num',k:'u2a',q:`A bike's position is ${sp('s(t) = '+A+'t²')} metres. Average speed from t = ${p} to t = ${q}?`,ans:a*(p+q),why:`(s(${q}) − s(${p})) ÷ (${q} − ${p}) = ${a*(p+q)} m/s.`,
+     st:[T('Average speed = distance covered ÷ time taken.','(s(end) − s(start)) ÷ (end − start)'),T('Where is the bike at each time?',`s(${q}) = ${A}·${q}² = ${a*q*q} &nbsp; s(${p}) = ${a*p*p}`),T('Distance and time:',`${a*q*q} − ${a*p*p} = ${a*(q*q-p*p)} m &nbsp; in ${q-p} s`),T('Divide.',`${a*(q*q-p*p)} ÷ ${q-p} = ${a*(p+q)} m/s`)]}},
+    ()=>{const k=ri(1,6),v=nz(-5,7);return{type:'mc',k:'u2b',q:`f′(${k}) = ${neg(v)} means…`,ch:[`the slope of the curve at x = ${k} is ${neg(v)}`,`f(${k}) = ${neg(v)}`,`the curve crosses y = ${neg(v)}`,`x = ${neg(v)} when y = ${k}`],ans:0,why:'f′ tells you slope, not height.',
+     st:[T('The dash ′ changes the meaning completely.','f(x) = height &nbsp; f′(x) = slope'),T(`f′(${k}) = ${neg(v)}: stand on the curve at x = ${k}. The ground there has slope ${neg(v)}.`,`slope at x = ${k} → ${neg(v)}`),T('It says nothing about how high the curve is.','f′ ≠ f')]}},
+    ()=>{const c=ri(2,99);return{type:'num',k:'u2c',q:`f(x) = ${c}. What is f′(x)?`,ans:0,why:'A constant never changes, so its slope is 0.',
+     st:[T(`The graph of f(x) = ${c} is a flat horizontal line.`,`y = ${c} &nbsp; ———`),T('A flat line has no rise at all.','rise ÷ run = 0 ÷ run'),T('So the derivative of any constant is 0.',`f′(x) = 0`)]}},
+    ()=>{const m=nz(-9,9),c=ri(-9,9);return{type:'num',k:'u2d',q:`f(x) = ${sp(poly([[m,1],[c,0]]))}. What is f′(x)?`,ans:m,why:`A line has the same slope everywhere: ${neg(m)}.`,
+     st:[T('This is a straight line. Its slope is the number in front of x.',`slope = ${neg(m)}`),T('A straight line has the same slope at every point.',`f′(x) = ${neg(m)}`),T(`The ${c<0?'−':'+'} ${Math.abs(c)} only moves the line up or down. It never changes the slope.`,`d/dx(${c}) = 0`)]}},
+    ()=>{const t=Math.random()<.5;return{type:'tf',k:'u2e',q:t?'True or false: if f′(x) &gt; 0, f is going up there.':'True or false: if f′(x) &lt; 0, f is going up there.',ans:t?0:1,why:'Positive slope = going up. Negative slope = going down.',
+     st:[T('f′ is the slope.','f′ &gt; 0 → ↗ &nbsp; f′ &lt; 0 → ↘'),T(t?'Positive slope means going up. TRUE.':'Negative slope means going down, not up. FALSE.',t?'TRUE':'FALSE')]}},
+    ()=>({type:'mc',k:'u2f',q:'At the very top of a hill-shaped curve, the slope is…',ch:['0','positive','negative','infinite'],ans:0,why:'At the top the tangent line is flat.',
+     st:[T('Before the top you climb: slope is positive.','↗ f′ &gt; 0'),T('After the top you go down: slope is negative.','↘ f′ &lt; 0'),T('Right at the top it switches, so it must pass through 0. The tangent is flat.','top → f′ = 0')]})]},
 {t:'Unit 3',s:'Derivative rules',c:'#3cb44a',d:'Power rule, the big four functions, product and chain.',
  cards:[{h:'The power rule',p:'Bring the power down in front, then take 1 off the power.',ex:'d/dx x<sup>n</sup> = n·x<sup>n−1</sup><br>5x<sup>3</sup> → 15x<sup>2</sup><br>7x → 7 &nbsp;&nbsp; 9 → 0'},
         {h:'The rule book',p:'Learn these by heart. The game will keep asking.',ex:'sin x → cos x &nbsp; cos x → −sin x<br>e<sup>x</sup> → e<sup>x</sup> &nbsp; ln x → 1/x<br>Product: (uv)′ = u′v + uv′<br>Chain: outside′ × inside′'}],
- g:[()=>{const a=ri(2,6),n=ri(3,7);const c=String(a*n),p=String(n-1);const toks=[c,'x','^'+p];const extra=[String(a),String(a*(n+1)),'^'+n,'^'+(n+1)].filter(t=>!toks.includes(t));return{type:'tiles',k:'u3a',q:`Build the derivative of ${sp(a+pw(n))}`,toks,bank:shuf(toks.concat(extra.slice(0,3))),why:`Power ${n} comes down: ${a}·${n} = ${a*n}. New power: ${n} − 1 = ${n-1}. Answer: ${a*n}${pw(n-1)}.`}},
-    ()=>{const a=nz(-3,3),b=ri(-4,4),c=ri(-6,6),d=ri(-9,9),k=ri(-2,2);return{type:'num',k:'u3b',q:`f(x) = ${sp(poly([[a,3],[b,2],[c,1],[d,0]]))}<br>Find f′(${neg(k)}).`,ans:3*a*k*k+2*b*k+c,why:`f′(x) = ${poly([[3*a,2],[2*b,1],[c,0]])}. Put x = ${neg(k)}: ${neg(3*a*k*k+2*b*k+c)}.`}},
-    ()=>{const R=[['sin x','cos x'],['cos x','−sin x'],['e<sup>x</sup>','e<sup>x</sup>'],['ln x','1/x']];const i=ri(0,3);const opts=['cos x','−sin x','e<sup>x</sup>','1/x','sin x','−cos x'];const ch=shuf([R[i][1]].concat(shuf(opts.filter(o=>o!==R[i][1])).slice(0,3)));return{type:'mc',k:'u3c',q:`d/dx ${sp(R[i][0])} = ?`,ch,ans:ch.indexOf(R[i][1]),why:`${R[i][0]} → ${R[i][1]}. Straight from the rule book.`}},
-    ()=>{const n=ri(3,5);let a=ri(2,5);while(a===n)a=ri(2,5);const b=nz(-5,5);const in_=`(${a}x ${b<0?'−':'+'} ${Math.abs(b)})`;const E=k=>`<sup>${k}</sup>`;const right=`${n*a}${in_}${E(n-1)}`;const ch=shuf([right,`${n}${in_}${E(n-1)}`,`${a}${in_}${E(n-1)}`,`${n*a}${in_}${E(n)}`]);return{type:'mc',k:'u3d',q:`d/dx ${sp(in_+E(n))} = ?`,ch,ans:ch.indexOf(right),why:`Chain rule: outside′ gives ${n}${in_}${E(n-1)}, then times inside′ = ${a}. Total ${n*a}${in_}${E(n-1)}.`}},
-    ()=>{const P=[['x² sin x','2x sin x + x² cos x',['2x cos x','x² cos x','2x sin x − x² cos x']],['x eˣ','eˣ + x eˣ',['eˣ','x eˣ','1 + eˣ']],['x³ ln x','3x² ln x + x²',['3x²/x','3x² ln x','x² ln x + 3x²']]];const p=pick(P);const ch=shuf([p[1]].concat(p[2]));return{type:'mc',k:'u3e',q:`d/dx ${sp(p[0])} = ?`,ch,ans:ch.indexOf(p[1]),why:`Product rule u′v + uv′ gives ${p[1]}.`}},
-    ()=>{const k=nz(-6,7);return{type:'num',k:'u3f',q:`f(x) = ${sp('e<sup>'+(k===1?'':k===-1?'−':neg(k))+'x</sup>')}. Find f′(0).`,ans:k,why:`f′(x) = ${neg(k)}e<sup>${neg(k)}x</sup> (chain rule). At 0, e<sup>0</sup> = 1, so f′(0) = ${neg(k)}.`}}]},
+ g:[()=>{const a=ri(2,6),n=ri(3,7);const c=String(a*n),p=String(n-1);const toks=[c,'x','^'+p];const extra=[String(a),String(a*(n+1)),'^'+n,'^'+(n+1)].filter(t=>!toks.includes(t));return{type:'tiles',k:'u3a',q:`Build the derivative of ${sp(a+pw(n))}`,toks,bank:shuf(toks.concat(extra.slice(0,3))),why:`${a}·${n} = ${a*n}, power ${n} − 1 = ${n-1}. Answer: ${a*n}${pw(n-1)}.`,
+     st:[T('Power rule: bring the power down, then take 1 off.','x<sup>n</sup> → n·x<sup>n−1</sup>'),T(`Step 1: the power ${n} comes down and multiplies the ${a}.`,`${n} × ${a} = ${a*n}`),T(`Step 2: the power drops by 1.`,`${n} − 1 = ${n-1}`),T('Put it together.',`${a}${pw(n)} → ${a*n}${pw(n-1)}`)]}},
+    ()=>{const a=nz(-3,3),b=ri(-4,4),c=ri(-6,6),d=ri(-9,9),k=ri(-2,2),r=3*a*k*k+2*b*k+c;return{type:'num',k:'u3b',q:`f(x) = ${sp(poly([[a,3],[b,2],[c,1],[d,0]]))}<br>Find f′(${neg(k)}).`,ans:r,why:`f′(x) = ${poly([[3*a,2],[2*b,1],[c,0]])}. At x = ${neg(k)}: ${neg(r)}.`,
+     st:[T('Differentiate one term at a time with the power rule.',`${poly([[a,3],[b,2],[c,1],[d,0]])}`),T(`The ${neg(d)} on its own is a constant, so it disappears.`,`f′(x) = ${poly([[3*a,2],[2*b,1],[c,0]])}`),T(`Now put x = ${neg(k)} in.`,`${neg(3*a)}·${pr(k)}² ${sg(2*b)}·${pr(k)} ${sg(c)}`),T('Add it up.',`${neg(3*a*k*k)} ${sg(2*b*k)} ${sg(c)} = ${neg(r)}`)]}},
+    ()=>{const R=[['sin x','cos x','sin goes to cos.'],['cos x','−sin x','cos goes to MINUS sin. Watch the sign!'],['e<sup>x</sup>','e<sup>x</sup>','eˣ is its own derivative. Special!'],['ln x','1/x','ln x goes to 1 over x.']];const i=ri(0,3);const opts=['cos x','−sin x','e<sup>x</sup>','1/x','sin x','−cos x'];const ch=shuf([R[i][1]].concat(shuf(opts.filter(o=>o!==R[i][1])).slice(0,3)));return{type:'mc',k:'u3c',q:`d/dx ${sp(R[i][0])} = ?`,ch,ans:ch.indexOf(R[i][1]),why:`${R[i][0]} → ${R[i][1]}.`,
+     st:[T('This is one of the four you learn by heart.','sin → cos → −sin → −cos → sin'),T(R[i][2],`${R[i][0]} → ${R[i][1]}`)]}},
+    ()=>{const n=ri(3,5);let a=ri(2,5);while(a===n)a=ri(2,5);const b=nz(-5,5);const in_=`(${a}x ${b<0?'−':'+'} ${Math.abs(b)})`;const E=k=>`<sup>${k}</sup>`;const right=`${n*a}${in_}${E(n-1)}`;const ch=shuf([right,`${n}${in_}${E(n-1)}`,`${a}${in_}${E(n-1)}`,`${n*a}${in_}${E(n)}`]);return{type:'mc',k:'u3d',q:`d/dx ${sp(in_+E(n))} = ?`,ch,ans:ch.indexOf(right),why:`Chain rule: ${n}${in_}${E(n-1)} × ${a}.`,
+     st:[T('A bracket with a power is a function inside a function. Use the chain rule.','outside′ × inside′'),T('Outside: treat the bracket like one big x. Power rule.',`${n}${in_}${E(n-1)}`),T('Inside: differentiate what is in the bracket.',`d/dx ${in_} = ${a}`),T('Multiply them.',`${n} × ${a} = ${n*a} → ${right}`)]}},
+    ()=>{const P=[['x² sin x','x²','sin x','2x','cos x','2x sin x + x² cos x',['2x cos x','x² cos x','2x sin x − x² cos x']],['x eˣ','x','eˣ','1','eˣ','eˣ + x eˣ',['eˣ','x eˣ','1 + eˣ']],['x³ ln x','x³','ln x','3x²','1/x','3x² ln x + x²',['3x²/x','3x² ln x','x² ln x + 3x²']]];const p=pick(P);const ch=shuf([p[5]].concat(p[6]));return{type:'mc',k:'u3e',q:`d/dx ${sp(p[0])} = ?`,ch,ans:ch.indexOf(p[5]),why:`Product rule u′v + uv′ gives ${p[5]}.`,
+     st:[T('Two functions multiplied: use the product rule.',"(uv)′ = u′v + uv′"),T('Name the two parts.',`u = ${p[1]} &nbsp; v = ${p[2]}`),T('Differentiate each one.',`u′ = ${p[3]} &nbsp; v′ = ${p[4]}`),T('Plug into u′v + uv′.',p[5])]}},
+    ()=>{const k=nz(-6,7),K=k===1?'':k===-1?'−':neg(k);return{type:'num',k:'u3f',q:`f(x) = ${sp('e<sup>'+K+'x</sup>')}. Find f′(0).`,ans:k,why:`f′(x) = ${neg(k)}e<sup>${neg(k)}x</sup>, and e<sup>0</sup> = 1.`,
+     st:[T('eˣ stays eˣ, but the chain rule pulls out the inside’s derivative.',`d/dx e<sup>${K}x</sup> = ${neg(k)}·e<sup>${K}x</sup>`),T('Put x = 0.',`${neg(k)}·e<sup>0</sup>`),T('Anything to the power 0 is 1.',`${neg(k)} × 1 = ${neg(k)}`)]}}]},
 {t:'Unit 4',s:'Max and min',c:'#e0458f',d:'Flat slope means the curve turns. Find tops and bottoms.',
  cards:[{h:'Flat means turning',p:'Where f′(x) = 0 the tangent line is flat. That is where a curve can turn: a top (maximum) or a bottom (minimum). Slide along y = x² − 4x + 3.',v:'minmax'},
         {h:'Top or bottom?',p:'Check the second derivative at that point.',ex:'f″ &gt; 0 → bowl → minimum<br>f″ &lt; 0 → hill → maximum<br>ax² + bx + c turns at x = −b/(2a)'}],
- g:[()=>{const a=nz(-3,3),x0=ri(-4,4),b=-2*a*x0,c=ri(-5,5);return{type:'num',k:'u4a',q:`f(x) = ${sp(poly([[a,2],[b,1],[c,0]]))}<br>At which x is f′(x) = 0?`,ans:x0,why:`f′(x) = ${poly([[2*a,1],[b,0]])} = 0 gives x = ${neg(x0)}. (Or x = −b/(2a).)`}},
-    ()=>{const a=nz(-4,4),b=ri(-6,6);return{type:'mc',k:'u4b',q:`f(x) = ${sp(poly([[a,2],[b,1],[ri(-5,5),0]]))} has one turning point. Is it a…`,ch:['minimum','maximum'],ans:a>0?0:1,why:`f″(x) = ${neg(2*a)} which is ${a>0?'positive → bowl → minimum':'negative → hill → maximum'}.`}},
-    ()=>{const k=nz(-3,4);return{type:'num',k:'u4c',q:`Slope of the tangent to ${sp('y = x³')} at x = ${neg(k)}?`,ans:3*k*k,why:`y′ = 3x². At x = ${neg(k)}: 3·${k*k} = ${3*k*k}.`}},
-    ()=>{const p=ri(1,5);return{type:'num',k:'u4d',q:`f(x) = ${sp(poly([[1,3],[-3*p*p,1]]))}<br>f′(x) = 0 at x = ±?`,ans:p,why:`f′(x) = 3x² − ${3*p*p} = 0 → x² = ${p*p} → x = ±${p}.`}},
-    ()=>{const t=Math.random()<.5;return{type:'tf',k:'u4e',q:`f′(c) = 0 and f″(c) ${t?'&gt;':'&lt;'} 0. True or false: x = c is a minimum.`,ans:t?0:1,why:t?'Positive second derivative means a bowl, so it is a minimum.':'Negative second derivative means a hill, so it is a maximum, not a minimum.'}},
-    ()=>{const a=ri(1,5),b=ri(-6,8),k=ri(1,5);return{type:'num',k:'u4f',q:`A ball's position is ${sp('s(t) = '+poly([[a,2],[b,1]]))}. Its speed at t = ${k}?`,ans:2*a*k+b,why:`Speed = s′(t) = ${poly([[2*a,1],[b,0]])}. At t = ${k}: ${neg(2*a*k+b)}.`}}]},
+ g:[()=>{const a=nz(-3,3),x0=ri(-4,4),b=-2*a*x0,c=ri(-5,5);return{type:'num',k:'u4a',q:`f(x) = ${sp(poly([[a,2],[b,1],[c,0]]))}<br>At which x is f′(x) = 0?`,ans:x0,why:`f′(x) = ${poly([[2*a,1],[b,0]])} = 0 gives x = ${neg(x0)}.`,
+     st:[T('Differentiate with the power rule.',`f′(x) = ${poly([[2*a,1],[b,0]])}`),T('Set it equal to 0.',`${poly([[2*a,1],[b,0]])} = 0`),T(`Move ${b<0?'− '+(-b):b} across, then divide by ${neg(2*a)}.`,`x = ${neg(-b)} ÷ ${neg(2*a)} = ${neg(x0)}`),T('Shortcut for any ax² + bx + c:',`x = −b/(2a) = ${neg(x0)}`)]}},
+    ()=>{const a=nz(-4,4),b=ri(-6,6),c=ri(-5,5);return{type:'mc',k:'u4b',q:`f(x) = ${sp(poly([[a,2],[b,1],[c,0]]))} has one turning point. Is it a…`,ch:['minimum','maximum'],ans:a>0?0:1,why:`f″(x) = ${neg(2*a)}: ${a>0?'bowl → minimum':'hill → maximum'}.`,
+     st:[T('Look at the number in front of x².',`a = ${neg(a)}`),T(a>0?'Positive a: the curve opens up like a bowl ∪.':'Negative a: the curve opens down like a hill ∩.',a>0?'∪':'∩'),T(a>0?'A bowl has a bottom → minimum.':'A hill has a top → maximum.',`f″(x) = ${neg(2*a)} → ${a>0?'minimum':'maximum'}`)]}},
+    ()=>{const k=nz(-3,4);return{type:'num',k:'u4c',q:`Slope of the tangent to ${sp('y = x³')} at x = ${neg(k)}?`,ans:3*k*k,why:`y′ = 3x² = ${3*k*k}.`,
+     st:[T('Slope of the tangent = the derivative.','y′ = 3x²'),T(`Put x = ${neg(k)} in.`,`3 × ${pr(k)}² = 3 × ${k*k}`),T(k<0?'Squaring a negative makes it positive.':'Multiply.',`= ${3*k*k}`)]}},
+    ()=>{const p=ri(1,5);return{type:'num',k:'u4d',q:`f(x) = ${sp(poly([[1,3],[-3*p*p,1]]))}<br>f′(x) = 0 at x = ±?`,ans:p,why:`3x² − ${3*p*p} = 0 → x = ±${p}.`,
+     st:[T('Differentiate.',`f′(x) = 3x² − ${3*p*p}`),T('Set it to 0 and divide by 3.',`x² = ${p*p}`),T('Square root, both signs.',`x = ±${p}`)]}},
+    ()=>{const t=Math.random()<.5;return{type:'tf',k:'u4e',q:`f′(c) = 0 and f″(c) ${t?'&gt;':'&lt;'} 0. True or false: x = c is a minimum.`,ans:t?0:1,why:t?'Positive f″ means a bowl: minimum.':'Negative f″ means a hill: maximum.',
+     st:[T('f′(c) = 0: the curve is flat at c. It might be a top or a bottom.','flat at c'),T('f″ tells you the shape.','f″ &gt; 0 → ∪ &nbsp; f″ &lt; 0 → ∩'),T(t?'Bowl ∪ → bottom → minimum. TRUE.':'Hill ∩ → top → maximum. So FALSE.',t?'TRUE':'FALSE')]}},
+    ()=>{const a=ri(1,5),b=ri(-6,8),k=ri(1,5),r=2*a*k+b;return{type:'num',k:'u4f',q:`A ball's position is ${sp('s(t) = '+poly([[a,2],[b,1]]))}. Its speed at t = ${k}?`,ans:r,why:`s′(t) = ${poly([[2*a,1],[b,0]])} = ${neg(r)}.`,
+     st:[T('Speed is the derivative of position.','v(t) = s′(t)'),T('Power rule on each term.',`s′(t) = ${poly([[2*a,1],[b,0]])}`.replace(/x/g,'t')),T(`Put t = ${k}.`,`${2*a}·${k} ${sg(b)} = ${neg(r)}`)]}}]},
 {t:'Unit 5',s:'Integrals',c:'#0f9e8f',d:'Area under a curve, and running derivatives backwards.',
  cards:[{h:'Area under a curve',p:'An integral adds up thin rectangles under a curve. More rectangles → closer to the exact area. Here f(x) = x from 0 to 2. The exact area is 2.',v:'area'},
         {h:'Derivative in reverse',p:'Integrating undoes differentiating.',ex:'∫x<sup>n</sup> dx = x<sup>n+1</sup>/(n+1) + C<br>Add 1 to the power, divide by the new power.<br>∫<sub>a</sub><sup>b</sup> f dx = F(b) − F(a)'}],
- g:[()=>{const n=ri(2,7);const r=`x<sup>${n+1}</sup>/${n+1} + C`;const ch=shuf([r,`${n}x<sup>${n-1}</sup> + C`,`x<sup>${n+1}</sup> + C`,`x<sup>${n+1}</sup>/${n} + C`]);return{type:'mc',k:'u5a',q:`${sp('∫ '+pw(n)+' dx')} = ?`,ch,ans:ch.indexOf(r),why:`Add 1 to the power (${n+1}) and divide by it.`}},
-    ()=>{const k=ri(1,6);return{type:'num',k:'u5b',q:`${sp('∫<sub>0</sub><sup>'+k+'</sup> x dx')} = ?<br><small style="font-size:15px;color:var(--mute)">fractions like 9/2 are fine</small>`,ans:k*k/2,disp:frac(k*k,2),why:`∫x dx = x²/2. So ${k}²/2 − 0 = ${frac(k*k,2)}. It is the triangle area too!`}},
-    ()=>{const c=ri(2,9),a=ri(0,4),b=a+ri(1,5);return{type:'num',k:'u5c',q:`${sp('∫<sub>'+a+'</sub><sup>'+b+'</sup> '+c+' dx')} = ?`,ans:c*(b-a),why:`A rectangle ${c} tall and ${b-a} wide: ${c*(b-a)}.`}},
-    ()=>{const k=ri(1,4);return{type:'num',k:'u5d',q:`${sp('∫<sub>0</sub><sup>'+k+'</sup> 3x² dx')} = ?`,ans:k**3,why:`∫3x² dx = x³. So ${k}³ − 0 = ${k**3}.`}},
-    ()=>{const t=Math.random()<.5;return{type:'tf',k:'u5e',q:t?'True or false: an integral can give the area under a curve.':'True or false: an integral gives the slope of a curve.',ans:t?0:1,why:'Integrals add up area. Derivatives give slope.'}},
-    ()=>{const R=[['cos x','sin x + C'],['eˣ','eˣ + C'],['1/x','ln|x| + C'],['sin x','−cos x + C']];const i=ri(0,3);const all=R.map(r=>r[1]);const ch=shuf([R[i][1]].concat(shuf(all.filter(o=>o!==R[i][1])).slice(0,3)));return{type:'mc',k:'u5f',q:`${sp('∫ '+R[i][0]+' dx')} = ?`,ch,ans:ch.indexOf(R[i][1]),why:`Run the derivative rule backwards: ${R[i][1]}.`}},
-    ()=>({type:'mc',k:'u5g',q:'Why do we write + C after ∫?',ch:['A constant vanishes when you differentiate, so it could be any number','C stands for calculus','It makes the answer bigger','It is only needed for cos x'],ans:0,why:'d/dx of any constant is 0, so we add C to cover all of them.'})]}
+ g:[()=>{const n=ri(2,7);const r=`x<sup>${n+1}</sup>/${n+1} + C`;const ch=shuf([r,`${n}x<sup>${n-1}</sup> + C`,`x<sup>${n+1}</sup> + C`,`x<sup>${n+1}</sup>/${n} + C`]);return{type:'mc',k:'u5a',q:`${sp('∫ '+pw(n)+' dx')} = ?`,ch,ans:ch.indexOf(r),why:`Add 1 to the power and divide by it.`,
+     st:[T('Integrating is the power rule backwards.','∫x<sup>n</sup> dx = x<sup>n+1</sup>/(n+1) + C'),T('Step 1: add 1 to the power.',`${n} + 1 = ${n+1}`),T('Step 2: divide by the new power, then add C.',r),T('Check by differentiating back:',`${n+1}x<sup>${n}</sup>/${n+1} = x<sup>${n}</sup> ✓`)]}},
+    ()=>{const k=ri(1,6);return{type:'num',k:'u5b',q:`${sp('∫<sub>0</sub><sup>'+k+'</sup> x dx')} = ?<br><small style="font-size:15px;color:var(--mute)">fractions like 9/2 are fine</small>`,ans:k*k/2,disp:frac(k*k,2),why:`x²/2 from 0 to ${k} = ${frac(k*k,2)}.`,
+     st:[T('Find the anti-derivative first.','∫x dx = x²/2'),T('Put in the top limit, then the bottom limit, and subtract.',`${k}²/2 − 0²/2`),T('Work it out.',`${k*k}/2 = ${frac(k*k,2)}`),T('Check with a picture: it is a triangle, base ${k}, height ${k}.',`½ × ${k} × ${k} = ${frac(k*k,2)}`)]}},
+    ()=>{const c=ri(2,9),a=ri(0,4),b=a+ri(1,5);return{type:'num',k:'u5c',q:`${sp('∫<sub>'+a+'</sub><sup>'+b+'</sup> '+c+' dx')} = ?`,ans:c*(b-a),why:`A rectangle ${c} tall and ${b-a} wide.`,
+     st:[T(`The graph of y = ${c} is flat. The area under it is a rectangle.`,`height ${c}`),T('Width = top limit − bottom limit.',`${b} − ${a} = ${b-a}`),T('Area = height × width.',`${c} × ${b-a} = ${c*(b-a)}`)]}},
+    ()=>{const k=ri(1,4);return{type:'num',k:'u5d',q:`${sp('∫<sub>0</sub><sup>'+k+'</sup> 3x² dx')} = ?`,ans:k**3,why:`3x² integrates to x³: ${k}³ = ${k**3}.`,
+     st:[T('Reverse power rule: power 2 → 3, then divide by 3.','∫3x² dx = 3·x³/3 = x³'),T('Top limit minus bottom limit.',`${k}³ − 0³`),T('Work it out.',`= ${k**3}`)]}},
+    ()=>{const t=Math.random()<.5;return{type:'tf',k:'u5e',q:t?'True or false: an integral can give the area under a curve.':'True or false: an integral gives the slope of a curve.',ans:t?0:1,why:'Integrals add up area. Derivatives give slope.',
+     st:[T('Two big ideas, two jobs.','derivative → slope &nbsp; integral → area'),T(t?'Area is exactly what integrals measure. TRUE.':'Slope is the derivative’s job, not the integral’s. FALSE.',t?'TRUE':'FALSE')]}},
+    ()=>{const R=[['cos x','sin x + C','d/dx sin x = cos x'],['eˣ','eˣ + C','d/dx eˣ = eˣ'],['1/x','ln|x| + C','d/dx ln x = 1/x'],['sin x','−cos x + C','d/dx (−cos x) = sin x']];const i=ri(0,3);const all=R.map(r=>r[1]);const ch=shuf([R[i][1]].concat(shuf(all.filter(o=>o!==R[i][1])).slice(0,3)));return{type:'mc',k:'u5f',q:`${sp('∫ '+R[i][0]+' dx')} = ?`,ch,ans:ch.indexOf(R[i][1]),why:`Run the derivative rule backwards: ${R[i][1]}.`,
+     st:[T(`Ask: what has ${R[i][0]} as its derivative?`,`? → ${R[i][0]}`),T('From the rule book:',R[i][2]),T('So, plus C:',R[i][1])]}},
+    ()=>({type:'mc',k:'u5g',q:'Why do we write + C after ∫?',ch:['A constant vanishes when you differentiate, so it could be any number','C stands for calculus','It makes the answer bigger','It is only needed for cos x'],ans:0,why:'d/dx of any constant is 0.',
+     st:[T('These all have the same derivative:','x² &nbsp; x² + 5 &nbsp; x² − 100'),T('Because constants differentiate to 0.','d/dx (any number) = 0'),T('So going backwards we cannot know the constant. C stands for “some number”.','∫2x dx = x² + C')]})]}
 ];
 
 /* ---------- topic names (for the report) ---------- */
@@ -350,19 +412,32 @@ const KN={u0a:'Putting a number into f(x)',u0b:'Slope of a line',u0c:'Multiplyin
 
 /* ---------- basics bank: the skills underneath each topic ---------- */
 const B={
- neg:{n:'Negative numbers',tip:'Minus × minus = plus. Minus × plus = minus. Subtracting a negative adds.',g:()=>{const a=nz(-9,9),b=nz(-9,9),c=ri(-9,9);return{type:'num',k:'b_neg',q:`${neg(a)} × (${neg(b)}) ${c<0?'−':'+'} ${Math.abs(c)} = ?`,ans:a*b+c,why:`${neg(a)} × (${neg(b)}) = ${neg(a*b)}, then ${c<0?'−':'+'} ${Math.abs(c)} gives ${neg(a*b+c)}.`}}},
- frac:{n:'Fractions',tip:'To add fractions, make the bottoms the same first. Always simplify at the end.',g:()=>{const b=ri(2,6),d=ri(2,6),a=ri(1,5),c=ri(1,5);return{type:'num',k:'b_frac',q:`${a}/${b} + ${c}/${d} = ?<br><small style="font-size:15px;color:var(--mute)">answer as a fraction, e.g. 7/6</small>`,ans:a/b+c/d,disp:frac(a*d+c*b,b*d),why:`Common bottom ${b*d}: ${a*d}/${b*d} + ${c*b}/${b*d} = ${frac(a*d+c*b,b*d)}.`}}},
- pow:{n:'Powers',tip:'x³ means x·x·x. A negative number to an even power is positive.',g:()=>{const a=nz(-4,4),n=ri(2,4);return{type:'num',k:'b_pow',q:`(${neg(a)})<sup>${n}</sup> = ?`,ans:a**n,why:`Multiply ${neg(a)} by itself ${n} times: ${neg(a**n)}.`}}},
- div:{n:'Dividing powers',tip:'Same base divided: subtract the powers. x⁵ / x² = x³.',g:()=>{const a=ri(3,9),b=ri(1,a-1);return{type:'num',k:'b_div',q:`${pw(a)} ÷ ${pw(b)} = x<sup>?</sup>`,ans:a-b,why:`Subtract the powers: ${a} − ${b} = ${a-b}.`}}},
- sq:{n:'Squares and square roots',tip:'√ undoes squaring. √49 = 7 because 7² = 49.',g:()=>{const a=ri(2,15);return{type:'num',k:'b_sq',q:`√${a*a} = ?`,ans:a,why:`${a} × ${a} = ${a*a}, so √${a*a} = ${a}.`}}},
- sub:{n:'Substituting values',tip:'Put the number in brackets everywhere x appears, then use BODMAS.',g:()=>{const a=nz(-3,4),b=ri(-5,5),x=nz(-3,3);return{type:'num',k:'b_sub',q:`If x = ${neg(x)}, what is ${poly([[a,2],[b,1]])}?`,ans:a*x*x+b*x,why:`${neg(a)}(${neg(x)})² ${b<0?'−':'+'} ${Math.abs(b)}(${neg(x)}) = ${neg(a*x*x)} ${b*x<0?'−':'+'} ${Math.abs(b*x)} = ${neg(a*x*x+b*x)}.`}}},
- lin:{n:'Solving ax + b = 0',tip:'Move b across (change its sign), then divide by a.',g:()=>{const a=nz(-6,6),x=ri(-5,5),b=-a*x;return{type:'num',k:'b_lin',q:`Solve ${poly([[a,1],[b,0]])} = 0. x = ?`,ans:x,why:`${neg(a)}x = ${neg(-b)}, so x = ${neg(-b)} ÷ ${neg(a)} = ${neg(x)}.`}}},
- fact:{n:'Factoring x² − a²',tip:'Difference of squares: x² − a² = (x − a)(x + a).',g:()=>{const a=ri(2,9);return{type:'num',k:'b_fact',q:`x² − ${a*a} = (x − ${a})(x + ?)`,ans:a,why:`x² − ${a*a} = x² − ${a}², which is (x − ${a})(x + ${a}).`}}},
- expand:{n:'Expanding brackets',tip:'(x + a)(x + b) = x² + (a + b)x + ab.',g:()=>{const a=nz(-6,6),b=nz(-6,6);return{type:'num',k:'b_expand',q:`(x ${a<0?'−':'+'} ${Math.abs(a)})(x ${b<0?'−':'+'} ${Math.abs(b)}) = x² + <b>?</b>x ${a*b<0?'−':'+'} ${Math.abs(a*b)}`,ans:a+b,why:`The middle number is a + b = ${neg(a)} + ${neg(b)} = ${neg(a+b)}.`}}},
- slope2:{n:'Slope from two points',tip:'Slope = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁).',g:()=>{const x1=ri(-4,3),x2=x1+ri(1,4),m=nz(-4,4),y1=ri(-5,5),y2=y1+m*(x2-x1);return{type:'num',k:'b_slope2',q:`Slope of the line through (${neg(x1)}, ${neg(y1)}) and (${neg(x2)}, ${neg(y2)})?`,ans:m,why:`(${neg(y2)} − ${neg(y1)}) ÷ (${neg(x2)} − ${neg(x1)}) = ${m*(x2-x1)} ÷ ${x2-x1} = ${neg(m)}.`}}},
- trig:{n:'Basic trig values',tip:'sin 0 = 0, cos 0 = 1, sin 90° = 1, cos 90° = 0.',g:()=>{const R=[['sin 0','0'],['cos 0','1'],['sin 90°','1'],['cos 90°','0'],['sin 30°','1/2'],['cos 60°','1/2']];const r=pick(R);const ch=['0','1','1/2','−1'];return{type:'mc',k:'b_trig',q:`${r[0]} = ?`,ch,ans:ch.indexOf(r[1]),why:`${r[0]} = ${r[1]}. Picture the unit circle.`}}},
- e:{n:'e and ln',tip:'e⁰ = 1, ln 1 = 0, ln e = 1. ln undoes eˣ.',g:()=>{const R=[['e<sup>0</sup>','1'],['ln 1','0'],['ln e','1'],['ln(e<sup>3</sup>)','3'],['e<sup>ln 2</sup>','2']];const r=pick(R);const ch=['0','1','2','3'];return{type:'mc',k:'b_e',q:`${r[0]} = ?`,ch,ans:ch.indexOf(r[1]),why:`${r[0]} = ${r[1]}, because ln and e<sup>x</sup> undo each other.`}}},
- area:{n:'Areas of shapes',tip:'Rectangle = width × height. Triangle = ½ × base × height.',g:()=>{const b=ri(2,9),h=ri(2,9),t=Math.random()<.5;return{type:'num',k:'b_area',q:`Area of a ${t?'triangle':'rectangle'} with base ${b} and height ${h}?`,ans:t?b*h/2:b*h,disp:t?frac(b*h,2):String(b*h),why:t?`½ × ${b} × ${h} = ${frac(b*h,2)}.`:`${b} × ${h} = ${b*h}.`}}}
+ neg:{n:'Negative numbers',tip:'Minus × minus = plus. Minus × plus = minus. Subtracting a negative adds.',g:()=>{const a=nz(-9,9),b=nz(-9,9),c=ri(-9,9);return{type:'num',k:'b_neg',q:`${neg(a)} × (${neg(b)}) ${c<0?'−':'+'} ${Math.abs(c)} = ?`,ans:a*b+c,why:`${neg(a*b)} ${sg(c)} = ${neg(a*b+c)}.`,
+   st:[T('Signs first:','− × − = + &nbsp; − × + = −'),T('Multiply.',`${neg(a)} × ${pr(b)} = ${neg(a*b)}`),T(`Then ${c<0?'subtract':'add'} ${Math.abs(c)}.`,`${neg(a*b)} ${sg(c)} = ${neg(a*b+c)}`)]}}},
+ frac:{n:'Fractions',tip:'To add fractions, make the bottoms the same first. Always simplify at the end.',g:()=>{const b=ri(2,6),d=ri(2,6),a=ri(1,5),c=ri(1,5);return{type:'num',k:'b_frac',q:`${a}/${b} + ${c}/${d} = ?<br><small style="font-size:15px;color:var(--mute)">answer as a fraction, e.g. 7/6</small>`,ans:a/b+c/d,disp:frac(a*d+c*b,b*d),why:`${a*d}/${b*d} + ${c*b}/${b*d} = ${frac(a*d+c*b,b*d)}.`,
+   st:[T('You can only add fractions with the same bottom.',`bottom = ${b} × ${d} = ${b*d}`),T('Rewrite both.',`${a}/${b} = ${a*d}/${b*d} &nbsp; ${c}/${d} = ${c*b}/${b*d}`),T('Add the tops.',`${a*d} + ${c*b} = ${a*d+c*b} → ${a*d+c*b}/${b*d}`),T('Simplify.',frac(a*d+c*b,b*d))]}}},
+ pow:{n:'Powers',tip:'x³ means x·x·x. A negative number to an even power is positive.',g:()=>{const a=nz(-4,4),n=ri(2,4);return{type:'num',k:'b_pow',q:`(${neg(a)})<sup>${n}</sup> = ?`,ans:a**n,why:`${neg(a)} multiplied ${n} times = ${neg(a**n)}.`,
+   st:[T(`The power ${n} means: multiply ${n} times.`,Array(n).fill(pr(a)).join(' × ')),T(a<0?(n%2?'Odd number of minus signs → answer is negative.':'Even number of minus signs → answer is positive.'):'Multiply step by step.',`= ${neg(a**n)}`)]}}},
+ div:{n:'Dividing powers',tip:'Same base divided: subtract the powers. x⁵ / x² = x³.',g:()=>{const a=ri(3,9),b=ri(1,a-1);return{type:'num',k:'b_div',q:`${pw(a)} ÷ ${pw(b)} = x<sup>?</sup>`,ans:a-b,why:`${a} − ${b} = ${a-b}.`,
+   st:[T(`${b} of the x’s on the bottom cancel ${b} on the top.`,`${a} x’s ÷ ${b} x’s`),T('Subtract the powers.',`${a} − ${b} = ${a-b} → x<sup>${a-b}</sup>`)]}}},
+ sq:{n:'Squares and square roots',tip:'√ undoes squaring. √49 = 7 because 7² = 49.',g:()=>{const a=ri(2,15);return{type:'num',k:'b_sq',q:`√${a*a} = ?`,ans:a,why:`${a}² = ${a*a}.`,
+   st:[T('Ask: which number times itself gives this?',`? × ? = ${a*a}`),T('Try it.',`${a} × ${a} = ${a*a}`),T('So:',`√${a*a} = ${a}`)]}}},
+ sub:{n:'Substituting values',tip:'Put the number in brackets everywhere x appears, then use BODMAS.',g:()=>{const a=nz(-3,4),b=ri(-5,5),x=nz(-3,3);return{type:'num',k:'b_sub',q:`If x = ${neg(x)}, what is ${poly([[a,2],[b,1]])}?`,ans:a*x*x+b*x,why:`${neg(a*x*x)} ${sg(b*x)} = ${neg(a*x*x+b*x)}.`,
+   st:[T('Put the number in brackets wherever x is.',`${neg(a)}·${pr(x)}² ${sg(b)}·${pr(x)}`),T('Powers first.',`${pr(x)}² = ${x*x}`),T('Then multiply.',`${neg(a*x*x)} ${sg(b*x)}`),T('Then add.',`= ${neg(a*x*x+b*x)}`)]}}},
+ lin:{n:'Solving ax + b = 0',tip:'Move b across (change its sign), then divide by a.',g:()=>{const a=nz(-6,6),x=ri(-5,5),b=-a*x;return{type:'num',k:'b_lin',q:`Solve ${poly([[a,1],[b,0]])} = 0. x = ?`,ans:x,why:`x = ${neg(-b)} ÷ ${neg(a)} = ${neg(x)}.`,
+   st:[T('Get x alone. Move the number across: its sign flips.',`${neg(a)}x = ${neg(-b)}`),T(`Divide both sides by ${neg(a)}.`,`x = ${neg(-b)} ÷ ${neg(a)}`),T('Done.',`x = ${neg(x)}`)]}}},
+ fact:{n:'Factoring x² − a²',tip:'Difference of squares: x² − a² = (x − a)(x + a).',g:()=>{const a=ri(2,9);return{type:'num',k:'b_fact',q:`x² − ${a*a} = (x − ${a})(x + ?)`,ans:a,why:`x² − ${a}² = (x − ${a})(x + ${a}).`,
+   st:[T(`${a*a} is a perfect square.`,`${a*a} = ${a}²`),T('Difference of squares pattern:','x² − a² = (x − a)(x + a)'),T('Fill it in.',`(x − ${a})(x + ${a})`)]}}},
+ expand:{n:'Expanding brackets',tip:'(x + a)(x + b) = x² + (a + b)x + ab.',g:()=>{const a=nz(-6,6),b=nz(-6,6);return{type:'num',k:'b_expand',q:`(x ${a<0?'−':'+'} ${Math.abs(a)})(x ${b<0?'−':'+'} ${Math.abs(b)}) = x² + <b>?</b>x ${a*b<0?'−':'+'} ${Math.abs(a*b)}`,ans:a+b,why:`a + b = ${neg(a+b)}.`,
+   st:[T('Multiply every term by every term.',`x·x + x·${pr(b)} + ${pr(a)}·x + ${pr(a)}·${pr(b)}`),T('The two middle terms are both x terms. Add them.',`${neg(b)}x ${sg(a)}x = ${neg(a+b)}x`),T('So the missing number is:',neg(a+b))]}}},
+ slope2:{n:'Slope from two points',tip:'Slope = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁).',g:()=>{const x1=ri(-4,3),x2=x1+ri(1,4),m=nz(-4,4),y1=ri(-5,5),y2=y1+m*(x2-x1);return{type:'num',k:'b_slope2',q:`Slope of the line through (${neg(x1)}, ${neg(y1)}) and (${neg(x2)}, ${neg(y2)})?`,ans:m,why:`${m*(x2-x1)} ÷ ${x2-x1} = ${neg(m)}.`,
+   st:[T('Slope = rise ÷ run.','(y₂ − y₁) ÷ (x₂ − x₁)'),T('Rise (change in y):',`${neg(y2)} − ${pr(y1)} = ${neg(m*(x2-x1))}`),T('Run (change in x):',`${neg(x2)} − ${pr(x1)} = ${x2-x1}`),T('Divide.',`${neg(m*(x2-x1))} ÷ ${x2-x1} = ${neg(m)}`)]}}},
+ trig:{n:'Basic trig values',tip:'sin 0 = 0, cos 0 = 1, sin 90° = 1, cos 90° = 0.',g:()=>{const R=[['sin 0','0'],['cos 0','1'],['sin 90°','1'],['cos 90°','0'],['sin 30°','1/2'],['cos 60°','1/2']];const r=pick(R);const ch=['0','1','1/2','−1'];return{type:'mc',k:'b_trig',q:`${r[0]} = ?`,ch,ans:ch.indexOf(r[1]),why:`${r[0]} = ${r[1]}.`,
+   st:[T('On a circle of radius 1: cos = across, sin = up.','(cos θ, sin θ)'),T('At 0° you are at (1, 0). At 90° you are at (0, 1).','0° → (1, 0) &nbsp; 90° → (0, 1)'),T('So:',`${r[0]} = ${r[1]}`)]}}},
+ e:{n:'e and ln',tip:'e⁰ = 1, ln 1 = 0, ln e = 1. ln undoes eˣ.',g:()=>{const R=[['e<sup>0</sup>','1'],['ln 1','0'],['ln e','1'],['ln(e<sup>3</sup>)','3'],['e<sup>ln 2</sup>','2']];const r=pick(R);const ch=['0','1','2','3'];return{type:'mc',k:'b_e',q:`${r[0]} = ?`,ch,ans:ch.indexOf(r[1]),why:`${r[0]} = ${r[1]}.`,
+   st:[T('ln asks: e to what power gives this?','ln y = ? ⇔ e<sup>?</sup> = y'),T('ln and e<sup>x</sup> undo each other. Anything to the power 0 is 1.','e<sup>0</sup> = 1 &nbsp; ln e = 1'),T('So:',`${r[0]} = ${r[1]}`)]}}},
+ area:{n:'Areas of shapes',tip:'Rectangle = width × height. Triangle = ½ × base × height.',g:()=>{const b=ri(2,9),h=ri(2,9),t=Math.random()<.5;return{type:'num',k:'b_area',q:`Area of a ${t?'triangle':'rectangle'} with base ${b} and height ${h}?`,ans:t?b*h/2:b*h,disp:t?frac(b*h,2):String(b*h),why:t?`½ × ${b} × ${h} = ${frac(b*h,2)}.`:`${b} × ${h} = ${b*h}.`,
+   st:t?[T('A triangle is half of a rectangle.','½ × base × height'),T('Fill in.',`½ × ${b} × ${h} = ${frac(b*h,2)}`)]:[T('Rectangle area:','base × height'),T('Fill in.',`${b} × ${h} = ${b*h}`)]}}}
 };
 const NEED={u0a:['neg','sub'],u0b:['slope2'],u0c:['pow','div'],u0d:['div','pow'],u0e:['sq','pow'],u0f:['pow'],u0g:['slope2','neg'],
  u1a:['sub','neg'],u1b:['fact','expand'],u1c:['frac','pow'],u1d:['trig'],u1e:['neg'],u1f:['frac'],u1g:['fact','sub'],
@@ -450,14 +525,42 @@ function slideOut(fn){const b=$('#lbody'),r=matchMedia('(prefers-reduced-motion:
  if(r){fn();return}b.style.transition='transform .18s ease-in,opacity .18s';b.style.transform='translateX(-110%) rotate(-4deg)';b.style.opacity='0';
  setTimeout(()=>{b.style.transition='none';b.style.transform='translateX(40px)';fn();requestAnimationFrame(()=>{b.style.transition='transform .2s ease-out,opacity .2s';b.style.transform='';b.style.opacity=''});$('#swipeTag').style.opacity=0},190)}
 $('#hard').onclick=hardSkip;
-/* swipe left on the question to mark it hard */
-{let x0=0,y0=0,dx=0,on=false,locked=false;const b=$('#lbody'),tag=$('#swipeTag');
- b.addEventListener('touchstart',e=>{if(!canHard()||e.target.closest('input,.fig,.pad,.bank,#slot'))return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;on=true;locked=false;b.style.transition='none'},{passive:true});
+/* swipe: left on a question = hard; on explanation slides = next / back */
+{let x0=0,y0=0,dx=0,on=false,locked=false,mode='';const b=$('#lbody'),tag=$('#swipeTag');
+ b.addEventListener('touchstart',e=>{if(e.target.closest('input,.fig,.pad,.bank,#slot'))return;mode=L&&L.deck?'deck':canHard()?'hard':'';if(!mode)return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;on=true;locked=false},{passive:true});
  b.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],ddx=t.clientX-x0,ddy=t.clientY-y0;
   if(!locked){if(Math.abs(ddy)>12&&Math.abs(ddy)>Math.abs(ddx)){on=false;return}if(Math.abs(ddx)>12)locked=true;else return}
-  dx=Math.min(0,ddx);b.style.transform=`translateX(${dx}px) rotate(${dx/40}deg)`;tag.style.opacity=Math.min(1,-dx/110)},{passive:true});
- const end=()=>{if(!on)return;on=false;if(dx<-100){hardSkip()}else{b.style.transition='transform .2s';b.style.transform='';tag.style.opacity=0}};
+  if(mode==='deck'){dx=ddx;const sl=$('#lbody .slide');if(sl){sl.style.transition='none';sl.style.transform=`translateX(${dx}px)`}return}
+  b.style.transition='none';dx=Math.min(0,ddx);b.style.transform=`translateX(${dx}px) rotate(${dx/40}deg)`;tag.style.opacity=Math.min(1,-dx/110)},{passive:true});
+ const end=()=>{if(!on)return;on=false;
+  if(mode==='deck'){if(locked&&dx<-60)step(1);else if(locked&&dx>60)step(-1);else{const sl=$('#lbody .slide');if(sl){sl.style.transition='transform .2s';sl.style.transform=''}}return}
+  if(dx<-100){hardSkip()}else{b.style.transition='transform .2s';b.style.transform='';tag.style.opacity=0}};
  b.addEventListener('touchend',end);b.addEventListener('touchcancel',end)}
+
+/* ---------- explanation slides (after every answer) ---------- */
+function yoursText(){return cur.type==='num'?neg(answer):cur.type==='tiles'?answer.map(tl).join(''):cur.type==='tf'?['True','False'][answer]:cur.ch[answer]}
+function explain(ok,right){const st=(cur.st&&cur.st.length?cur.st:[[cur.why,'']]);const s=[];
+ if(!ok)s.push({lab:'Compare',t:'Your answer',m:`<s class="yours">${yoursText()}</s>`,t2:'Right answer',m2:right});
+ st.forEach(x=>s.push({t:x[0],m:x[1]}));
+ const verdict=ok?`<h3>${pick(PRAISE)} ${right}</h3><p>Here is why, step by step.</p>`:`<h3>Not quite. Answer: ${right}</h3><p>Let's walk through it.${L.mode==='unit'?' You will see this one again.':''}</p>`;
+ setFoot(ok?'good':'bad','…',null,verdict);
+ setTimeout(()=>{if(!L||cur==null)return;L.deck={s,i:0,ok,verdict};drawSlide(1)},ok?350:650)}
+function drawSlide(dir){const d=L.deck,x=d.s[d.i],n=d.s.length;
+ $('#lbody').innerHTML=`<div class="recap">${cur.q}</div>
+ <div class="slide ${dir>0?'in-r':'in-l'}" id="slide" role="button" tabindex="0" aria-label="Next step">
+  <div class="stepn">${x.lab||('Step '+(d.s[0].lab==='Compare'?d.i:d.i+1)+' of '+(n-(d.s[0].lab==='Compare'?1:0)-(d.s[n-1].lab==='Remember'?1:0)))}</div>
+  <p class="st">${x.t}</p>${x.m?`<div class="sm">${x.m}</div>`:''}${x.t2?`<p class="st" style="margin-top:14px">${x.t2}</p><div class="sm ok">${x.m2}</div>`:''}
+ </div>
+ <div class="dots">${d.s.map((_,i)=>`<i class="${i===d.i?'on':''}"></i>`).join('')}</div>
+ <p class="more">${d.i<n-1?'Tap the card or swipe left for the next step':'That’s it. Tap Continue.'}</p>`;
+ const last=d.i===n-1,skip=last?'':'<button class="flagbtn" id="skipEx">Skip explanation</button>';
+ const fl=d.ok||$('#hard').classList.contains('on')?'':' <button class="flagbtn" id="fbFlag" style="margin-left:14px">I find this hard: save it and skip</button>';
+ setFoot(d.ok?'good':'bad',last?'Continue':'Next step',last?nextQ:()=>step(1),d.verdict+skip+fl);
+ const sk=$('#skipEx');if(sk)sk.onclick=nextQ;const f=$('#fbFlag');if(f)f.onclick=hardSkip;
+ $('#slide').onclick=()=>{if(!last)step(1)}}
+function step(k){const d=L&&L.deck;if(!d)return;const j=d.i+k;if(j<0||j>=d.s.length){const sl=$('#lbody .slide');if(sl){sl.style.transition='transform .2s';sl.style.transform=''}return}d.i=j;tone2();drawSlide(k)}
+function tone2(){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();o.frequency.value=520;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.06,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+.08);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.1)}catch(e){}}
+addEventListener('keydown',e=>{if(L&&L.deck){if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}});
 function hardReset(on){const b=$('#hard');b.classList.remove('on');b.classList.toggle('hide',!on);$('#toast').classList.add('hide')}
 function startBasics(){const keys=basicsNeeded().slice(0,5);if(!keys.length)return;const gens=[];let pool=[];while(gens.length<8){if(!pool.length)pool=shuf(keys);gens.push(B[pool.pop()].g)}
  L={mode:'basics',u:-1,cards:[{basics:keys}],q:gens.map(g=>g()),done:0,total:8,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};open();showCard()}
@@ -473,7 +576,7 @@ function showCard(){const c=L.cards.shift();cur=null;
 function setFoot(state,label,fn,fbHtml){const f=$('#foot');f.className='foot'+(state?' '+state:'');$('#fb').innerHTML=fbHtml||'';const a=$('#act');a.textContent=label;a.disabled=!fn;a.className='btn'+(state==='good'?' ok':state==='bad'?' no':'');a.onclick=fn||null}
 
 let cur,answer;
-function nextQ(){if(L.mode!=='bolt'&&!L.q.length)return finish();if(L.mode==='bolt'&&!L.q.length)L.q.push(weakPick(L.us));cur=L.q.shift();answer=null;L.cardKey=null;hardReset(true);
+function nextQ(){if(L.mode!=='bolt'&&!L.q.length)return finish();if(L.mode==='bolt'&&!L.q.length)L.q.push(weakPick(L.us));cur=L.q.shift();answer=null;L.cardKey=null;L.deck=null;hardReset(true);
  if(L.mode!=='bolt'){$('#prog').style.width=(L.done/L.total*100)+'%';$('#combo').className='combo';$('#combo').textContent=L.combo>=3?L.combo+' in a row':''}
  const lab={mc:'Pick the right answer',tf:'True or false?',num:'Type the answer',tiles:'Tap the tiles in order'}[cur.type];
  const hint=(S.hints||0)<6?'<span class="hint"> · swipe left if it feels hard</span>':'';S.hints=(S.hints||0)+1;
@@ -503,12 +606,11 @@ function check(){let ok;
  if(cur.type==='mc'||cur.type==='tf'){const os=document.querySelectorAll('.opt');os[cur.ans].classList.add('good');if(!ok)os[answer].classList.add('bad')}
  tone(ok);
  if(ok){L.right++;L.combo++;L.best=Math.max(L.best,L.combo);L.done++;L.xp+=L.mode==='bolt'?3:(L.combo>=3?3:2);if(S.weak[cur.k])S.weak[cur.k]--;
-  setFoot('good','Continue',nextQ,`<h3>${pick(PRAISE)}</h3><p>${cur.why}</p>`)}
+  if(L.mode==='bolt')setFoot('good','Continue',nextQ,`<h3>${pick(PRAISE)}</h3><p>${cur.why}</p>`);else explain(true,right)}
  else{L.wrong++;L.combo=0;S.weak[cur.k]=Math.min(4,(S.weak[cur.k]||0)+1);S.miss[cur.k]=(S.miss[cur.k]||0)+1;$('#lbody .q').classList.add('shake');
   if(L.mode==='unit'&&!L.retried.has(cur)){L.retried.add(cur);L.q.push(cur)}else if(L.mode!=='bolt')L.done++;
-  if(L.mode==='bolt'){L.left=Math.max(1,L.left-3)}
-  setFoot('bad','Got it',nextQ,`<h3>Not quite. Answer: ${right}</h3><p>${cur.why}${L.mode==='unit'?' You will see this one again.':''}</p>${$('#hard').classList.contains('on')||L.mode==='bolt'?'':'<button class="flagbtn" id="fbFlag">I find this hard: save it and skip</button>'}`);
-  const fl=$('#fbFlag');if(fl)fl.onclick=hardSkip}
+  if(L.mode==='bolt'){L.left=Math.max(1,L.left-3);setFoot('bad','Got it',nextQ,`<h3>Not quite. Answer: ${right}</h3><p>${cur.why}</p>`)}
+  else explain(false,right)}
  save()}
 
 function finish(){clearInterval(L.tick);const acc=L.right+L.wrong?Math.round(L.right/(L.right+L.wrong)*100):0;let bonus=L.mode==='unit'?10:L.mode==='mix'||L.mode==='basics'?8:0;const xp=L.xp+bonus;

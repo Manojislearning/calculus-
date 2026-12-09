@@ -19,7 +19,7 @@ Six short units on a path. Each unit unlocks the next.
 
 - **Intuition first:** every unit opens with a moving graph you drag (secant turning into a tangent, rectangles filling an area).
 - **Active recall:** short questions of four kinds: multiple choice, true/false, typed numbers and tap-the-tiles.
-- **Instant feedback:** every answer shows a one-line reason.
+- **Explanation slides after every answer:** right or wrong, you get big step-by-step slides (2 to 5 steps). Tap or swipe left for the next step, swipe right to go back. A wrong answer starts with a "your answer vs right answer" slide. "Skip explanation" is there when you just want to move on.
 - **No hearts:** a wrong answer comes back at the end of the lesson instead of ending it.
 - **Spaced review:** the Practice tab mixes all open units and picks the ones you missed more often.
 - **Fresh numbers every time:** questions are generated, so you can't memorise answers.
