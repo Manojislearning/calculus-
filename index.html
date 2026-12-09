@@ -100,6 +100,12 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .sheet.noans .a{display:none}
 </style>
 <section id="vPractice" class="hide">
+  <div class="panel" id="repPanel"><h2>My difficulty report</h2><p>Every time you tap <b>Hard</b> in a lesson, it lands here, along with questions you keep missing. Delta turns it into a Basics level that teaches what's missing underneath.</p>
+    <div id="repBody"></div>
+    <div class="row"><button class="btn" id="goBasics" style="background:#5b6b8c;box-shadow:0 5px 0 #3e4a63">Start Basics level</button><button class="btn ghost" id="copyRep">Copy report</button></div>
+    <textarea id="repText" class="hide" readonly aria-label="Report text"></textarea>
+    <button class="flagbtn" id="clearRep" style="color:var(--mute)">Clear report</button>
+  </div>
   <div class="panel"><h2>Mixed review</h2><p>10 questions from every unit you've opened. Delta picks the ones you missed before more often.</p><button class="btn" id="goMix">Start review</button></div>
   <div class="panel"><h2>Lightning round</h2><p>60 seconds. Answer as many as you can. Wrong answers just cost time.</p><button class="btn" id="goBolt" style="background:var(--sky);box-shadow:0 5px 0 #1f6aa3">Start 60 s</button><div class="best" id="best"></div></div>
   <div class="panel"><h2>Sound</h2><p>Little sounds and a buzz for right and wrong answers.</p><button class="btn ghost" id="snd">Sound: on</button></div>
@@ -216,9 +222,24 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .shake{animation:shake .25s 2}
 #conf{position:fixed;inset:0;pointer-events:none;z-index:30}
+.hardb{all:unset;cursor:pointer;display:flex;align-items:center;gap:4px;font-weight:900;font-size:14px;color:var(--mute);border:2px solid var(--line);border-radius:12px;padding:0 10px;min-height:40px}
+.hardb:focus-visible{outline:3px solid var(--sky)}
+.hardb.on{color:#fff;background:var(--no);border-color:var(--no)}
+.toast{margin:0 16px;padding:10px 14px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;text-align:center}
+.flagbtn{all:unset;cursor:pointer;margin-top:8px;font-size:14px;font-weight:900;text-decoration:underline;color:inherit;min-height:32px}
+.rep{list-style:none;padding:0;margin:0 0 14px}
+.rep li{border-bottom:1px dashed var(--line);padding:10px 0}
+.rep b{display:block;font-size:16px}
+.rep small{color:var(--mute);font-size:13px}
+.rep .tag{display:inline-block;font-size:12px;font-weight:900;border-radius:8px;padding:1px 8px;margin-right:6px;color:#fff;background:var(--no)}
+.rep .tag.m{background:var(--sky)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chips span{font-size:13px;font-weight:800;border:2px solid var(--line);border-radius:10px;padding:2px 10px;background:var(--bg)}
+#repText{width:100%;min-height:140px;font:14px/1.4 ui-monospace,monospace;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);margin-top:10px}
 </style>
 <div id="lesson" class="hide">
-  <div class="lhead"><button class="x" id="quit" aria-label="Quit lesson"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="bar"><i id="prog"></i></div><div class="combo" id="combo"></div></div>
+  <div class="lhead"><button class="x" id="quit" aria-label="Quit lesson"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="bar"><i id="prog"></i></div><button class="hardb" id="hard" aria-label="I find this hard"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Hard</button><div class="combo" id="combo"></div></div>
+  <div class="toast hide" id="toast" role="status"></div>
   <div class="lbody" id="lbody"></div>
   <div class="foot" id="foot"><div class="fb" id="fb"></div><button class="btn" id="act" disabled>Check</button></div>
 </div>
@@ -243,7 +264,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 
 /* ---------- saved progress ---------- */
 const KEY='delta-calc-v1';
-let S={xp:0,crowns:[0,0,0,0,0,0],seen:[0,0,0,0,0,0],streak:0,last:'',day:'',dayXp:0,weak:{},best:0,sound:1};
+let S={xp:0,crowns:[0,0,0,0,0,0],seen:[0,0,0,0,0,0],streak:0,last:'',day:'',dayXp:0,weak:{},best:0,sound:1,hard:{},miss:{},basicsRuns:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 if(S.day!==today()){S.day=today();S.dayXp=0}
@@ -314,6 +335,48 @@ const U=[
     ()=>({type:'mc',k:'u5g',q:'Why do we write + C after ∫?',ch:['A constant vanishes when you differentiate, so it could be any number','C stands for calculus','It makes the answer bigger','It is only needed for cos x'],ans:0,why:'d/dx of any constant is 0, so we add C to cover all of them.'})]}
 ];
 
+/* ---------- topic names (for the report) ---------- */
+const KN={u0a:'Putting a number into f(x)',u0b:'Slope of a line',u0c:'Multiplying powers',u0d:'Negative powers',u0e:'Roots as powers',u0f:'Power of a power',u0g:'Increasing or decreasing line',
+ u1a:'Limit by plugging in',u1b:'Limit 0/0: factor and cancel',u1c:'Limit as x → ∞',u1d:'sin x / x limit',u1e:'Reading a limit from values',u1f:'1/x as x → ∞',u1g:'Spotting 0/0',
+ u2a:'Average speed',u2b:'Meaning of f′(a)',u2c:'Derivative of a constant',u2d:'Derivative of a line',u2e:'Sign of f′ and going up/down',u2f:'Slope at a top or bottom',
+ u3a:'Power rule',u3b:'Derivative of a polynomial at a point',u3c:'sin, cos, eˣ, ln x derivatives',u3d:'Chain rule',u3e:'Product rule',u3f:'Derivative of e^(kx)',
+ u4a:'Finding where f′(x) = 0',u4b:'Max or min from a',u4c:'Tangent slope of x³',u4d:'Critical points of a cubic',u4e:'Second derivative test',u4f:'Speed from position',
+ u5a:'Integral of xⁿ',u5b:'Definite integral of x',u5c:'Integral of a constant',u5d:'Definite integral of 3x²',u5e:'What an integral means',u5f:'Integrals of cos, eˣ, 1/x, sin',u5g:'Why + C',
+ c0:'Idea: lines, slope and powers',c1:'Idea: what a limit is',c2:'Idea: derivative as slope',c3:'Idea: derivative rules',c4:'Idea: max and min',c5:'Idea: integral as area'};
+
+/* ---------- basics bank: the skills underneath each topic ---------- */
+const B={
+ neg:{n:'Negative numbers',tip:'Minus × minus = plus. Minus × plus = minus. Subtracting a negative adds.',g:()=>{const a=nz(-9,9),b=nz(-9,9),c=ri(-9,9);return{type:'num',k:'b_neg',q:`${neg(a)} × (${neg(b)}) ${c<0?'−':'+'} ${Math.abs(c)} = ?`,ans:a*b+c,why:`${neg(a)} × (${neg(b)}) = ${neg(a*b)}, then ${c<0?'−':'+'} ${Math.abs(c)} gives ${neg(a*b+c)}.`}}},
+ frac:{n:'Fractions',tip:'To add fractions, make the bottoms the same first. Always simplify at the end.',g:()=>{const b=ri(2,6),d=ri(2,6),a=ri(1,5),c=ri(1,5);return{type:'num',k:'b_frac',q:`${a}/${b} + ${c}/${d} = ?<br><small style="font-size:15px;color:var(--mute)">answer as a fraction, e.g. 7/6</small>`,ans:a/b+c/d,disp:frac(a*d+c*b,b*d),why:`Common bottom ${b*d}: ${a*d}/${b*d} + ${c*b}/${b*d} = ${frac(a*d+c*b,b*d)}.`}}},
+ pow:{n:'Powers',tip:'x³ means x·x·x. A negative number to an even power is positive.',g:()=>{const a=nz(-4,4),n=ri(2,4);return{type:'num',k:'b_pow',q:`(${neg(a)})<sup>${n}</sup> = ?`,ans:a**n,why:`Multiply ${neg(a)} by itself ${n} times: ${neg(a**n)}.`}}},
+ div:{n:'Dividing powers',tip:'Same base divided: subtract the powers. x⁵ / x² = x³.',g:()=>{const a=ri(3,9),b=ri(1,a-1);return{type:'num',k:'b_div',q:`${pw(a)} ÷ ${pw(b)} = x<sup>?</sup>`,ans:a-b,why:`Subtract the powers: ${a} − ${b} = ${a-b}.`}}},
+ sq:{n:'Squares and square roots',tip:'√ undoes squaring. √49 = 7 because 7² = 49.',g:()=>{const a=ri(2,15);return{type:'num',k:'b_sq',q:`√${a*a} = ?`,ans:a,why:`${a} × ${a} = ${a*a}, so √${a*a} = ${a}.`}}},
+ sub:{n:'Substituting values',tip:'Put the number in brackets everywhere x appears, then use BODMAS.',g:()=>{const a=nz(-3,4),b=ri(-5,5),x=nz(-3,3);return{type:'num',k:'b_sub',q:`If x = ${neg(x)}, what is ${poly([[a,2],[b,1]])}?`,ans:a*x*x+b*x,why:`${neg(a)}(${neg(x)})² ${b<0?'−':'+'} ${Math.abs(b)}(${neg(x)}) = ${neg(a*x*x)} ${b*x<0?'−':'+'} ${Math.abs(b*x)} = ${neg(a*x*x+b*x)}.`}}},
+ lin:{n:'Solving ax + b = 0',tip:'Move b across (change its sign), then divide by a.',g:()=>{const a=nz(-6,6),x=ri(-5,5),b=-a*x;return{type:'num',k:'b_lin',q:`Solve ${poly([[a,1],[b,0]])} = 0. x = ?`,ans:x,why:`${neg(a)}x = ${neg(-b)}, so x = ${neg(-b)} ÷ ${neg(a)} = ${neg(x)}.`}}},
+ fact:{n:'Factoring x² − a²',tip:'Difference of squares: x² − a² = (x − a)(x + a).',g:()=>{const a=ri(2,9);return{type:'num',k:'b_fact',q:`x² − ${a*a} = (x − ${a})(x + ?)`,ans:a,why:`x² − ${a*a} = x² − ${a}², which is (x − ${a})(x + ${a}).`}}},
+ expand:{n:'Expanding brackets',tip:'(x + a)(x + b) = x² + (a + b)x + ab.',g:()=>{const a=nz(-6,6),b=nz(-6,6);return{type:'num',k:'b_expand',q:`(x ${a<0?'−':'+'} ${Math.abs(a)})(x ${b<0?'−':'+'} ${Math.abs(b)}) = x² + <b>?</b>x ${a*b<0?'−':'+'} ${Math.abs(a*b)}`,ans:a+b,why:`The middle number is a + b = ${neg(a)} + ${neg(b)} = ${neg(a+b)}.`}}},
+ slope2:{n:'Slope from two points',tip:'Slope = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁).',g:()=>{const x1=ri(-4,3),x2=x1+ri(1,4),m=nz(-4,4),y1=ri(-5,5),y2=y1+m*(x2-x1);return{type:'num',k:'b_slope2',q:`Slope of the line through (${neg(x1)}, ${neg(y1)}) and (${neg(x2)}, ${neg(y2)})?`,ans:m,why:`(${neg(y2)} − ${neg(y1)}) ÷ (${neg(x2)} − ${neg(x1)}) = ${m*(x2-x1)} ÷ ${x2-x1} = ${neg(m)}.`}}},
+ trig:{n:'Basic trig values',tip:'sin 0 = 0, cos 0 = 1, sin 90° = 1, cos 90° = 0.',g:()=>{const R=[['sin 0','0'],['cos 0','1'],['sin 90°','1'],['cos 90°','0'],['sin 30°','1/2'],['cos 60°','1/2']];const r=pick(R);const ch=['0','1','1/2','−1'];return{type:'mc',k:'b_trig',q:`${r[0]} = ?`,ch,ans:ch.indexOf(r[1]),why:`${r[0]} = ${r[1]}. Picture the unit circle.`}}},
+ e:{n:'e and ln',tip:'e⁰ = 1, ln 1 = 0, ln e = 1. ln undoes eˣ.',g:()=>{const R=[['e<sup>0</sup>','1'],['ln 1','0'],['ln e','1'],['ln(e<sup>3</sup>)','3'],['e<sup>ln 2</sup>','2']];const r=pick(R);const ch=['0','1','2','3'];return{type:'mc',k:'b_e',q:`${r[0]} = ?`,ch,ans:ch.indexOf(r[1]),why:`${r[0]} = ${r[1]}, because ln and e<sup>x</sup> undo each other.`}}},
+ area:{n:'Areas of shapes',tip:'Rectangle = width × height. Triangle = ½ × base × height.',g:()=>{const b=ri(2,9),h=ri(2,9),t=Math.random()<.5;return{type:'num',k:'b_area',q:`Area of a ${t?'triangle':'rectangle'} with base ${b} and height ${h}?`,ans:t?b*h/2:b*h,disp:t?frac(b*h,2):String(b*h),why:t?`½ × ${b} × ${h} = ${frac(b*h,2)}.`:`${b} × ${h} = ${b*h}.`}}}
+};
+const NEED={u0a:['neg','sub'],u0b:['slope2'],u0c:['pow','div'],u0d:['div','pow'],u0e:['sq','pow'],u0f:['pow'],u0g:['slope2','neg'],
+ u1a:['sub','neg'],u1b:['fact','expand'],u1c:['frac','pow'],u1d:['trig'],u1e:['neg'],u1f:['frac'],u1g:['fact','sub'],
+ u2a:['sub','frac'],u2b:['slope2'],u2c:['slope2'],u2d:['slope2'],u2e:['slope2','neg'],u2f:['slope2'],
+ u3a:['pow','neg'],u3b:['sub','neg'],u3c:['trig','e'],u3d:['pow','expand'],u3e:['expand'],u3f:['e','neg'],
+ u4a:['lin','neg'],u4b:['neg'],u4c:['pow','sub'],u4d:['lin','sq'],u4e:['neg'],u4f:['sub','lin'],
+ u5a:['pow','frac'],u5b:['frac','area'],u5c:['area'],u5d:['pow','sub'],u5e:['area'],u5f:['trig','e'],u5g:['neg'],
+ c0:['slope2','pow'],c1:['fact','sub'],c2:['slope2','frac'],c3:['pow','trig'],c4:['lin','neg'],c5:['area','frac']};
+const needOf=k=>k.startsWith('b_')?[k.slice(2)]:(NEED[k]||[]);
+const nameOf=k=>k.startsWith('b_')?'Basics: '+B[k.slice(2)].n:(KN[k]||k);
+const unitOf=k=>k.startsWith('b_')?'Basics':k.startsWith('c')?U[+k[1]].s:U[+k[1]].s;
+/* which basics to teach, strongest need first */
+function basicsNeeded(){const w={};const add=(k,v)=>needOf(k).forEach(b=>w[b]=(w[b]||0)+v);
+ Object.entries(S.hard).forEach(([k,h])=>add(k,3*h.n));Object.entries(S.miss).forEach(([k,n])=>{if(n>=2)add(k,n)});
+ return Object.entries(w).sort((a,b)=>b[1]-a[1]).map(e=>e[0])}
+function flag(k){const h=S.hard[k]||{n:0};h.n++;h.last=today();S.hard[k]=h;S.weak[k]=Math.min(4,(S.weak[k]||0)+1);save();
+ const nb=needOf(k).map(b=>B[b].n).join(' and ');const t=$('#toast');t.textContent=`Saved to your report. Basics added: ${nb}.`;t.classList.remove('hide');clearTimeout(flag.t);flag.t=setTimeout(()=>t.classList.add('hide'),2600)}
+
 /* ---------- graphs for learn cards ---------- */
 function plot(cv,o,draw){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);const W=r.width,H=r.height;
  const X=x=>(x-o.x0)/(o.x1-o.x0)*W,Y=y=>H-(y-o.y0)/(o.y1-o.y0)*H;const cs=getComputedStyle(document.body);const ink=cs.color;
@@ -344,10 +407,21 @@ function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return d.getFul
 const ICON=['<path d="M6 30 34 10" stroke="#fff" stroke-width="5" stroke-linecap="round"/>','<path d="M4 20h24m-6-7 7 7-7 7" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>','<path d="M4 34Q16 4 36 8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M8 26 32 4" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/>','<text x="20" y="31" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">d/dx</text>','<path d="M4 10Q20 44 36 10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="20" cy="27" r="4" fill="#fff"/>','<text x="20" y="34" text-anchor="middle" font-size="38" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">∫</text>'];
 const LOCK='<svg viewBox="0 0 40 40"><rect x="9" y="18" width="22" height="16" rx="4" fill="#b8a690"/><path d="M14 18v-5a6 6 0 0 1 12 0v5" stroke="#b8a690" stroke-width="4" fill="none"/></svg>';
 function map(){const open=i=>i===0||S.crowns[i-1]>0;const next=S.crowns.findIndex((c,i)=>open(i)&&c===0);
- $('#map').innerHTML=U.map((u,i)=>{const pos=[50,30,62,38,66,50][i];const lk=!open(i);return `<div class="unit" style="--uc:${lk?'#b8a690':u.c}"><small>${u.t}</small><h2>${u.s}</h2><p>${u.d}</p></div>
+ $('#map').innerHTML=basicsBlock()+U.map((u,i)=>{const pos=[50,30,62,38,66,50][i];const lk=!open(i);return `<div class="unit" style="--uc:${lk?'#b8a690':u.c}"><small>${u.t}</small><h2>${u.s}</h2><p>${u.d}</p></div>
  <div class="path" style="--uc:${u.c}"><button class="node${lk?' lock':''}" data-u="${i}" style="left:calc(${pos}% - 42px)" aria-label="${u.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40">'+ICON[i]+'</svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${S.crowns[i]>k?'on':''}"></i>`).join('')}</span></button></div>`}).join('');
  const done=S.crowns.filter(c=>c>0).length;$('#hi').textContent=done===0?'Tap the glowing stone to start. Five minutes is enough.':done===6?'All six units cleared! Earn more crowns or try the lightning round.':pick(['Keep going, one stone at a time.','Short and daily beats long and rare.','Next stone is waiting.'])}
-$('#map').addEventListener('click',e=>{const b=e.target.closest('.node');if(!b||b.classList.contains('lock'))return;startLesson(+b.dataset.u)});
+$('#map').addEventListener('click',e=>{const b=e.target.closest('.node');if(!b||b.classList.contains('lock'))return;b.dataset.u==='b'?startBasics():startLesson(+b.dataset.u)});
+function basicsBlock(){const need=basicsNeeded();if(!need.length)return'';return `<div class="unit" style="--uc:#5b6b8c"><small>Made for you</small><h2>Your Basics</h2><p>${need.slice(0,5).map(b=>B[b].n).join(' · ')}</p></div><div class="path" style="--uc:#5b6b8c"><button class="node" data-u="b" style="left:calc(50% - 42px)" aria-label="Your Basics level"><span class="start">FIX GAPS</span><svg viewBox="0 0 40 40"><rect x="6" y="22" width="12" height="10" rx="2" fill="#fff"/><rect x="22" y="22" width="12" height="10" rx="2" fill="#fff"/><rect x="14" y="9" width="12" height="10" rx="2" fill="#fff"/></svg></button></div>`}
+function renderReport(){const hard=Object.entries(S.hard).sort((a,b)=>b[1].n-a[1].n);const miss=Object.entries(S.miss).filter(([k,n])=>n>=2&&!S.hard[k]).sort((a,b)=>b[1]-a[1]);const need=basicsNeeded();
+ let h='';if(!hard.length&&!miss.length)h='<p>Nothing yet. Tap <b>Hard</b> in any lesson when something feels tricky.</p>';
+ else{h='<ul class="rep">'+hard.map(([k,v])=>`<li><b>${nameOf(k)}</b><span class="tag">Hard ×${v.n}</span>${S.miss[k]?`<span class="tag m">Missed ×${S.miss[k]}</span>`:''}<small>${unitOf(k)} · last ${v.last}</small></li>`).join('')+miss.map(([k,n])=>`<li><b>${nameOf(k)}</b><span class="tag m">Missed ×${n}</span><small>${unitOf(k)}</small></li>`).join('')+'</ul>';
+  h+=`<p style="margin-bottom:6px"><b style="color:var(--ink)">Basics to build</b></p><div class="chips">${need.map(b=>`<span>${B[b].n}</span>`).join('')}</div>`}
+ $('#repBody').innerHTML=h;$('#goBasics').disabled=!need.length;$('#repText').classList.add('hide')}
+function reportText(){const hard=Object.entries(S.hard).sort((a,b)=>b[1].n-a[1].n);const miss=Object.entries(S.miss).filter(([k,n])=>n>=2&&!S.hard[k]);const cl=s=>s.replace(/<[^>]+>/g,'');
+ return [`Delta calculus report, ${today()}`,`XP ${S.xp} · crowns ${S.crowns.join('/')} · basics levels played ${S.basicsRuns}`,'','I find these hard:',...(hard.length?hard.map(([k,v])=>`- ${cl(nameOf(k))} (${unitOf(k)}): marked ${v.n}×, missed ${S.miss[k]||0}×, last ${v.last}`):['- none']),'','I keep missing:',...(miss.length?miss.map(([k,n])=>`- ${cl(nameOf(k))} (${unitOf(k)}): missed ${n}×`):['- none']),'','Basics I need:',...basicsNeeded().map(b=>`- ${B[b].n}`)].join('\n')}
+$('#goBasics').onclick=startBasics;
+$('#copyRep').onclick=async()=>{const t=reportText(),ta=$('#repText');ta.value=t;ta.classList.remove('hide');try{await navigator.clipboard.writeText(t);$('#copyRep').textContent='Copied!'}catch(e){ta.select();$('#copyRep').textContent='Select & copy below'}setTimeout(()=>$('#copyRep').textContent='Copy report',2500)};
+$('#clearRep').onclick=()=>{if($('#clearRep').dataset.sure){S.hard={};S.miss={};save();renderReport();map();$('#clearRep').textContent='Clear report';delete $('#clearRep').dataset.sure}else{$('#clearRep').dataset.sure=1;$('#clearRep').textContent='Tap again to clear everything'}};
 
 /* ---------- lesson engine ---------- */
 let L=null;
@@ -362,7 +436,15 @@ function startMix(){const us=openUnits();L={mode:'mix',u:-1,cards:[],q:Array.fro
 function startBolt(){const us=openUnits();L={mode:'bolt',u:-1,cards:[],q:[],done:0,total:0,right:0,wrong:0,combo:0,best:0,xp:0,left:60,us,retried:new Set()};L.q.push(weakPick(us));open();$('#combo').className='timer';$('#combo').textContent='60 s';L.tick=setInterval(()=>{L.left--;$('#combo').textContent=L.left+' s';$('#prog').style.width=(L.left/60*100)+'%';if(L.left<=0){clearInterval(L.tick);finish()}},1000);nextQ()}
 $('#goMix').onclick=startMix;$('#goBolt').onclick=startBolt;
 
-function showCard(){const c=L.cards.shift(),u=U[L.u];$('#prog').style.width='0%';$('#combo').textContent='';
+$('#hard').onclick=()=>{const k=cur?cur.k:L&&L.cardKey;if(!k)return;$('#hard').classList.add('on');flag(k)};
+function hardReset(on){const b=$('#hard');b.classList.remove('on');b.classList.toggle('hide',!on);$('#toast').classList.add('hide')}
+function startBasics(){const keys=basicsNeeded().slice(0,5);if(!keys.length)return;const gens=[];let pool=[];while(gens.length<8){if(!pool.length)pool=shuf(keys);gens.push(B[pool.pop()].g)}
+ L={mode:'basics',u:-1,cards:[{basics:keys}],q:gens.map(g=>g()),done:0,total:8,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};open();showCard()}
+function showCard(){const c=L.cards.shift();cur=null;
+ if(c.basics){L.cardKey=null;hardReset(false);$('#prog').style.width='0%';$('#combo').textContent='';
+  $('#lbody').innerHTML=`<div class="kind" style="color:#5b6b8c">YOUR BASICS LEVEL</div><div class="card pop"><h2>The skills underneath</h2><p>Built from what you marked hard and what you missed. Quick reminders first:</p>${c.basics.map(b=>`<div class="ex" style="margin-top:8px"><b>${B[b].n}</b><br>${B[b].tip}</div>`).join('')}</div><div style="display:flex;gap:10px;align-items:center;margin-top:16px">${delta('happy',48)}<span style="font-size:15px;color:var(--mute)">No rush. These are the bricks the calculus stands on.</span></div>`;
+  setFoot('','Start',()=>nextQ());return}
+ const u=U[L.u];L.cardKey='c'+L.u;hardReset(true);$('#prog').style.width='0%';$('#combo').textContent='';
  $('#lbody').innerHTML=`<div class="kind" style="color:${u.c}">NEW IDEA · ${u.s.toUpperCase()}</div><div class="card pop"><h2>${c.h}</h2><p>${c.p}</p>${c.v?'<div class="fig"><canvas></canvas></div><input type="range" class="slider" aria-label="Drag to explore"><div class="readout"></div>':''}${c.ex?'<div class="ex">'+c.ex+'</div>':''}</div><div style="display:flex;gap:10px;align-items:center;margin-top:16px">${delta('happy',48)}<span style="font-size:15px;color:var(--mute)">${c.v?'Drag the slider. Watch what changes.':'Read it once. The questions will lock it in.'}</span></div>`;
  if(c.v){const go=VIS[c.v]($('#lbody canvas'),$('#lbody .slider'),$('#lbody .readout'));requestAnimationFrame(go);const ro=new ResizeObserver(go);ro.observe($('#lbody .fig'))}
  setFoot('', 'Got it', ()=>{if(L.cards.length)showCard();else{S.seen[L.u]=1;save();nextQ()}})}
@@ -370,7 +452,7 @@ function showCard(){const c=L.cards.shift(),u=U[L.u];$('#prog').style.width='0%'
 function setFoot(state,label,fn,fbHtml){const f=$('#foot');f.className='foot'+(state?' '+state:'');$('#fb').innerHTML=fbHtml||'';const a=$('#act');a.textContent=label;a.disabled=!fn;a.className='btn'+(state==='good'?' ok':state==='bad'?' no':'');a.onclick=fn||null}
 
 let cur,answer;
-function nextQ(){if(L.mode!=='bolt'&&!L.q.length)return finish();if(L.mode==='bolt'&&!L.q.length)L.q.push(weakPick(L.us));cur=L.q.shift();answer=null;
+function nextQ(){if(L.mode!=='bolt'&&!L.q.length)return finish();if(L.mode==='bolt'&&!L.q.length)L.q.push(weakPick(L.us));cur=L.q.shift();answer=null;L.cardKey=null;hardReset(true);
  if(L.mode!=='bolt'){$('#prog').style.width=(L.done/L.total*100)+'%';$('#combo').className='combo';$('#combo').textContent=L.combo>=3?L.combo+' in a row':''}
  const lab={mc:'Pick the right answer',tf:'True or false?',num:'Type the answer',tiles:'Tap the tiles in order'}[cur.type];
  let h=`<div class="kind">${lab}</div><p class="q pop">${cur.q}</p>`;
@@ -400,19 +482,21 @@ function check(){let ok;
  tone(ok);
  if(ok){L.right++;L.combo++;L.best=Math.max(L.best,L.combo);L.done++;L.xp+=L.mode==='bolt'?3:(L.combo>=3?3:2);if(S.weak[cur.k])S.weak[cur.k]--;
   setFoot('good','Continue',nextQ,`<h3>${pick(PRAISE)}</h3><p>${cur.why}</p>`)}
- else{L.wrong++;L.combo=0;S.weak[cur.k]=Math.min(4,(S.weak[cur.k]||0)+1);$('#lbody .q').classList.add('shake');
+ else{L.wrong++;L.combo=0;S.weak[cur.k]=Math.min(4,(S.weak[cur.k]||0)+1);S.miss[cur.k]=(S.miss[cur.k]||0)+1;$('#lbody .q').classList.add('shake');
   if(L.mode==='unit'&&!L.retried.has(cur)){L.retried.add(cur);L.q.push(cur)}else if(L.mode!=='bolt')L.done++;
   if(L.mode==='bolt'){L.left=Math.max(1,L.left-3)}
-  setFoot('bad','Got it',nextQ,`<h3>Not quite. Answer: ${right}</h3><p>${cur.why}${L.mode==='unit'?' You will see this one again.':''}</p>`)}
+  setFoot('bad','Got it',nextQ,`<h3>Not quite. Answer: ${right}</h3><p>${cur.why}${L.mode==='unit'?' You will see this one again.':''}</p>${$('#hard').classList.contains('on')||L.mode==='bolt'?'':'<button class="flagbtn" id="fbFlag">I find this hard: add basics</button>'}`);
+  const fl=$('#fbFlag');if(fl)fl.onclick=()=>{$('#hard').click();fl.textContent='Saved to your report';fl.disabled=true}}
  save()}
 
-function finish(){clearInterval(L.tick);const acc=L.right+L.wrong?Math.round(L.right/(L.right+L.wrong)*100):0;let bonus=L.mode==='unit'?10:L.mode==='mix'?8:0;const xp=L.xp+bonus;
+function finish(){clearInterval(L.tick);const acc=L.right+L.wrong?Math.round(L.right/(L.right+L.wrong)*100):0;let bonus=L.mode==='unit'?10:L.mode==='mix'||L.mode==='basics'?8:0;const xp=L.xp+bonus;
  S.xp+=xp;S.dayXp+=xp;const t=today();if(S.last!==t){S.streak=S.last===yesterday()?S.streak+1:1;S.last=t}
  let title='Lesson complete!',extra='';
  if(L.mode==='unit'){const before=S.crowns[L.u];S.crowns[L.u]=Math.min(3,before+1);extra=before<3?`Crown ${S.crowns[L.u]} of 3 for ${U[L.u].s}.`:`${U[L.u].s} is fully crowned.`;if(before===0&&L.u<5)extra+=` ${U[L.u+1].s} is now open.`}
  if(L.mode==='mix'){title='Review done!';extra='Weak spots get a little stronger every time.'}
+ if(L.mode==='basics'){S.basicsRuns++;title='Basics done!';extra=acc>=80?'Solid. Go back to the lesson that felt hard; it should feel easier now.':'Play this level again tomorrow. Basics stick with repetition.'}
  if(L.mode==='bolt'){title=L.right>S.best?'New record!':'Time!';if(L.right>S.best)S.best=L.right;extra=`${L.right} right in 60 seconds. Best: ${S.best}.`}
- save();header();$('#prog').style.width='100%';$('#combo').textContent='';
+ save();header();hardReset(false);$('#prog').style.width='100%';$('#combo').textContent='';
  $('#lbody').innerHTML=`<div class="done">${delta(acc>=70?'happy':'wow',110)}<h2>${title}</h2><p>${extra}</p><div class="tiles3"><div><b>+${xp}</b><small>XP</small></div><div><b>${acc}%</b><small>accuracy</small></div><div><b>${L.best}</b><small>best streak</small></div></div><p style="color:var(--mute);font-size:15px">${S.dayXp>=GOAL?'Daily goal reached. Rest is part of learning too.':`${GOAL-S.dayXp} XP to today's goal.`}</p></div>`;
  setFoot('','Continue',close);if(acc>=70)confetti()}
 
@@ -422,7 +506,7 @@ $('#newSheet').onclick=()=>{sheet();$('#sheet').classList.add('noans');$('#showA
 $('#showAns').onclick=()=>{const s=$('#sheet');s.classList.toggle('noans');$('#showAns').textContent=s.classList.contains('noans')?'Show answers':'Hide answers'};
 
 /* ---------- tabs, settings ---------- */
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-current',x===b));['vLearn','vPractice','vNotes'].forEach(v=>$('#'+v).classList.toggle('hide',v!==b.dataset.v));if(b.dataset.v==='vNotes')sheet();if(b.dataset.v==='vPractice')$('#best').textContent=S.best?`Your best: ${S.best} right`:'';scrollTo(0,0)});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-current',x===b));['vLearn','vPractice','vNotes'].forEach(v=>$('#'+v).classList.toggle('hide',v!==b.dataset.v));if(b.dataset.v==='vNotes')sheet();if(b.dataset.v==='vPractice'){$('#best').textContent=S.best?`Your best: ${S.best} right`:'';renderReport()}scrollTo(0,0)});
 $('#snd').textContent='Sound: '+(S.sound?'on':'off');$('#snd').onclick=()=>{S.sound=S.sound?0:1;save();$('#snd').textContent='Sound: '+(S.sound?'on':'off')};
 header();map();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
