@@ -225,7 +225,10 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .hardb{all:unset;cursor:pointer;display:flex;align-items:center;gap:4px;font-weight:900;font-size:14px;color:var(--mute);border:2px solid var(--line);border-radius:12px;padding:0 10px;min-height:40px}
 .hardb:focus-visible{outline:3px solid var(--sky)}
 .hardb.on{color:#fff;background:var(--no);border-color:var(--no)}
-.toast{margin:0 16px;padding:10px 14px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;text-align:center}
+#swipeTag{position:absolute;right:16px;top:50%;transform:translateY(-50%) rotate(8deg);z-index:2;pointer-events:none;opacity:0;font-weight:900;font-size:26px;letter-spacing:.06em;color:var(--no);border:4px solid var(--no);border-radius:12px;padding:4px 14px;background:var(--bg)}
+.lbody{touch-action:pan-y}
+.hint{font-size:13px;font-weight:800;color:var(--mute)}
+.toast{position:absolute;left:0;right:0;top:calc(72px + env(safe-area-inset-top));z-index:3;margin:0 16px;padding:10px 14px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;text-align:center}
 .flagbtn{all:unset;cursor:pointer;margin-top:8px;font-size:14px;font-weight:900;text-decoration:underline;color:inherit;min-height:32px}
 .rep{list-style:none;padding:0;margin:0 0 14px}
 .rep li{border-bottom:1px dashed var(--line);padding:10px 0}
@@ -240,6 +243,7 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 <div id="lesson" class="hide">
   <div class="lhead"><button class="x" id="quit" aria-label="Quit lesson"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="bar"><i id="prog"></i></div><button class="hardb" id="hard" aria-label="I find this hard"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Hard</button><div class="combo" id="combo"></div></div>
   <div class="toast hide" id="toast" role="status"></div>
+  <div id="swipeTag" aria-hidden="true">HARD</div>
   <div class="lbody" id="lbody"></div>
   <div class="foot" id="foot"><div class="fb" id="fb"></div><button class="btn" id="act" disabled>Check</button></div>
 </div>
@@ -436,7 +440,24 @@ function startMix(){const us=openUnits();L={mode:'mix',u:-1,cards:[],q:Array.fro
 function startBolt(){const us=openUnits();L={mode:'bolt',u:-1,cards:[],q:[],done:0,total:0,right:0,wrong:0,combo:0,best:0,xp:0,left:60,us,retried:new Set()};L.q.push(weakPick(us));open();$('#combo').className='timer';$('#combo').textContent='60 s';L.tick=setInterval(()=>{L.left--;$('#combo').textContent=L.left+' s';$('#prog').style.width=(L.left/60*100)+'%';if(L.left<=0){clearInterval(L.tick);finish()}},1000);nextQ()}
 $('#goMix').onclick=startMix;$('#goBolt').onclick=startBolt;
 
-$('#hard').onclick=()=>{const k=cur?cur.k:L&&L.cardKey;if(!k)return;$('#hard').classList.add('on');flag(k)};
+/* Hard = save it, then move straight on (tap the button or swipe left) */
+function canHard(){return L&&!$('.done')&&(cur?cur.k:L.cardKey)}
+function hardSkip(){if(!canHard())return;const k=cur?cur.k:L.cardKey;flag(k);tone(false);
+ const answered=/good|bad/.test($('#foot').className);
+ slideOut(()=>{if(!cur){if(L.cards.length)showCard();else{S.seen[L.u]=1;save();nextQ()}return}
+  if(!answered&&L.mode!=='bolt')L.done++;nextQ()})}
+function slideOut(fn){const b=$('#lbody'),r=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(r){fn();return}b.style.transition='transform .18s ease-in,opacity .18s';b.style.transform='translateX(-110%) rotate(-4deg)';b.style.opacity='0';
+ setTimeout(()=>{b.style.transition='none';b.style.transform='translateX(40px)';fn();requestAnimationFrame(()=>{b.style.transition='transform .2s ease-out,opacity .2s';b.style.transform='';b.style.opacity=''});$('#swipeTag').style.opacity=0},190)}
+$('#hard').onclick=hardSkip;
+/* swipe left on the question to mark it hard */
+{let x0=0,y0=0,dx=0,on=false,locked=false;const b=$('#lbody'),tag=$('#swipeTag');
+ b.addEventListener('touchstart',e=>{if(!canHard()||e.target.closest('input,.fig,.pad,.bank,#slot'))return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;on=true;locked=false;b.style.transition='none'},{passive:true});
+ b.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],ddx=t.clientX-x0,ddy=t.clientY-y0;
+  if(!locked){if(Math.abs(ddy)>12&&Math.abs(ddy)>Math.abs(ddx)){on=false;return}if(Math.abs(ddx)>12)locked=true;else return}
+  dx=Math.min(0,ddx);b.style.transform=`translateX(${dx}px) rotate(${dx/40}deg)`;tag.style.opacity=Math.min(1,-dx/110)},{passive:true});
+ const end=()=>{if(!on)return;on=false;if(dx<-100){hardSkip()}else{b.style.transition='transform .2s';b.style.transform='';tag.style.opacity=0}};
+ b.addEventListener('touchend',end);b.addEventListener('touchcancel',end)}
 function hardReset(on){const b=$('#hard');b.classList.remove('on');b.classList.toggle('hide',!on);$('#toast').classList.add('hide')}
 function startBasics(){const keys=basicsNeeded().slice(0,5);if(!keys.length)return;const gens=[];let pool=[];while(gens.length<8){if(!pool.length)pool=shuf(keys);gens.push(B[pool.pop()].g)}
  L={mode:'basics',u:-1,cards:[{basics:keys}],q:gens.map(g=>g()),done:0,total:8,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};open();showCard()}
@@ -455,7 +476,8 @@ let cur,answer;
 function nextQ(){if(L.mode!=='bolt'&&!L.q.length)return finish();if(L.mode==='bolt'&&!L.q.length)L.q.push(weakPick(L.us));cur=L.q.shift();answer=null;L.cardKey=null;hardReset(true);
  if(L.mode!=='bolt'){$('#prog').style.width=(L.done/L.total*100)+'%';$('#combo').className='combo';$('#combo').textContent=L.combo>=3?L.combo+' in a row':''}
  const lab={mc:'Pick the right answer',tf:'True or false?',num:'Type the answer',tiles:'Tap the tiles in order'}[cur.type];
- let h=`<div class="kind">${lab}</div><p class="q pop">${cur.q}</p>`;
+ const hint=(S.hints||0)<6?'<span class="hint"> · swipe left if it feels hard</span>':'';S.hints=(S.hints||0)+1;
+ let h=`<div class="kind">${lab}${hint}</div><p class="q pop">${cur.q}</p>`;
  if(cur.type==='mc')h+=`<div class="ch">${cur.ch.map((c,i)=>`<button class="opt" data-i="${i}">${c}</button>`).join('')}</div>`;
  if(cur.type==='tf')h+=`<div class="ch tf"><button class="opt" data-i="0">True</button><button class="opt" data-i="1">False</button></div>`;
  if(cur.type==='num')h+=`<div class="disp" id="disp" aria-live="polite"></div><div class="pad">${['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','',''].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'delete':k}">${k}</button>`:'<span></span>').join('')}</div>`;
@@ -485,8 +507,8 @@ function check(){let ok;
  else{L.wrong++;L.combo=0;S.weak[cur.k]=Math.min(4,(S.weak[cur.k]||0)+1);S.miss[cur.k]=(S.miss[cur.k]||0)+1;$('#lbody .q').classList.add('shake');
   if(L.mode==='unit'&&!L.retried.has(cur)){L.retried.add(cur);L.q.push(cur)}else if(L.mode!=='bolt')L.done++;
   if(L.mode==='bolt'){L.left=Math.max(1,L.left-3)}
-  setFoot('bad','Got it',nextQ,`<h3>Not quite. Answer: ${right}</h3><p>${cur.why}${L.mode==='unit'?' You will see this one again.':''}</p>${$('#hard').classList.contains('on')||L.mode==='bolt'?'':'<button class="flagbtn" id="fbFlag">I find this hard: add basics</button>'}`);
-  const fl=$('#fbFlag');if(fl)fl.onclick=()=>{$('#hard').click();fl.textContent='Saved to your report';fl.disabled=true}}
+  setFoot('bad','Got it',nextQ,`<h3>Not quite. Answer: ${right}</h3><p>${cur.why}${L.mode==='unit'?' You will see this one again.':''}</p>${$('#hard').classList.contains('on')||L.mode==='bolt'?'':'<button class="flagbtn" id="fbFlag">I find this hard: save it and skip</button>'}`);
+  const fl=$('#fbFlag');if(fl)fl.onclick=hardSkip}
  save()}
 
 function finish(){clearInterval(L.tick);const acc=L.right+L.wrong?Math.round(L.right/(L.right+L.wrong)*100):0;let bonus=L.mode==='unit'?10:L.mode==='mix'||L.mode==='basics'?8:0;const xp=L.xp+bonus;

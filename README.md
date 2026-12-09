@@ -23,7 +23,7 @@ Six short units on a path. Each unit unlocks the next.
 - **No hearts:** a wrong answer comes back at the end of the lesson instead of ending it.
 - **Spaced review:** the Practice tab mixes all open units and picks the ones you missed more often.
 - **Fresh numbers every time:** questions are generated, so you can't memorise answers.
-- **"Hard" button:** tap it on any question or idea card (or "I find this hard" after a wrong answer). It goes into **My difficulty report** on the Practice tab, together with questions you keep missing.
+- **"Hard" button or swipe left:** tap Hard, or swipe a question or idea card to the left (or tap "I find this hard" after a wrong answer). It is saved and you jump straight to the next question. It goes into **My difficulty report** on the Practice tab, together with questions you keep missing.
 - **Your Basics level:** the report is turned into a custom level on top of the path. It teaches the skills underneath what you found hard (negative numbers, fractions, powers, factoring, expanding brackets, slope from two points, solving ax + b = 0, trig values, e and ln, areas). **Copy report** gives a text version you can share.
 - **After the game:** the Notes tab has the full rule book and a paper practice sheet with answers.
 
