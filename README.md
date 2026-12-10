@@ -15,6 +15,12 @@ Six short units on a path. Each unit unlocks the next.
 | 4 | Max and min | f′(x) = 0, second-derivative test |
 | 5 | Integrals | area under a curve, reverse power rule, definite integrals |
 
+## Picture-first teaching
+
+Warm-up, Unit 1 and the Limits Lab teach with pictures first: idea cards are one short line and one picture per screen (Next / Back), questions show a graph, number line, machine, fraction or size bars, and every explanation step has its own picture.
+- **Warm-up:** slope as "1 step right, how far up" triangles on the graph; powers as counted x-boxes (x²·x³ = 5 x's, (x²)³ = 3 copies of x·x).
+- **Unit 1:** a one-minute limits recap with walkers and the three tools, pointing to the Limits Lab for the full path.
+
 ## Limits Lab (new): picture first
 
 Limits from the very basics, for anyone who finds limits hard or cannot picture them. It sits right after the Warm-up and is open from the start. Seven small levels, each unlocking the next:

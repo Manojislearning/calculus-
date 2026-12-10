@@ -25,6 +25,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.45 Nunito,sy
 h1,h2,h3{font-weight:900;line-height:1.1;margin:0;text-wrap:balance}
 button{font:inherit;color:inherit}
 sup{font-size:.68em;line-height:0}
+.opt sup,.sm sup,.bigm sup,.mach sup,.chip sup,.frc sup{vertical-align:super;font-size:.68em;line-height:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .btn{all:unset;box-sizing:border-box;display:block;text-align:center;cursor:pointer;font-weight:900;font-size:17px;letter-spacing:.02em;padding:14px 18px;border-radius:16px;background:var(--or);color:#fff;box-shadow:0 5px 0 var(--or2);min-height:52px;width:100%}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--or2)}
@@ -350,41 +351,103 @@ $('#mascot1').innerHTML=delta('happy',62);
 const T=(t,m='',p)=>[t,m,p];
 const sg=v=>v<0?'− '+(-v):'+ '+v;
 const pr=v=>v<0?'('+neg(v)+')':String(v);
+/* ---------- picture engine (Dec 2026): small graphics for idea steps, questions and explanation slides ----------
+   A pic is either {html:'…'} or {k:'graph'|'nline', …}. Walkers animate (unless reduced motion). */
+let PICRAF=0;
+const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PICS={
+ graph(cv,p,t){const [x0,x1,y0,y1]=p.w;plot(cv,{x0,x1,y0,y1},P=>{const g=P.g;
+  if(p.v!==undefined){g.setLineDash([5,5]);P.line(p.v,y0,p.v,y1,'rgba(47,143,216,.5)',1.5);g.setLineDash([])}
+  if(p.h!==undefined){g.setLineDash([7,5]);P.line(x0,p.h,x1,p.h,'rgba(224,95,0,.8)',2);g.setLineDash([])}
+  (p.guide||[]).forEach(([x,y])=>{g.setLineDash([4,4]);P.line(x,0,x,y,'rgba(128,110,90,.8)',1.5);P.line(0,y,x,y,'rgba(128,110,90,.8)',1.5);g.setLineDash([])});
+  (p.curves||[]).forEach(c=>P.curve(c.f,c.c||'#2f8fd8'));
+  g.font='900 15px Nunito,system-ui,sans-serif';
+  (p.tri||[]).forEach(([x,y,run,rise])=>{P.line(x,y,x+run,y,'#2f8fd8',4);if(rise)P.line(x+run,y,x+run,y+rise,'#3cb44a',4);g.textAlign='center';g.fillStyle='#2f8fd8';g.fillText(run+' right',P.X(x+run/2),P.Y(y)+(rise<0?-10:20));if(rise){g.textAlign='left';g.fillStyle='#2a8f36';g.fillText((rise>0?'+':'−')+Math.abs(rise)+(rise>0?' up':' down'),P.X(x+run)+8,P.Y(y+rise/2)+5)}});
+  (p.holes||[]).forEach(h=>P.dot(h[0],h[1],h[2]||'#2f8fd8',true));
+  (p.dots||[]).forEach((d,i)=>{if(!p.grow||i<=Math.floor(t*(p.dots.length+.5)))P.dot(d[0],d[1],d[2]||'#2f8fd8')});
+  if(p.walk){const w=p.walk,d=(w.d||1.2)*Math.pow(10,-2.4*t),fl=w.fl||w.f,fr=w.fr||w.f;
+   if(w.side!=='r')P.dot(w.a-d,fl(w.a-d),'#ff7a1a');if(w.side!=='l')P.dot(w.a+d,fr(w.a+d),'#3cb44a')}
+  g.font='900 15px Nunito,system-ui,sans-serif';
+  (p.labels||[]).forEach(l=>{g.fillStyle=l[3]||P.ink;g.textAlign=l[4]||'left';g.fillText(l[2],P.X(l[0]),P.Y(l[1]))})})},
+ nline(cv,p,t){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const W=r.width,H=r.height,ink=getComputedStyle(document.body).color,X=x=>22+(x-p.min)/(p.max-p.min)*(W-44),y=H*.58,st=p.step||1,dp=p.dp||0;
+  g.strokeStyle=ink;g.lineWidth=2.5;g.beginPath();g.moveTo(8,y);g.lineTo(W-8,y);g.stroke();
+  g.font='800 14px Nunito,system-ui,sans-serif';g.textAlign='center';g.fillStyle=ink;
+  for(let v=Math.ceil(p.min/st-1e-9)*st;v<=p.max+1e-9;v+=st){g.beginPath();g.moveTo(X(v),y-7);g.lineTo(X(v),y+7);g.stroke();g.fillText(neg(v.toFixed(dp)),X(v),y+26)}
+  if(p.walk){const w=p.walk;g.strokeStyle='#e05f00';g.lineWidth=3;g.beginPath();g.arc(X(w.a),y,11,0,7);g.stroke();
+   const d=(w.d||(p.max-p.min)*.45)*Math.pow(10,-2.4*t);
+   if(w.side!=='r'){g.fillStyle='#ff7a1a';g.beginPath();g.arc(X(w.a-d),y,8,0,7);g.fill();g.fillText(neg((w.a-d).toFixed(w.dp||3)),X(w.a-d),y-18)}
+   if(w.side!=='l'){g.fillStyle='#3cb44a';g.beginPath();g.arc(X(w.a+d),y,8,0,7);g.fill();g.fillText(neg((w.a+d).toFixed(w.dp||3)),X(w.a+d),y-36)}}
+  (p.marks||[]).forEach(([x,l,c],i)=>{g.fillStyle=c||'#2f8fd8';g.beginPath();g.arc(X(x),y,7,0,7);g.fill();if(l){g.fillText(l,X(x),y-16-(i%2)*18)}})}
+};
+function drawPic(host,pic){cancelAnimationFrame(PICRAF);if(!host||!pic)return;
+ if(pic.html){host.className='pichtml';host.innerHTML=pic.html;return}
+ host.className='qfig'+(pic.k==='nline'?' short':'');host.innerHTML='<canvas></canvas>';const cv=host.firstChild,moving=!!pic.walk||!!pic.grow,t0=performance.now();
+ const frame=now=>{if(!cv.isConnected)return;const t=RM()||!moving?1:Math.min(1,((now-t0)/2800)%1.3);PICS[pic.k](cv,pic,t);if(moving&&!RM())PICRAF=requestAnimationFrame(frame)};
+ requestAnimationFrame(frame)}
+const mach=(i,r,o)=>`<div class="mach"><span class="mi">${i}</span><b>→</b><span class="mb">${r}</span><b>→</b><span class="mo">${o}</span></div>`;
+const chip=(t,c,x)=>`<span class="chip c${c}${x?' cx':''}">${t}</span>`;
+const frc=(top,bot)=>`<span class="frc"><span>${top}</span><span>${bot}</span></span>`;
+const bars=rows=>`<div class="bars">${rows.map(([l,v,c,n])=>`<div><span>${l}</span><i style="width:${Math.max(2,v)}%;background:${c||'#d9822b'}"></i><small>${n||''}</small></div>`).join('')}</div>`;
+const flow=rows=>`<div class="flow">${rows.map(([a,b,c])=>`<div style="--fc:${c||'#2f8fd8'}"><span>${a}</span><b>→</b><span>${b}</span></div>`).join('')}</div>`;
+const bigm=(m,s)=>`<div class="bigm">${m}</div>${s?`<p class="bigs">${s}</p>`:''}`;
+const G=(w,o)=>Object.assign({k:'graph',w},o||{});
+const NL=(min,max,o)=>Object.assign({k:'nline',min,max},o||{});
+
+const xs=(n,c)=>chip(Array(n).fill('x').join('·'),c);
+const triG=(m,c)=>{const ys=[c,c+m,m*-1.5+c,m*3.5+c];return G([-1.6,3.6,Math.min(0,...ys)-1,Math.max(0,...ys)+1],{curves:[{f:x=>m*x+c,c:'#ff7a1a'}],tri:[[0,c,1,m]],dots:[[0,c,'#ff7a1a']]})};
 const U=[
 {t:'Warm-up',s:'Functions and powers',c:'#ff7a1a',d:'Slopes of lines and the power rules calculus leans on.',
- cards:[{h:'Lines and slope',p:'A function is a machine: put x in, get f(x) out. For a line y = mx + c, the number m is the <b>slope</b>: how much y rises when x goes up by 1. Drag to change m.',v:'line'},
-        {h:'Power rules you will need',p:'These four come up in every calculus problem.',ex:'x<sup>a</sup>·x<sup>b</sup> = x<sup>a+b</sup><br>(x<sup>a</sup>)<sup>b</sup> = x<sup>ab</sup><br>1/x<sup>n</sup> = x<sup>−n</sup><br>√x = x<sup>1/2</sup>'}],
- g:[()=>{const a=nz(-5,6),b=ri(-9,9),n=ri(-3,5),r=a*n+b;return{type:'num',k:'u0a',q:`f(x) = ${sp(poly([[a,1],[b,0]]))}.<br>What is f(${neg(n)})?`,ans:r,why:`Put x = ${neg(n)} in: ${neg(a)}·${pr(n)} ${sg(b)} = ${neg(r)}.`,
-     st:[T('f(x) is a machine. Swap every x for the number.',`f(${neg(n)}) = ${neg(a)}·${pr(n)} ${sg(b)}`),T('Multiply first.',`${neg(a)} × ${pr(n)} = ${neg(a*n)}`),T(`Then ${b<0?'subtract':'add'} ${Math.abs(b)}.`,`${neg(a*n)} ${sg(b)} = ${neg(r)}`)]}},
-    ()=>{const m=nz(-7,8),c=ri(-9,9);return{type:'num',k:'u0b',q:`What is the slope of ${sp('y = '+poly([[m,1],[c,0]]))}?`,ans:m,why:`In y = mx + c the slope is the number in front of x: ${neg(m)}.`,
-     st:[T('Every straight line can be written like this:','y = <u>m</u>x + c'),T('m is the slope. It sits in front of x.',`y = <u>${neg(m)}</u>x ${sg(c)}`),T(`So the slope is ${neg(m)}. Every step right, y ${m>0?'rises':'falls'} by ${Math.abs(m)}.`,`slope = ${neg(m)}`)]}},
-    ()=>{const a=ri(2,7),b=ri(2,7);return{type:'num',k:'u0c',q:`${sp(pw(a)+' · '+pw(b)+' = x<sup>?</sup>')}`,ans:a+b,why:`Multiplying same base: add the powers. ${a} + ${b} = ${a+b}.`,
-     st:[T(`x<sup>${a}</sup> means ${a} x's multiplied. x<sup>${b}</sup> is ${b} more.`,`${'x·'.repeat(a).slice(0,-1)} · ${'x·'.repeat(b).slice(0,-1)}`),T('Count all the x’s together.',`${a} + ${b} = ${a+b}`),T('Rule: same base multiplied → add the powers.',`x<sup>${a}</sup>·x<sup>${b}</sup> = x<sup>${a+b}</sup>`)]}},
-    ()=>{const n=ri(2,6);return{type:'num',k:'u0d',q:`Write ${sp('1/'+pw(n))} as x<sup>?</sup>`,ans:-n,why:`Dividing by x<sup>${n}</sup> is the same as x<sup>−${n}</sup>.`,
-     st:[T('A power on the bottom of a fraction can move to the top.','1/x<sup>n</sup> = x<sup>−n</sup>'),T('Moving it flips the sign of the power.',`1/x<sup>${n}</sup> = x<sup>−${n}</sup>`),T('Check: x<sup>2</sup> · x<sup>−2</sup> = x<sup>0</sup> = 1. It works.',`answer: −${n}`)]}},
-    ()=>({type:'mc',k:'u0e',q:`${sp('√x')} is the same as…`,ch:['x<sup>1/2</sup>','x<sup>2</sup>','x<sup>−2</sup>','2x'],ans:0,why:'A square root is the power ½.',
-     st:[T('Ask: what power, done twice, gives x?','x<sup>?</sup> · x<sup>?</sup> = x<sup>1</sup>'),T('Powers add when multiplying, so ? + ? = 1.','½ + ½ = 1'),T('So the square root is the power ½.','√x = x<sup>1/2</sup>')]}),
-    ()=>{const a=ri(2,5),b=ri(2,5),tr=Math.random()<.5;return{type:'tf',k:'u0f',q:`True or false: ${sp('(x<sup>'+a+'</sup>)<sup>'+b+'</sup> = x<sup>'+(tr?a*b:a+b)+'</sup>')}`,ans:tr?0:1,why:`Power of a power: multiply. ${a}·${b} = ${a*b}, so it is x<sup>${a*b}</sup>.`,
-     st:[T(`(x<sup>${a}</sup>)<sup>${b}</sup> means x<sup>${a}</sup> written ${b} times.`,Array(b).fill(`x<sup>${a}</sup>`).join(' · ')),T('Add those powers, or just multiply.',`${a} × ${b} = ${a*b}`),T(tr?'So the statement is TRUE.':`So it is x<sup>${a*b}</sup>, not x<sup>${a+b}</sup>. FALSE.`,`(x<sup>a</sup>)<sup>b</sup> = x<sup>ab</sup>`)]}},
-    ()=>{const m=nz(-4,4),c=ri(-5,5),up=m>0;return{type:'mc',k:'u0g',q:`The line ${sp('y = '+poly([[m,1],[c,0]]))} is…`,ch:['going up (increasing)','going down (decreasing)','flat'],ans:up?0:1,why:`Slope ${neg(m)} is ${up?'positive, so the line goes up':'negative, so the line goes down'}.`,
-     st:[T('Look at the slope: the number in front of x.',`slope = ${neg(m)}`),T(up?'Positive slope: walking right, you climb.':'Negative slope: walking right, you go downhill.',up?'↗ going up':'↘ going down')]}}]},
+ cards:[{h:'Slope = how steep',steps:[
+   {say:'A straight line is a straight road.',pic:G([-1.5,3.5,-1,5],{curves:[{f:x=>x+1,c:'#ff7a1a'}]})},
+   {say:'Walk <b>1 step right</b>…',pic:G([-1.5,3.5,-1,5],{curves:[{f:x=>x+1,c:'#ff7a1a'}],tri:[[1,2,1,0]]})},
+   {say:'…and count how far you go <b>up</b>. That is the slope.',pic:G([-1.5,3.5,-1,5],{curves:[{f:x=>x+1,c:'#ff7a1a'}],tri:[[1,2,1,1]]})},
+   {say:'Steeper road, bigger slope.',pic:G([-1.5,3.5,-1,6],{curves:[{f:x=>2*x,c:'#ff7a1a'}],tri:[[1,2,1,2]]})},
+   {say:'Going downhill? The slope is <b>negative</b>.',pic:G([-1.5,3.5,-1,5],{curves:[{f:x=>3-x,c:'#ff7a1a'}],tri:[[1,2,1,-1]]})},
+   {say:'Flat road: slope <b>0</b>.',pic:G([-1.5,3.5,-1,5],{curves:[{f:()=>2,c:'#ff7a1a'}],tri:[[1,2,1,0]]})},
+   {say:'In y = <b>m</b>x + c, <b>m</b> is the slope.',pic:{html:bigm('y = '+chip('m',1)+'x + '+chip('c',2),'m = slope · c = where it crosses the up-line')}},
+   {say:'Your turn: drag to change m.',v:'line'}]},
+  {h:'Powers = repeated multiplying',steps:[
+   {say:'x³ just means x × x × x.',pic:{html:bigm('x³ = '+xs(3,1))}},
+   {say:'x² · x³: count all the x’s.',pic:{html:xs(2,1)+' · '+xs(3,2)+bigm('5 x’s → x⁵','multiply → <b>add</b> the powers')}},
+   {say:'(x²)³: three copies of x².',pic:{html:xs(2,1)+xs(2,1)+xs(2,1)+bigm('6 x’s → x⁶','power of a power → <b>multiply</b>')}},
+   {say:'A power downstairs jumps upstairs with a minus.',pic:{html:frc('1','x²')+bigm('= x⁻²')}},
+   {say:'√x is x to the power ½.',pic:{html:bigm('√x = x<sup>1/2</sup>','because √x · √x = x, and ½ + ½ = 1')}},
+   {say:'The four rules in one picture.',pic:{html:flow([['x<sup>a</sup>·x<sup>b</sup>','x<sup>a+b</sup>','#ff7a1a'],['(x<sup>a</sup>)<sup>b</sup>','x<sup>ab</sup>','#ff7a1a'],['1/x<sup>n</sup>','x<sup>−n</sup>','#ff7a1a'],['√x','x<sup>1/2</sup>','#ff7a1a']])}}]}],
+ g:[()=>{const a=nz(-5,6),b=ri(-9,9),n=ri(-3,5),r=a*n+b;return{type:'num',k:'u0a',q:`What comes out?`,pic:{html:mach(neg(n),poly([[a,1],[b,0]]),'?')},ans:r,why:`${neg(a)}·${pr(n)} ${sg(b)} = ${neg(r)}.`,
+     st:[T('Swap x for the number going in.','',{html:mach(neg(n),`${neg(a)}·${pr(n)} ${sg(b)}`,'?')}),T('Multiply first.',`${neg(a)} × ${pr(n)} = ${neg(a*n)}`),T(`Then ${b<0?'subtract':'add'} ${Math.abs(b)}.`,'',{html:mach(neg(n),poly([[a,1],[b,0]]),neg(r))})]}},
+    ()=>{const m=nz(-3,3),c=ri(-2,2);return{type:'num',k:'u0b',q:`Slope of ${sp('y = '+poly([[m,1],[c,0]]))}?`,pic:Object.assign(triG(m,c),{tri:[]}),ans:m,why:`1 step right, ${m>0?'up':'down'} ${Math.abs(m)}: slope ${neg(m)}.`,
+     st:[T('Walk 1 step right along the road.','',triG(m,c)),T(`You go ${m>0?'up':'down'} ${Math.abs(m)}.`,`slope = ${neg(m)}`),T('Shortcut: the number in front of x.','',{html:bigm('y = '+chip(neg(m),1)+'x '+sg(c))})]}},
+    ()=>{const a=ri(2,5),b=ri(2,5);return{type:'num',k:'u0c',q:`${sp(pw(a)+' · '+pw(b)+' = x<sup>?</sup>')}`,pic:{html:xs(a,1)+' · '+xs(b,2)},ans:a+b,why:`Count the x’s: ${a} + ${b} = ${a+b}.`,
+     st:[T('Write out every x.','',{html:xs(a,1)+' · '+xs(b,2)}),T('Count them all.',`${a} + ${b} = ${a+b}`),T('Rule: multiply → add the powers.',`x<sup>${a+b}</sup>`)]}},
+    ()=>{const n=ri(2,6);return{type:'num',k:'u0d',q:`Write ${sp('1/'+pw(n))} as x<sup>?</sup>`,pic:{html:frc('1','x<sup>'+n+'</sup>')},ans:-n,why:`Downstairs to upstairs: x<sup>−${n}</sup>.`,
+     st:[T('The power is downstairs.','',{html:frc('1',chip('x<sup>'+n+'</sup>',1))}),T('Bring it upstairs. It picks up a minus.','',{html:bigm(chip('x<sup>−'+n+'</sup>',1))}),T('So the power is:',`−${n}`)]}},
+    ()=>({type:'mc',k:'u0e',q:`${sp('√x')} is the same as…`,pic:{html:bigm('√x · √x = x')},ch:['x<sup>1/2</sup>','x<sup>2</sup>','x<sup>−2</sup>','2x'],ans:0,why:'½ + ½ = 1.',
+     st:[T('Two √x multiplied give one x.','',{html:bigm('√x · √x = x<sup>1</sup>')}),T('Multiplying adds powers, so ? + ? = 1.','½ + ½ = 1'),T('So √x is the power ½.','x<sup>1/2</sup>')]}),
+    ()=>{const a=ri(2,4),b=ri(2,3),tr=Math.random()<.5,box=Array(b).fill(xs(a,1)).join(' ');return{type:'tf',k:'u0f',q:`${sp('(x<sup>'+a+'</sup>)<sup>'+b+'</sup> = x<sup>'+(tr?a*b:a+b)+'</sup>')}`,pic:{html:box},ans:tr?0:1,why:`${b} copies of ${a} x’s = ${a*b} x’s.`,
+     st:[T(`${b} copies of x<sup>${a}</sup>:`,'',{html:box}),T('Count the x’s.',`${a} × ${b} = ${a*b}`),T(tr?'So: TRUE.':`It is x<sup>${a*b}</sup>, not x<sup>${a+b}</sup>. FALSE.`,tr?'TRUE':'FALSE')]}},
+    ()=>{const m=nz(-3,3),c=ri(-2,2),up=m>0;return{type:'mc',k:'u0g',q:`This road is…`,pic:Object.assign(triG(m,c),{tri:[]}),ch:['going up','going down','flat'],ans:up?0:1,why:`Slope ${neg(m)}.`,
+     st:[T('Walk 1 step right.','',triG(m,c)),T(up?'You climb: going up.':'You drop: going down.',up?'↗ up':'↘ down')]}}]},
 {t:'Unit 1',s:'Limits',c:'#2f8fd8',d:'What value a function heads towards.',
- cards:[{h:'Getting close',p:'A <b>limit</b> asks: as x gets closer to a number, what value does f(x) head towards? It works even if f has a hole there. Slide x towards 2 and watch the value.',v:'limit'},
-        {h:'Three tricks',p:'Most limit questions fall to one of these.',ex:'1. Plug the number in if you can.<br>2. Got 0/0? Factor and cancel.<br>3. x → ∞? Compare the highest powers.'}],
- g:[()=>{const k=ri(-3,3),a=nz(-3,3),b=ri(-5,5),c=ri(-6,6),r=a*k*k+b*k+c;return{type:'num',k:'u1a',q:`${sp('lim<sub>x→'+neg(k)+'</sub> ('+poly([[a,2],[b,1],[c,0]])+')')}`,ans:r,why:`No problem at x = ${neg(k)}, so just plug in: ${neg(r)}.`,
-     st:[T('First trick: can you just plug the number in? A polynomial never breaks, so yes.',`x = ${neg(k)}`),T('Substitute it everywhere.',`${neg(a)}·${pr(k)}² ${sg(b)}·${pr(k)} ${sg(c)}`),T('Work it out piece by piece.',`${neg(a*k*k)} ${sg(b*k)} ${sg(c)} = ${neg(r)}`)]}},
-    ()=>{const a=nz(-5,6),m=a<0?'+ '+(-a):'− '+a,p=a<0?'− '+(-a):'+ '+a;return{type:'num',k:'u1b',q:`${sp('lim<sub>x→'+neg(a)+'</sub> (x² − '+a*a+') / (x '+m+')')}`,ans:2*a,why:`Factor the top, cancel, then plug in: ${neg(2*a)}.`,
-     st:[T('Try plugging in first.',`(${a*a} − ${a*a}) / (${neg(a)} ${m}) = 0/0`),T('0/0 means: factor! The top is a difference of squares.',`x² − ${a*a} = (x ${m})(x ${p})`),T('The same bracket is on top and bottom. Cancel it.',`<s>(x ${m})</s>(x ${p}) / <s>(x ${m})</s> = x ${p}`),T('Now plug in safely.',`${neg(a)} ${p} = ${neg(2*a)}`)]}},
-    ()=>{const a=nz(-6,7),c=ri(1,6),b=ri(-5,5),d=ri(-5,5);return{type:'num',k:'u1c',q:`${sp('lim<sub>x→∞</sub> ('+poly([[a,2],[b,0]])+') / ('+poly([[c,2],[d,1]])+')')}<br><small style="font-size:15px;color:var(--mute)">fractions like 3/4 are fine</small>`,ans:a/c,disp:frac(a,c),why:`Only the x² terms matter at ∞: ${neg(a)}/${c} = ${neg(frac(a,c))}.`,
-     st:[T('When x is huge, the biggest power wins. Everything else is tiny next to it.','x = 1,000,000 → x² = 1,000,000,000,000'),T('Top and bottom both have x². Keep just those.',`${neg(a)}x² / ${c===1?'':c}x²`),T('x² cancels.',`${neg(a)} / ${c} = ${neg(frac(a,c))}`)]}},
-    ()=>({type:'mc',k:'u1d',q:sp('lim<sub>x→0</sub> (sin x) / x = ?'),ch:['1','0','∞','does not exist'],ans:0,why:'This famous limit is 1.',
-     st:[T('Plugging in gives 0/0, so look closer.','sin 0 / 0 = 0/0'),T('For tiny x, sin x is almost exactly x. Try x = 0.01:','sin(0.01) = 0.0099998…'),T('So sin x / x is almost x / x.','→ 1'),T('Learn this one by heart. It is the key to the derivative of sin x.','lim sin x / x = 1')]}),
-    ()=>{const L=ri(-4,9);const v=[L-0.1,L-0.01,L-0.001,L+0.001,L+0.01];return{type:'num',k:'u1e',q:`As x gets close to 3, f(x) takes these values:<br><span style="font-size:18px">${v.map(x=>neg(x.toFixed(3))).join(', ')}</span><br>What is the limit?`,ans:L,why:`The values crowd around ${neg(L)}.`,
-     st:[T('From the left the values climb up…',`${neg(v[0].toFixed(3))} → ${neg(v[2].toFixed(3))}`),T('…and from the right they come down.',`${neg(v[4].toFixed(3))} → ${neg(v[3].toFixed(3))}`),T('Both sides squeeze towards the same number. That number is the limit.',`limit = ${neg(L)}`)]}},
-    ()=>({type:'tf',k:'u1f',q:`True or false: as x → ∞, ${sp('1/x')} → 0`,ans:0,why:'1 divided by a huge number is tiny.',
-     st:[T('Try bigger and bigger x.','1/10 = 0.1 &nbsp; 1/1000 = 0.001'),T('The answer keeps shrinking but never goes below 0.','1/1,000,000 = 0.000001'),T('So it heads to 0. TRUE.','1/x → 0')]}),
-    ()=>{const k=ri(2,5);return{type:'mc',k:'u1g',q:`Plugging x = ${k} into ${sp('(x² − '+k*k+') / (x − '+k+')')} gives…`,ch:['0/0, so factor first','the answer straight away','∞'],ans:0,why:`Top and bottom are both 0.`,
-     st:[T('Top:',`${k}² − ${k*k} = 0`),T('Bottom:',`${k} − ${k} = 0`),T('0/0 is not an answer. It is a signal: factor and cancel.','0/0 → factor')]}}]},
+ cards:[{h:'Limits in one minute',steps:[
+   {say:'New to limits? Play the <b>Limits Lab</b> first.',pic:{html:bigm('Limits Lab','Levels 0 to 6, just above')}},
+   {say:'A limit = where the walkers meet.',pic:G([-1,4,-1,7],{curves:[{f:x=>x+2}],holes:[[2,4]],v:2,h:4,walk:{a:2,f:x=>x+2}})},
+   {say:'Three tools solve most questions.',pic:{html:flow([['plug in','a number → done','#3cb44a'],['got 0/0','factor & cancel','#6a5acd'],['x → ∞','keep the giants','#d9822b']])}},
+   {say:'Your turn: slide towards 2.',v:'limit'}]}],
+ g:[()=>{const k=ri(-2,2),a=nz(-2,2),b=ri(-4,4),c=ri(-5,5),r=a*k*k+b*k+c,f=x=>a*x*x+b*x+c,ys=[f(k-2),f(k+2),r];return{type:'num',k:'u1a',q:`${sp('lim<sub>x→'+neg(k)+'</sub> ('+poly([[a,2],[b,1],[c,0]])+')')}`,pic:G([k-2.2,k+2.2,Math.min(...ys)-1,Math.max(...ys)+1],{curves:[{f}],v:k,walk:{a:k,f,d:1.6}}),ans:r,why:`No hole: plug in. ${neg(r)}.`,
+     st:[T('Smooth curve, no hole. Just plug in.','',{html:mach(neg(k),poly([[a,2],[b,1],[c,0]]),'?')}),T('Piece by piece.',`${neg(a)}·${pr(k)}² ${sg(b)}·${pr(k)} ${sg(c)}`),T('Add up.','',{html:mach(neg(k),poly([[a,2],[b,1],[c,0]]),neg(r))})]}},
+    ()=>{const a=nz(-5,6),m=a<0?'+ '+(-a):'− '+a,p=a<0?'− '+(-a):'+ '+a;return{type:'num',k:'u1b',q:`${sp('lim<sub>x→'+neg(a)+'</sub> (x² − '+a*a+') / (x '+m+')')}`,pic:{html:frc('x² − '+a*a,'x '+m)},ans:2*a,why:`Cancel (x ${m}), then ${neg(a)} ${p} = ${neg(2*a)}.`,
+     st:[T('Plug in: top 0, bottom 0.','',{html:frc('0','0')}),T('Split the top into brackets.','',{html:frc(chip(`(x ${m})`,1)+chip(`(x ${p})`,2),chip(`(x ${m})`,1))}),T('Cancel the matching colour.','',{html:frc(chip(`(x ${m})`,1,1)+chip(`(x ${p})`,2),chip(`(x ${m})`,1,1))}),T('Plug into what is left.','',{html:mach(neg(a),'x '+p,neg(2*a))})]}},
+    ()=>{const a=nz(-6,7),c=ri(1,6),b=ri(-5,5),d=ri(-5,5);return{type:'num',k:'u1c',q:`${sp('lim<sub>x→∞</sub> ('+poly([[a,2],[b,0]])+') / ('+poly([[c,2],[d,1]])+')')}<br><small style="font-size:15px;color:var(--mute)">fractions like 3/4 are fine</small>`,pic:{html:frc(chip(pwS(a,2),1)+(b?' '+chip((b<0?'− ':'+ ')+Math.abs(b),3):''),chip(pwS(c,2),1)+(d?' '+chip((d<0?'− ':'+ ')+(Math.abs(d)===1?'':Math.abs(d))+'x',3):''))},ans:a/c,disp:frac(a,c),why:`Giants only: ${neg(a)}/${c} = ${neg(frac(a,c))}.`,
+     st:[T('Huge x: x² is a giant, the grey parts are crumbs.','',{html:bars([['x²',100,'#d9822b','giant'],['x',.5,'#2f8fd8','crumb'],['number',.1,'#5b6b8c','crumb']])}),T('Keep the giants.','',{html:frc(chip(pwS(a,2),1),chip(pwS(c,2),1))}),T('x² cancels.',`${neg(a)} / ${c} = ${neg(frac(a,c))}`)]}},
+    ()=>({type:'mc',k:'u1d',q:sp('lim<sub>x→0</sub> (sin x) / x = ?'),pic:G([-.6,.6,-.6,.6],{curves:[{f:x=>x,c:'rgba(192,57,43,.5)'},{f:Math.sin,c:'#c0392b'}]}),ch:['1','0','∞','does not exist'],ans:0,why:'Near 0, sin x ≈ x.',
+     st:[T('Zoomed in near 0: sin x and x lie on top of each other.','',G([-.6,.6,-.6,.6],{curves:[{f:x=>x,c:'rgba(192,57,43,.5)'},{f:Math.sin,c:'#c0392b'}]})),T('So sin x ÷ x ≈ x ÷ x.','→ 1'),T('Learn it by heart.','sin x / x → 1')]}),
+    ()=>{const L=ri(-4,9);return{type:'num',k:'u1e',q:`x walks to 3. Where does f(x) head?`,pic:{html:vals(3,L)},ans:L,why:`Both sides squeeze to ${neg(L)}.`,
+     st:[T('Put the numbers on a line.','',NL(L-.15,L+.15,{step:.1,dp:1,walk:{a:L}})),T('Left climbs, right comes down.',`→ ${neg(L)} ←`),T('They meet at the limit.',`limit = ${neg(L)}`)]}},
+    ()=>({type:'tf',k:'u1f',q:`As x → ∞, ${sp('1/x')} → 0`,pic:G([0,10,-.3,1.5],{curves:[{f:x=>x<.7?NaN:1/x,c:'#d9822b'}],h:0}),ans:0,why:'1 ÷ a huge number is tiny.',
+     st:[T('Bigger x, smaller 1/x.','',{html:flow([['1/10','0.1'],['1/1,000','0.001'],['1/1,000,000','0.000001']])}),T('The curve sinks to the floor. TRUE.','1/x → 0')]}),
+    ()=>{const k=ri(2,5);return{type:'mc',k:'u1g',q:`Plug in x = ${k}. You get…`,pic:{html:frc('x² − '+k*k,'x − '+k)},ch:['0/0: factor first','the answer straight away','∞'],ans:0,why:`Top 0, bottom 0.`,
+     st:[T('Top and bottom with x = '+k+':','',{html:frc(`${k}² − ${k*k} = 0`,`${k} − ${k} = 0`)}),T('0/0 is a signal: factor and cancel.','0/0 → factor')]}}]},
 {t:'Unit 2',s:'Derivative = slope',c:'#8a5cd6',d:'The slope of a curve at one point, and speed.',
  cards:[{h:'Slope at a point',p:'Draw a line through two points on the curve (a <b>secant</b>). Slide the points together. The slope you approach is the <b>derivative</b> f′(x). Here f(x) = x² at x = 1.',v:'secant'},
         {h:'Derivative = speed',p:'If s(t) is your position, s′(t) is your speed right now.',ex:'Average speed = change in position ÷ change in time<br>Speed at an instant = derivative'}],
@@ -450,47 +513,6 @@ const U=[
 ];
 
 
-
-/* ---------- picture engine (Dec 2026): small graphics for idea steps, questions and explanation slides ----------
-   A pic is either {html:'…'} or {k:'graph'|'nline', …}. Walkers animate (unless reduced motion). */
-let PICRAF=0;
-const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const PICS={
- graph(cv,p,t){const [x0,x1,y0,y1]=p.w;plot(cv,{x0,x1,y0,y1},P=>{const g=P.g;
-  if(p.v!==undefined){g.setLineDash([5,5]);P.line(p.v,y0,p.v,y1,'rgba(47,143,216,.5)',1.5);g.setLineDash([])}
-  if(p.h!==undefined){g.setLineDash([7,5]);P.line(x0,p.h,x1,p.h,'rgba(224,95,0,.8)',2);g.setLineDash([])}
-  (p.guide||[]).forEach(([x,y])=>{g.setLineDash([4,4]);P.line(x,0,x,y,'rgba(128,110,90,.8)',1.5);P.line(0,y,x,y,'rgba(128,110,90,.8)',1.5);g.setLineDash([])});
-  (p.curves||[]).forEach(c=>P.curve(c.f,c.c||'#2f8fd8'));
-  (p.holes||[]).forEach(h=>P.dot(h[0],h[1],h[2]||'#2f8fd8',true));
-  (p.dots||[]).forEach((d,i)=>{if(!p.grow||i<=Math.floor(t*(p.dots.length+.5)))P.dot(d[0],d[1],d[2]||'#2f8fd8')});
-  if(p.walk){const w=p.walk,d=(w.d||1.2)*Math.pow(10,-2.4*t),fl=w.fl||w.f,fr=w.fr||w.f;
-   if(w.side!=='r')P.dot(w.a-d,fl(w.a-d),'#ff7a1a');if(w.side!=='l')P.dot(w.a+d,fr(w.a+d),'#3cb44a')}
-  g.font='900 15px Nunito,system-ui,sans-serif';
-  (p.labels||[]).forEach(l=>{g.fillStyle=l[3]||P.ink;g.textAlign=l[4]||'left';g.fillText(l[2],P.X(l[0]),P.Y(l[1]))})})},
- nline(cv,p,t){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
-  const W=r.width,H=r.height,ink=getComputedStyle(document.body).color,X=x=>22+(x-p.min)/(p.max-p.min)*(W-44),y=H*.58,st=p.step||1,dp=p.dp||0;
-  g.strokeStyle=ink;g.lineWidth=2.5;g.beginPath();g.moveTo(8,y);g.lineTo(W-8,y);g.stroke();
-  g.font='800 14px Nunito,system-ui,sans-serif';g.textAlign='center';g.fillStyle=ink;
-  for(let v=Math.ceil(p.min/st-1e-9)*st;v<=p.max+1e-9;v+=st){g.beginPath();g.moveTo(X(v),y-7);g.lineTo(X(v),y+7);g.stroke();g.fillText(neg(v.toFixed(dp)),X(v),y+26)}
-  if(p.walk){const w=p.walk;g.strokeStyle='#e05f00';g.lineWidth=3;g.beginPath();g.arc(X(w.a),y,11,0,7);g.stroke();
-   const d=(w.d||(p.max-p.min)*.45)*Math.pow(10,-2.4*t);
-   if(w.side!=='r'){g.fillStyle='#ff7a1a';g.beginPath();g.arc(X(w.a-d),y,8,0,7);g.fill();g.fillText(neg((w.a-d).toFixed(w.dp||3)),X(w.a-d),y-18)}
-   if(w.side!=='l'){g.fillStyle='#3cb44a';g.beginPath();g.arc(X(w.a+d),y,8,0,7);g.fill();g.fillText(neg((w.a+d).toFixed(w.dp||3)),X(w.a+d),y-36)}}
-  (p.marks||[]).forEach(([x,l,c],i)=>{g.fillStyle=c||'#2f8fd8';g.beginPath();g.arc(X(x),y,7,0,7);g.fill();if(l){g.fillText(l,X(x),y-16-(i%2)*18)}})}
-};
-function drawPic(host,pic){cancelAnimationFrame(PICRAF);if(!host||!pic)return;
- if(pic.html){host.className='pichtml';host.innerHTML=pic.html;return}
- host.className='qfig'+(pic.k==='nline'?' short':'');host.innerHTML='<canvas></canvas>';const cv=host.firstChild,moving=!!pic.walk||!!pic.grow,t0=performance.now();
- const frame=now=>{if(!cv.isConnected)return;const t=RM()||!moving?1:Math.min(1,((now-t0)/2800)%1.3);PICS[pic.k](cv,pic,t);if(moving&&!RM())PICRAF=requestAnimationFrame(frame)};
- requestAnimationFrame(frame)}
-const mach=(i,r,o)=>`<div class="mach"><span class="mi">${i}</span><b>→</b><span class="mb">${r}</span><b>→</b><span class="mo">${o}</span></div>`;
-const chip=(t,c,x)=>`<span class="chip c${c}${x?' cx':''}">${t}</span>`;
-const frc=(top,bot)=>`<span class="frc"><span>${top}</span><span>${bot}</span></span>`;
-const bars=rows=>`<div class="bars">${rows.map(([l,v,c,n])=>`<div><span>${l}</span><i style="width:${Math.max(2,v)}%;background:${c||'#d9822b'}"></i><small>${n||''}</small></div>`).join('')}</div>`;
-const flow=rows=>`<div class="flow">${rows.map(([a,b,c])=>`<div style="--fc:${c||'#2f8fd8'}"><span>${a}</span><b>→</b><span>${b}</span></div>`).join('')}</div>`;
-const bigm=(m,s)=>`<div class="bigm">${m}</div>${s?`<p class="bigs">${s}</p>`:''}`;
-const G=(w,o)=>Object.assign({k:'graph',w},o||{});
-const NL=(min,max,o)=>Object.assign({k:'nline',min,max},o||{});
 
 /* ---------- Limits Lab, picture first (Dec 2026): seven levels from the very basics ----------
    Idea cards are step-by-step pictures (steps: {say, pic} or {say, v} for a slider graph), one short line each.
