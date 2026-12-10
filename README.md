@@ -15,6 +15,21 @@ Six short units on a path. Each unit unlocks the next.
 | 4 | Max and min | f′(x) = 0, second-derivative test |
 | 5 | Integrals | area under a curve, reverse power rule, definite integrals |
 
+## Limits Lab (new)
+
+Limits from zero, for anyone who finds limits hard. It sits on the path right after the Warm-up, before Unit 1, and is open from the start. Six small levels; each one unlocks the next:
+
+| Level | Topic | Moving graph |
+| --- | --- | --- |
+| 1 | What a limit means: heading, not landing; holes; notation | two walkers close in on a hole |
+| 2 | Left side, right side: x → a⁻ and x → a⁺, jumps, \|x\|/x | a jump where the two roads miss |
+| 3 | Just plug it in: polynomials, fractions, roots; number, 0/0 or k/0? | |
+| 4 | 0/0: factor and cancel, x³ − a³, square roots (conjugate), why cancelling is allowed | |
+| 5 | Towards infinity: highest power wins; 1/x blowing up near 0 | race to 10,000; 1/x near 0 |
+| 6 | Special limits and boss: sin(kx)/x, (eˣ − 1)/x, (1 + 1/n)ⁿ → e, choosing the right tool | zoom into sin x and y = x |
+
+Every question has step-by-step explanation slides, fresh numbers each time, and the Hard button feeds **My difficulty report**, which builds the Basics level. Played levels join the Practice mix. The Notes tab has a "Limits Lab extras" rule list.
+
 ## How it teaches
 
 - **Intuition first:** every unit opens with a moving graph you drag (secant turning into a tangent, rectangles filling an area).
