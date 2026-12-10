@@ -67,6 +67,39 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .unit p{margin:4px 0 0;font-size:14px;opacity:.95}
 .path{position:relative;height:150px}
 .path.lab{height:132px}
+.qfig{position:relative;height:200px;margin:4px 0 12px}.qfig.short{height:120px}.qfig canvas{position:absolute;inset:0;width:100%;height:100%}
+.pichtml{margin:6px 0 12px;text-align:center;overflow-x:auto}
+.recap .mini{margin-top:4px}.recap .mini *{font-size:14px!important;padding-top:1px!important;padding-bottom:1px!important;border-width:2px!important}
+.walk .say{font-size:clamp(21px,5.8vw,25px);font-weight:800;line-height:1.3;margin:10px 0 6px;animation:fadeUp .3s ease-out both}
+.walk #cPic{min-height:120px}
+.walk .dots,.card .dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.mach{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:clamp(22px,6vw,28px);font-weight:900}
+.mach span{padding:10px 14px;border-radius:14px;background:var(--card);border:3px solid var(--line)}
+.mach .mb{background:#5b6b8c;color:#fff;border-color:#3e4a63}
+.mach .mo{border-color:var(--ok);color:var(--ok2)}
+.mach b{color:var(--mute)}
+.chip{display:inline-block;white-space:nowrap;padding:4px 8px;margin:2px;border-radius:10px;font-weight:900;border:3px solid}
+.chip.c1{border-color:#e0458f;background:color-mix(in srgb,#e0458f 14%,var(--card))}
+.chip.c2{border-color:#2f8fd8;background:color-mix(in srgb,#2f8fd8 14%,var(--card))}
+.chip.c3{border-color:#b8a690;color:var(--mute);background:var(--card)}
+.chip.cx{text-decoration:line-through 4px #ef4f4f;opacity:.5}
+.frc{display:inline-flex;flex-direction:column;align-items:center;font-size:clamp(22px,6vw,28px);font-weight:900;vertical-align:middle}
+.frc>span{padding:4px 10px;white-space:nowrap;display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:2px}
+.frc,.frc>span,.chip{min-width:max-content}.frc>span:first-child{border-bottom:4px solid currentColor}
+.bars{display:grid;gap:8px;text-align:left}
+.bars div{display:grid;grid-template-columns:5.5em 1fr auto;align-items:center;gap:8px;font-weight:900}
+.bars i{display:block;height:22px;border-radius:8px}
+.bars small{color:var(--mute);font-weight:800}
+.flow{display:grid;gap:8px}
+.flow div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-weight:900;font-size:18px}
+.flow span{padding:8px 10px;border-radius:12px;border:3px solid var(--fc);background:color-mix(in srgb,var(--fc) 10%,var(--card))}
+.flow b{color:var(--mute)}
+.bigm{font-size:clamp(24px,7vw,32px);font-weight:900;text-align:center;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--or) 12%,var(--card))}
+.bigs{text-align:center;color:var(--mute);margin:6px 0 0;font-size:16px}
+.vt{display:grid;gap:8px;text-align:left}
+.vt div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vt b{width:100%;font-size:15px}
+.vt span{padding:6px 10px;border-radius:10px;background:var(--card);border:2px solid var(--line);font-weight:900;font-size:18px}
 .lname{position:absolute;top:34px;max-width:40%;font-size:15px;font-weight:900;line-height:1.2;color:var(--ink)}
 .lname small{display:block;font-size:12px;font-weight:800;color:var(--mute)}
 .node{all:unset;cursor:pointer;position:absolute;top:22px;width:84px;height:78px;border-radius:50%;background:var(--uc);box-shadow:0 8px 0 color-mix(in srgb,var(--uc) 65%,#000);display:grid;place-items:center;transition:transform .15s}
@@ -302,9 +335,10 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 
 /* ---------- saved progress ---------- */
 const KEY='delta-calc-v1';
-let S={xp:0,crowns:[0,0,0,0,0,0],seen:[0,0,0,0,0,0],streak:0,last:'',day:'',dayXp:0,weak:{},best:0,sound:1,hard:{},miss:{},basicsRuns:0,lab:[0,0,0,0,0,0],labSeen:[0,0,0,0,0,0]};
+let S={xp:0,crowns:[0,0,0,0,0,0],seen:[0,0,0,0,0,0],streak:0,last:'',day:'',dayXp:0,weak:{},best:0,sound:1,hard:{},miss:{},basicsRuns:0,lab:[0,0,0,0,0,0,0],labSeen:[0,0,0,0,0,0,0]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(S.lab.length===6){S.lab=[S.lab.some(c=>c>0)?1:0].concat(S.lab);S.labSeen=[0,0,0,0,0,0,0];save()}
 if(S.day!==today()){S.day=today();S.dayXp=0}
 const GOAL=30;
 
@@ -313,7 +347,7 @@ const delta=(mood='happy',size=64)=>`<svg width="${size}" height="${size*.93}" v
 $('#mascot1').innerHTML=delta('happy',62);
 
 /* ---------- units, learn cards and question makers ---------- */
-const T=(t,m='')=>[t,m];
+const T=(t,m='',p)=>[t,m,p];
 const sg=v=>v<0?'− '+(-v):'+ '+v;
 const pr=v=>v<0?'('+neg(v)+')':String(v);
 const U=[
@@ -416,105 +450,210 @@ const U=[
 ];
 
 
-/* ---------- Limits Lab: limits from zero, six levels (added Dec 2026) ----------
-   Same shape as a unit: cards (idea cards, v = live graph) and g (question makers with step slides).
-   Keys start with l (questions) and lc (idea cards) so the difficulty report names them. */
+
+/* ---------- picture engine (Dec 2026): small graphics for idea steps, questions and explanation slides ----------
+   A pic is either {html:'…'} or {k:'graph'|'nline', …}. Walkers animate (unless reduced motion). */
+let PICRAF=0;
+const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PICS={
+ graph(cv,p,t){const [x0,x1,y0,y1]=p.w;plot(cv,{x0,x1,y0,y1},P=>{const g=P.g;
+  if(p.v!==undefined){g.setLineDash([5,5]);P.line(p.v,y0,p.v,y1,'rgba(47,143,216,.5)',1.5);g.setLineDash([])}
+  if(p.h!==undefined){g.setLineDash([7,5]);P.line(x0,p.h,x1,p.h,'rgba(224,95,0,.8)',2);g.setLineDash([])}
+  (p.guide||[]).forEach(([x,y])=>{g.setLineDash([4,4]);P.line(x,0,x,y,'rgba(128,110,90,.8)',1.5);P.line(0,y,x,y,'rgba(128,110,90,.8)',1.5);g.setLineDash([])});
+  (p.curves||[]).forEach(c=>P.curve(c.f,c.c||'#2f8fd8'));
+  (p.holes||[]).forEach(h=>P.dot(h[0],h[1],h[2]||'#2f8fd8',true));
+  (p.dots||[]).forEach((d,i)=>{if(!p.grow||i<=Math.floor(t*(p.dots.length+.5)))P.dot(d[0],d[1],d[2]||'#2f8fd8')});
+  if(p.walk){const w=p.walk,d=(w.d||1.2)*Math.pow(10,-2.4*t),fl=w.fl||w.f,fr=w.fr||w.f;
+   if(w.side!=='r')P.dot(w.a-d,fl(w.a-d),'#ff7a1a');if(w.side!=='l')P.dot(w.a+d,fr(w.a+d),'#3cb44a')}
+  g.font='900 15px Nunito,system-ui,sans-serif';
+  (p.labels||[]).forEach(l=>{g.fillStyle=l[3]||P.ink;g.textAlign=l[4]||'left';g.fillText(l[2],P.X(l[0]),P.Y(l[1]))})})},
+ nline(cv,p,t){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const W=r.width,H=r.height,ink=getComputedStyle(document.body).color,X=x=>22+(x-p.min)/(p.max-p.min)*(W-44),y=H*.58,st=p.step||1,dp=p.dp||0;
+  g.strokeStyle=ink;g.lineWidth=2.5;g.beginPath();g.moveTo(8,y);g.lineTo(W-8,y);g.stroke();
+  g.font='800 14px Nunito,system-ui,sans-serif';g.textAlign='center';g.fillStyle=ink;
+  for(let v=Math.ceil(p.min/st-1e-9)*st;v<=p.max+1e-9;v+=st){g.beginPath();g.moveTo(X(v),y-7);g.lineTo(X(v),y+7);g.stroke();g.fillText(neg(v.toFixed(dp)),X(v),y+26)}
+  if(p.walk){const w=p.walk;g.strokeStyle='#e05f00';g.lineWidth=3;g.beginPath();g.arc(X(w.a),y,11,0,7);g.stroke();
+   const d=(w.d||(p.max-p.min)*.45)*Math.pow(10,-2.4*t);
+   if(w.side!=='r'){g.fillStyle='#ff7a1a';g.beginPath();g.arc(X(w.a-d),y,8,0,7);g.fill();g.fillText(neg((w.a-d).toFixed(w.dp||3)),X(w.a-d),y-18)}
+   if(w.side!=='l'){g.fillStyle='#3cb44a';g.beginPath();g.arc(X(w.a+d),y,8,0,7);g.fill();g.fillText(neg((w.a+d).toFixed(w.dp||3)),X(w.a+d),y-36)}}
+  (p.marks||[]).forEach(([x,l,c],i)=>{g.fillStyle=c||'#2f8fd8';g.beginPath();g.arc(X(x),y,7,0,7);g.fill();if(l){g.fillText(l,X(x),y-16-(i%2)*18)}})}
+};
+function drawPic(host,pic){cancelAnimationFrame(PICRAF);if(!host||!pic)return;
+ if(pic.html){host.className='pichtml';host.innerHTML=pic.html;return}
+ host.className='qfig'+(pic.k==='nline'?' short':'');host.innerHTML='<canvas></canvas>';const cv=host.firstChild,moving=!!pic.walk||!!pic.grow,t0=performance.now();
+ const frame=now=>{if(!cv.isConnected)return;const t=RM()||!moving?1:Math.min(1,((now-t0)/2800)%1.3);PICS[pic.k](cv,pic,t);if(moving&&!RM())PICRAF=requestAnimationFrame(frame)};
+ requestAnimationFrame(frame)}
+const mach=(i,r,o)=>`<div class="mach"><span class="mi">${i}</span><b>→</b><span class="mb">${r}</span><b>→</b><span class="mo">${o}</span></div>`;
+const chip=(t,c,x)=>`<span class="chip c${c}${x?' cx':''}">${t}</span>`;
+const frc=(top,bot)=>`<span class="frc"><span>${top}</span><span>${bot}</span></span>`;
+const bars=rows=>`<div class="bars">${rows.map(([l,v,c,n])=>`<div><span>${l}</span><i style="width:${Math.max(2,v)}%;background:${c||'#d9822b'}"></i><small>${n||''}</small></div>`).join('')}</div>`;
+const flow=rows=>`<div class="flow">${rows.map(([a,b,c])=>`<div style="--fc:${c||'#2f8fd8'}"><span>${a}</span><b>→</b><span>${b}</span></div>`).join('')}</div>`;
+const bigm=(m,s)=>`<div class="bigm">${m}</div>${s?`<p class="bigs">${s}</p>`:''}`;
+const G=(w,o)=>Object.assign({k:'graph',w},o||{});
+const NL=(min,max,o)=>Object.assign({k:'nline',min,max},o||{});
+
+/* ---------- Limits Lab, picture first (Dec 2026): seven levels from the very basics ----------
+   Idea cards are step-by-step pictures (steps: {say, pic} or {say, v} for a slider graph), one short line each.
+   Questions carry a pic, and explanation steps carry a pic as the third value of T(). */
 const pwS=(c,n)=>c===1?pw(n):c===-1?'−'+pw(n):neg(c)+pw(n);
-const pieceQ=(m1,c1,m2,c2,a)=>`f(x) = <span style="display:inline-block;text-align:left;vertical-align:middle;border-left:3px solid currentColor;padding-left:8px;line-height:1.5">${poly([[m1,1],[c1,0]])} &nbsp;if x &lt; ${neg(a)}<br>${poly([[m2,1],[c2,0]])} &nbsp;if x ≥ ${neg(a)}</span>`;
+const lineF=(a,L,m)=>x=>L+m*(x-a);
+const holeG=(a,L,M,m)=>{const f=lineF(a,L,m);const ys=[L,M,f(a-2.5),f(a+2.5)];return G([a-2.6,a+2.6,Math.min(...ys)-1,Math.max(...ys)+1],{curves:[{f}],holes:[[a,L]],dots:M===undefined?[]:[[a,M,'#e0458f']],v:a})};
+const pieceG=(m1,c1,m2,c2,a,walk)=>{const fl=x=>m1*x+c1,fr=x=>m2*x+c2,ys=[fl(a-2.5),fl(a),fr(a),fr(a+2.5)];return G([a-2.6,a+2.6,Math.min(...ys)-1,Math.max(...ys)+1],{curves:[{f:x=>x<a?fl(x):NaN,c:'#1f7fbf'},{f:x=>x>=a?fr(x):NaN,c:'#1f7fbf'}],holes:[[a,fl(a),'#1f7fbf']],dots:[[a,fr(a),'#1f7fbf']],v:a,walk:walk?{a,fl,fr,side:walk,d:1.8}:undefined})};
+const vals=(a,L)=>`<div class="vt"><div><b style="color:#ff7a1a">from the left</b><span>${[.1,.01,.001].map(e=>neg((L-e).toFixed(3))).join('</span><span>')}</span></div><div><b style="color:#3cb44a">from the right</b><span>${[.1,.01,.001].map(e=>neg((L+e).toFixed(3))).join('</span><span>')}</span></div></div>`;
 const LAB=[
-{t:'Level 1',s:'What a limit means',c:'#2f8fd8',d:'Where f(x) is heading, not where it lands.',
- cards:[{h:'Walking towards a number',p:'A <b>limit</b> asks: as x walks closer and closer to a number, where is f(x) <b>heading</b>? Two walkers come from the left and the right towards x = 1. The graph has a hole at x = 1, yet both walkers head to the same height: 2.',v:'walk'},
-        {h:'Heading, not landing',p:'The limit only looks at x <b>near</b> a, never at a itself. So f(a) can be missing, or even a different number, and the limit still exists.',ex:'lim<sub>x→a</sub> f(x) = L<br>read: “as x gets close to a,<br>f(x) gets close to L”'}],
- g:[()=>{const a=ri(-3,5),L=ri(-6,9),d=[.1,.01,.001];return{type:'num',k:'l1a',q:`As x walks towards ${neg(a)}:<br><span style="font-size:17px">from the left: ${d.map(e=>neg((L-e).toFixed(3))).join(', ')}<br>from the right: ${d.map(e=>neg((L+e).toFixed(3))).join(', ')}</span><br>What is ${sp('lim<sub>x→'+neg(a)+'</sub> f(x)')}?`,ans:L,why:`Both sides squeeze towards ${neg(L)}.`,
-     st:[T('Read the left walker. The numbers climb…',`${neg((L-.1).toFixed(3))} → ${neg((L-.001).toFixed(3))}`),T('Read the right walker. The numbers come down…',`${neg((L+.1).toFixed(3))} → ${neg((L+.001).toFixed(3))}`),T('Both are squeezing towards one number. That number is the limit.',`lim = ${neg(L)}`)]}},
-    ()=>{const a=ri(-3,4),L=ri(-4,6);let M=ri(-4,6);while(M===L)M=ri(-4,6);const ch=shuf([String(L),String(M),'both '+L+' and '+M,'no limit']);return{type:'mc',k:'l1b',q:`A graph has an <b>empty circle</b> at (${neg(a)}, ${neg(L)}) where the curve goes in, and a <b>filled dot</b> at (${neg(a)}, ${neg(M)}). What is ${sp('lim<sub>x→'+neg(a)+'</sub> f(x)')}?`,ch:ch.map(neg),ans:ch.indexOf(String(L)),why:`The curve heads to the empty circle, ${neg(L)}. The filled dot is only f(${neg(a)}).`,
-     st:[T('The curve itself runs into the empty circle from both sides.',`curve → (${neg(a)}, ${neg(L)})`),T('The filled dot is just the value of f at that one point. The limit ignores that point.',`f(${neg(a)}) = ${neg(M)}`),T('So the limit is where the curve heads.',`lim = ${neg(L)}`)]}},
-    ()=>({type:'tf',k:'l1c',q:'True or false: if f(a) is not defined, the limit at a cannot exist.',ans:1,why:'The limit never uses x = a. A hole is fine.',
-     st:[T('Remember the walkers: they get close to a but never stand on it.','x → a, but x ≠ a'),T('Example: (x² − 1)/(x − 1) is undefined at x = 1, but heads to 2.','f(1) = 0/0 &nbsp; lim = 2'),T('So the statement is FALSE.','FALSE')]}),
-    ()=>{const a=ri(-3,5),L=ri(-6,9);const R=`as x gets close to ${neg(a)}, f(x) gets close to ${neg(L)}`;const ch=shuf([R,`f(${neg(a)}) = ${neg(L)}`,`f(x) = ${neg(L)} for every x`,`x gets close to ${neg(L)}`]);return{type:'mc',k:'l1d',q:`${sp('lim<sub>x→'+neg(a)+'</sub> f(x) = '+neg(L))} means…`,ch,ans:ch.indexOf(R),why:'A limit describes where f(x) heads as x gets near a.',
-     st:[T('Read the notation slowly. Under “lim” is where x walks to.',`x → ${neg(a)}`),T('After the = sign is where f(x) heads.',`f(x) → ${neg(L)}`),T('It is about heading, not about the value at the point.',R)]}},
-    ()=>{const a=ri(1,6),L=ri(1,9),M=L+ri(1,4);const ch=['Yes. The limit ignores the value at the point.','No. They must always be equal.','No. Limits only exist for straight lines.'];return{type:'mc',k:'l1e',q:`Can f(${a}) = ${M} while ${sp('lim<sub>x→'+a+'</sub> f(x) = '+L)}?`,ch,ans:0,why:'Yes: the curve can head to one height while the point sits somewhere else.',
-     st:[T('Picture a curve heading to a hole at height '+L+'.',`curve → ${L}`),T('Now put a single dot higher up, at height '+M+'. That is f('+a+').',`f(${a}) = ${M}`),T('Nothing stops this. The limit looks at the road, not the point.','limit ≠ value is allowed')]}},
-    ()=>({type:'tf',k:'l1f',q:'True or false: a limit depends on the values of f(x) for x near a.',ans:0,why:'That is exactly what a limit is about.',
-     st:[T('A limit watches x walk towards a.','x = a − 0.1, a − 0.01, a − 0.001…'),T('It only uses those nearby values of f(x). TRUE.','TRUE')]})]},
-{t:'Level 2',s:'Left side, right side',c:'#1f7fbf',d:'Two roads into a point. They must meet.',
- cards:[{h:'Two roads in',p:'You can walk towards a from the <b>left</b> (x → a⁻, numbers a bit smaller) or from the <b>right</b> (x → a⁺, numbers a bit bigger). Slide towards x = 2 on this jump. The two roads end at different heights.',v:'jump'},
-        {h:'When does the limit exist?',p:'Only when both roads end at the same height.',ex:'left = right = L → limit is L<br>left ≠ right → limit does not exist'}],
- g:[()=>{const a=ri(-2,4),m1=nz(-3,3),c1=ri(-5,5),m2=nz(-3,3),c2=ri(-5,5),r=m1*a+c1;return{type:'num',k:'l2a',q:`${pieceQ(m1,c1,m2,c2,a)}<br>Find ${sp('lim<sub>x→'+neg(a)+'⁻</sub> f(x)')}`,ans:r,why:`From the left, x &lt; ${neg(a)}, so use the top piece: ${neg(r)}.`,
-     st:[T('The small minus sign ⁻ means: come from the LEFT, with x a little less than '+neg(a)+'.',`x → ${neg(a)}⁻ &nbsp; (x &lt; ${neg(a)})`),T('For x &lt; '+neg(a)+' the top piece is in charge.',poly([[m1,1],[c1,0]])),T('That piece has no break, so plug in '+neg(a)+'.',`${neg(m1)}·${pr(a)} ${sg(c1)} = ${neg(r)}`)]}},
-    ()=>{const a=ri(-2,4),m1=nz(-3,3),c1=ri(-5,5),m2=nz(-3,3),c2=ri(-5,5),r=m2*a+c2;return{type:'num',k:'l2b',q:`${pieceQ(m1,c1,m2,c2,a)}<br>Find ${sp('lim<sub>x→'+neg(a)+'⁺</sub> f(x)')}`,ans:r,why:`From the right, x &gt; ${neg(a)}, so use the bottom piece: ${neg(r)}.`,
-     st:[T('The small plus sign ⁺ means: come from the RIGHT, with x a little more than '+neg(a)+'.',`x → ${neg(a)}⁺ &nbsp; (x &gt; ${neg(a)})`),T('For x ≥ '+neg(a)+' the bottom piece is in charge.',poly([[m2,1],[c2,0]])),T('Plug in '+neg(a)+'.',`${neg(m2)}·${pr(a)} ${sg(c2)} = ${neg(r)}`)]}},
-    ()=>{const a=ri(-2,3),m1=nz(-3,3),c1=ri(-5,5),m2=nz(-3,3),same=Math.random()<.5,l=m1*a+c1;const c2=same?l-m2*a:l-m2*a+nz(-3,3),rr=m2*a+c2;const ch=[`Yes, it is ${neg(l)}`,'No, left and right are different'];return{type:'mc',k:'l2c',q:`${pieceQ(m1,c1,m2,c2,a)}<br>Does ${sp('lim<sub>x→'+neg(a)+'</sub> f(x)')} exist?`,ch,ans:same?0:1,why:same?`Left and right both give ${neg(l)}.`:`Left gives ${neg(l)}, right gives ${neg(rr)}.`,
-     st:[T('Left road: top piece at x = '+neg(a)+'.',`${neg(l)}`),T('Right road: bottom piece at x = '+neg(a)+'.',`${neg(rr)}`),T(same?'Both roads end at the same height, so the limit exists.':'The roads end at different heights, so there is no limit.',same?`lim = ${neg(l)}`:`${neg(l)} ≠ ${neg(rr)} → no limit`)]}},
-    ()=>({type:'mc',k:'l2d',q:`f(x) = |x| / x. What is ${sp('lim<sub>x→0</sub> f(x)')}?`,ch:['It does not exist','1','−1','0'],ans:0,why:'From the left it is −1, from the right +1.',
-     st:[T('Try a number just right of 0, like 0.01.','|0.01| / 0.01 = 1'),T('Try a number just left of 0, like −0.01.','|−0.01| / (−0.01) = −1'),T('Left road −1, right road 1. They do not meet.','−1 ≠ 1 → no limit')]}),
-    ()=>{const a=ri(1,6),t=Math.random()<.5;return{type:'tf',k:'l2e',q:`True or false: x → ${a}${t?'⁻':'⁺'} means x is a little ${t?'more':'less'} than ${a}.`,ans:1,why:`${t?'⁻ means from the left: a little less':'⁺ means from the right: a little more'}.`,
-     st:[T('On the number line, left is smaller and right is bigger.','← smaller &nbsp; a &nbsp; bigger →'),T('⁻ = from the left = a bit less. ⁺ = from the right = a bit more.',`${a}⁻ ≈ ${a-.01} &nbsp; ${a}⁺ ≈ ${a+.01}`),T('So the statement is FALSE.','FALSE')]}},
-    ()=>{const a=ri(-3,4),L=ri(-5,6);let M=ri(-5,6);while(M===L)M=ri(-5,6);return{type:'num',k:'l2f',q:`${sp('lim<sub>x→'+neg(a)+'⁻</sub> f(x) = '+neg(L))} and ${sp('lim<sub>x→'+neg(a)+'⁺</sub> f(x) = '+neg(L))}, but f(${neg(a)}) = ${neg(M)}.<br>What is ${sp('lim<sub>x→'+neg(a)+'</sub> f(x)')}?`,ans:L,why:`Both sides agree on ${neg(L)}. f(${neg(a)}) does not matter.`,
-     st:[T('Both roads end at the same height.',`left = right = ${neg(L)}`),T('So the limit exists and equals that height.',`lim = ${neg(L)}`),T('The value f('+neg(a)+') = '+neg(M)+' is a trap. The limit ignores the point itself.','ignore f(a)')]}}]},
-{t:'Level 3',s:'Just plug it in',c:'#2a9d8f',d:'No break at the point? The limit is f(a).',
- cards:[{h:'The easy case',p:'If nothing breaks at x = a (no dividing by 0, no square root of a negative), the curve is smooth there. Then the limit is simply f(a). Polynomials never break.',ex:'lim<sub>x→2</sub> (x² + 3x)<br>= 4 + 6 = 10'},
-        {h:'Always plug in first',p:'Plugging in is never wrong as a first step. What you get tells you the next move.',ex:'a number → that is the answer<br>0/0 → factor and cancel (Level 4)<br>k/0 with k ≠ 0 → it blows up (Level 5)'}],
- g:[()=>{const k=ri(-2,3),a=nz(-2,2),b=ri(-4,4),c=ri(-6,6),r=a*k**3+b*k+c;return{type:'num',k:'l3a',q:sp('lim<sub>x→'+neg(k)+'</sub> ('+poly([[a,3],[b,1],[c,0]])+')'),ans:r,why:`A polynomial never breaks, so plug in: ${neg(r)}.`,
-     st:[T('Polynomial = no breaks anywhere. Plug in straight away.',`x = ${neg(k)}`),T('Cube first.',`${pr(k)}³ = ${k**3}`),T('Put it together.',`${neg(a)}·${k**3} ${sg(b)}·${pr(k)} ${sg(c)} = ${neg(r)}`)]}},
-    ()=>{const k=ri(-3,4),p=ri(-5,5);let q=ri(-5,5);while(k+q===0)q=ri(-5,5);return{type:'num',k:'l3b',q:`${sp('lim<sub>x→'+neg(k)+'</sub> (x '+sg(p)+') / (x '+sg(q)+')')}<br><small style="font-size:15px;color:var(--mute)">fractions like 3/4 are fine</small>`,ans:(k+p)/(k+q),disp:frac(k+p,k+q),why:`The bottom is ${neg(k+q)}, not 0, so plug in: ${neg(frac(k+p,k+q))}.`,
-     st:[T('Danger check: does the bottom become 0?',`${neg(k)} ${sg(q)} = ${neg(k+q)} ≠ 0`),T('No danger, so plug in on top too.',`${neg(k)} ${sg(p)} = ${neg(k+p)}`),T('Divide and simplify.',`${neg(k+p)} / ${neg(k+q)} = ${neg(frac(k+p,k+q))}`)]}},
-    ()=>{const t=ri(0,2),k=ri(1,5);let ex,tb,bb;if(t===0){const p=ri(1,6);ex=`(x + ${p}) / (x + ${k})`;tb=k+p;bb=2*k}else if(t===1){ex=`(x² − ${k*k}) / (x − ${k})`;tb=0;bb=0}else{const p=ri(1,6);ex=`(x + ${p}) / (x − ${k})`;tb=k+p;bb=0}
-     const ch=['a number: that is the answer','0/0: factor and cancel','k/0: it blows up'];return{type:'mc',k:'l3c',q:`Plug x = ${k} into ${sp(ex)}. What do you get?`,ch,ans:t,why:`Top = ${tb}, bottom = ${bb}.`,
-     st:[T('Top:',`${tb}`),T('Bottom:',`${bb}`),T(t===0?'A normal number. Done.':t===1?'Both 0. That is the 0/0 signal: factor.':'A number over 0. The fraction blows up.',ch[t])]}},
-    ()=>{const k=ri(-3,6),m=ri(1,6),b=m*m-k;return{type:'num',k:'l3d',q:sp('lim<sub>x→'+neg(k)+'</sub> √(x '+sg(b)+')'),ans:m,why:`Inside is ${m*m}, which is positive, so plug in: √${m*m} = ${m}.`,
-     st:[T('Danger check: is the inside of the root negative?',`${neg(k)} ${sg(b)} = ${m*m} &nbsp; (positive)`),T('Safe, so plug in.',`√${m*m}`),T('Square root.',`= ${m}`)]}},
-    ()=>{const c=ri(-9,9),k=ri(-5,5);return{type:'num',k:'l3e',q:`${sp('lim<sub>x→'+neg(k)+'</sub> '+neg(c))}`,ans:c,why:`The function is always ${neg(c)}, so it heads to ${neg(c)}.`,
-     st:[T(`f(x) = ${neg(c)} is a flat line. It is ${neg(c)} everywhere.`,`y = ${neg(c)} ———`),T('Walking towards any x, the height stays the same.',`lim = ${neg(c)}`)]}},
-    ()=>{const k=ri(-3,3),a=ri(-4,4),b=ri(-4,4),r=(k+a)*(k-b);return{type:'num',k:'l3f',q:sp(`lim<sub>x→${neg(k)}</sub> (x ${sg(a)})(x ${sg(-b)})`),ans:r,why:`Plug in: ${neg(k+a)} × ${neg(k-b)} = ${neg(r)}.`,
-     st:[T('Brackets multiplied are still a polynomial. No breaks.',`x = ${neg(k)}`),T('Work out each bracket.',`(${neg(k)} ${sg(a)}) = ${neg(k+a)} &nbsp; (${neg(k)} ${sg(-b)}) = ${neg(k-b)}`),T('Multiply.',`${pr(k+a)} × ${pr(k-b)} = ${neg(r)}`)]}}]},
-{t:'Level 4',s:'0/0: factor and cancel',c:'#6a5acd',d:'The famous trick: find the hidden bracket.',
- cards:[{h:'0/0 is a signal',p:'0/0 is not an answer. It tells you top and bottom share a hidden bracket. Factor, cancel that bracket, then plug in again.',ex:'(x² − 9) / (x − 3)<br>= (x − 3)(x + 3) / (x − 3)<br>= x + 3 → 6'},
-        {h:'Why cancelling is allowed',p:'The limit never uses x = a itself, only x near a. Near a, the bracket (x − a) is tiny but <b>not zero</b>, so dividing by it is fine.'},
-        {h:'Factoring x² + bx + c',p:'Find two numbers that multiply to c and add to b.',ex:'x² − 5x + 6<br>× to 6, + to −5 → −2 and −3<br>= (x − 2)(x − 3)'}],
- g:[()=>{const r=ri(-4,5);let s=ri(-5,5);while(s===r)s=ri(-5,5);return{type:'num',k:'l4a',q:sp(`lim<sub>x→${neg(r)}</sub> (${poly([[1,2],[-(r+s),1],[r*s,0]])}) / (x ${sg(-r)})`),ans:r-s,why:`Factor: (x ${sg(-r)})(x ${sg(-s)}). Cancel, then plug in: ${neg(r-s)}.`,
-     st:[T('Plug in first.',`top 0, bottom 0 → 0/0`),T(`Factor the top: two numbers that multiply to ${neg(r*s)} and add to ${neg(-(r+s))}.`,`${neg(-r)} and ${neg(-s)}`),T('Cancel the shared bracket.',`<s>(x ${sg(-r)})</s>(x ${sg(-s)}) / <s>(x ${sg(-r)})</s>`),T('Plug in again.',`${neg(r)} ${sg(-s)} = ${neg(r-s)}`)]}},
-    ()=>{const r=nz(-5,5);let s=nz(-5,5);while(s===r||s===-r)s=nz(-5,5);const R=`(x ${sg(-r)})(x ${sg(-s)})`;const ch=shuf([R,`(x ${sg(r)})(x ${sg(s)})`,`(x ${sg(-r)})(x ${sg(s)})`,`(x ${sg(r)})(x ${sg(-s)})`]);return{type:'mc',k:'l4b',q:`Factor ${sp(poly([[1,2],[-(r+s),1],[r*s,0]]))}`,ch,ans:ch.indexOf(R),why:`${neg(-r)} × ${neg(-s)} = ${neg(r*s)} and ${neg(-r)} + ${neg(-s)} = ${neg(-(r+s))}.`,
-     st:[T('Look for two numbers: multiply to the last number, add to the middle number.',`× → ${neg(r*s)} &nbsp; + → ${neg(-(r+s))}`),T('Try them.',`${neg(-r)} × ${neg(-s)} = ${neg(r*s)} ✓ &nbsp; ${neg(-r)} + ${neg(-s)} = ${neg(-(r+s))} ✓`),T('Write the brackets.',R)]}},
-    ()=>{const a=ri(1,3);return{type:'num',k:'l4c',q:sp(`lim<sub>x→${a}</sub> (x³ − ${a**3}) / (x − ${a})`),ans:3*a*a,why:`x³ − ${a**3} = (x − ${a})(x² + ${a}x + ${a*a}). Cancel, plug in: ${3*a*a}.`,
-     st:[T('Plug in: 0/0. Factor the top.','a³ − b³ = (a − b)(a² + ab + b²)'),T('Here:',`x³ − ${a**3} = (x − ${a})(x² + ${a===1?'':a}x + ${a*a})`),T('Cancel (x − '+a+'), then plug in.',`${a*a} + ${a*a} + ${a*a} = ${3*a*a}`)]}},
-    ()=>{const a=ri(1,5);return{type:'num',k:'l4d',q:`${sp(`lim<sub>x→0</sub> (√(x + ${a*a}) − ${a}) / x`)}<br><small style="font-size:15px;color:var(--mute)">fractions like 1/4 are fine</small>`,ans:1/(2*a),disp:'1/'+(2*a),why:`Multiply top and bottom by (√(x + ${a*a}) + ${a}). The answer is 1/${2*a}.`,
-     st:[T('Plug in: (√'+(a*a)+' − '+a+')/0 = 0/0. A root on top? Use the “conjugate”.',`multiply by (√(x + ${a*a}) + ${a}) on top and bottom`),T('Top becomes (√ − '+a+')(√ + '+a+') = x.',`(x + ${a*a}) − ${a*a} = x`),T('Cancel the x.',`1 / (√(x + ${a*a}) + ${a})`),T('Plug in x = 0.',`1 / (${a} + ${a}) = 1/${2*a}`)]}},
-    ()=>({type:'mc',k:'l4e',q:`In ${sp('lim<sub>x→3</sub> (x − 3)(x + 3)/(x − 3)')}, why may we cancel (x − 3)?`,ch:['Near 3, x − 3 is tiny but not 0','Because x − 3 = 0','Because 0/0 = 1','We may not cancel it'],ans:0,why:'x only gets near 3, so x − 3 is never exactly 0.',
-     st:[T('The walker gets close to 3 but never stands on 3.','x = 2.999, 3.001 …'),T('So x − 3 is tiny, like 0.001, but never 0.','x − 3 ≠ 0'),T('Dividing by a non-zero number is allowed, so we can cancel.','cancel ✓')]}),
-    ()=>{const k=nz(-7,7);return{type:'num',k:'l4f',q:sp(`lim<sub>x→0</sub> (${poly([[1,2],[k,1]])}) / x`),ans:k,why:`Factor x out: x(x ${sg(k)})/x = x ${sg(k)} → ${neg(k)}.`,
-     st:[T('Plug in: 0/0.','0/0'),T('Both terms on top have an x. Take it out.',`x(x ${sg(k)})`),T('Cancel x, then plug in 0.',`0 ${sg(k)} = ${neg(k)}`)]}}]},
-{t:'Level 5',s:'Towards infinity',c:'#d9822b',d:'Huge x, and values that blow up.',
- cards:[{h:'Race to infinity',p:'When x gets huge, the highest power wins and the rest are crumbs. Slide x up to 10,000 and watch (2x² + 3) / (x² + 5x) settle at 2.',v:'race'},
-        {h:'Three outcomes',p:'Compare the highest power on top with the one on the bottom.',ex:'top power smaller → 0<br>same power → ratio of the front numbers<br>top power bigger → ∞ (or −∞)'},
-        {h:'Blowing up near a point',p:'A number divided by something tiny is huge. 1/x near 0 shoots to +∞ on the right and −∞ on the left. Slide to see.',v:'blow'}],
- g:[()=>{const a=nz(-6,7),c=ri(1,6),b=ri(-5,5),d=ri(-5,5);return{type:'num',k:'l5a',q:`${sp('lim<sub>x→∞</sub> ('+poly([[a,2],[b,1]])+') / ('+poly([[c,2],[d,0]])+')')}<br><small style="font-size:15px;color:var(--mute)">fractions like 3/4 are fine</small>`,ans:a/c,disp:frac(a,c),why:`Same top power: ratio ${neg(a)}/${c} = ${neg(frac(a,c))}.`,
-     st:[T('Huge x: keep only the biggest power on top and bottom.',`${pwS(a,2)} / ${pwS(c,2)}`),T('x² cancels.',`${neg(a)} / ${c}`),T('Simplify.',neg(frac(a,c)))]}},
-    ()=>{const t=ri(0,2),n=[[1,2],[2,2],[3,2]][t];const top=t===0?1:t===1?2:3;const ex=`(${poly([[ri(1,5),top],[ri(1,5),0]])}) / (${poly([[ri(1,5),2],[ri(1,5),1]])})`;const ch=['0','a number (ratio of front numbers)','∞'];return{type:'mc',k:'l5b',q:`As x → ∞, ${sp(ex)} heads to…`,ch,ans:t,why:`Top power ${top}, bottom power 2.`,
-     st:[T('Find the highest power on top and on the bottom.',`top: x<sup>${top}</sup> &nbsp; bottom: x<sup>2</sup>`),T(t===0?'The bottom grows faster, so the fraction shrinks.':t===1?'They grow equally fast, so only the front numbers matter.':'The top grows faster, so the fraction grows without end.',ch[t])]}},
-    ()=>{const a=ri(1,9),n=ri(1,3),m=n+ri(1,2);return{type:'num',k:'l5c',q:sp(`lim<sub>x→∞</sub> ${a}${pw(n)} / (${pw(m)} + 1)`),ans:0,why:`Bottom power ${m} beats top power ${n}, so it heads to 0.`,
-     st:[T('Compare powers.',`top x<sup>${n}</sup> &nbsp; bottom x<sup>${m}</sup>`),T('Bottom is bigger, so the fraction is like '+a+'/x<sup>'+(m-n)+'</sup>.',`${a}/x<sup>${m-n}</sup>`),T('A number over a huge number heads to 0.','→ 0')]}},
-    ()=>{const s=Math.random()<.5;const ch=['+∞','−∞','0','1'];return{type:'mc',k:'l5d',q:`${sp('lim<sub>x→0'+(s?'⁺':'⁻')+'</sub> 1/x')} = ?`,ch,ans:s?0:1,why:`From the ${s?'right, x is tiny and positive':'left, x is tiny and negative'}.`,
-     st:[T(`Try x = ${s?'0.001':'−0.001'}.`,`1/${s?'0.001':'(−0.001)'} = ${s?'1000':'−1000'}`),T('Smaller x makes it even bigger in size.',`1/${s?'0.000001':'(−0.000001)'} = ${s?'1,000,000':'−1,000,000'}`),T(`So it heads to ${s?'+∞':'−∞'}.`,s?'+∞':'−∞')]}},
-    ()=>{const t=Math.random()<.5,n=ri(1,4);return{type:'tf',k:'l5e',q:t?`True or false: as x → ∞, ${sp('1/'+pw(n))} → 0`:`True or false: as x → ∞, ${sp('x²/x')} → 0`,ans:t?0:1,why:t?'1 over a huge number is tiny.':'x²/x = x, which keeps growing.',
-     st:t?[T('Put in a big x, like 100.',`1/100<sup>${n}</sup> is tiny`),T('Bigger x, even tinier. TRUE.','→ 0')]:[T('Simplify first.','x²/x = x'),T('x itself grows without end, so it heads to ∞, not 0. FALSE.','→ ∞')]}},
-    ()=>{const a=nz(-8,8),c=ri(1,6),b=ri(-6,6),d=ri(-6,6);return{type:'num',k:'l5f',q:`${sp('lim<sub>x→∞</sub> ('+poly([[a,1],[b,0]])+') / ('+poly([[c,1],[d,0]])+')')}<br><small style="font-size:15px;color:var(--mute)">fractions like 3/4 are fine</small>`,ans:a/c,disp:frac(a,c),why:`Same power, so ${neg(a)}/${c}.`,
-     st:[T('Highest power on both sides is x.',`${pwS(a,1)} / ${pwS(c,1)}`),T('Divide top and bottom by x: the loose numbers become crumbs.',`(${neg(a)} ${sg(b)}/x) / (${c} ${sg(d)}/x)`),T('Crumbs → 0.',`${neg(a)}/${c} = ${neg(frac(a,c))}`)]}}]},
+{t:'Level 0',s:'Pictures first',c:'#5b6b8c',d:'Machines, dots and the number line.',
+ cards:[{h:'A function is a machine',steps:[
+   {say:'Put a number <b>in</b>.',pic:{html:mach('2','add 1','?')}},
+   {say:'The machine does its job.',pic:{html:mach('2','add 1','<b class="pop">3</b>')}},
+   {say:'We write it like this: <b>f(2) = 3</b>.',pic:{html:mach('2','x + 1','3')+bigm('f(2) = 3','“f of 2 is 3”')}},
+   {say:'Each input gives <b>one</b> output.',pic:{html:flow([['0','1'],['1','2'],['2','3'],['3','4']])}}]},
+  {h:'A graph is a picture of the machine',steps:[
+   {say:'Each in–out pair becomes a <b>dot</b>.',pic:G([-1,4.5,-1,5.5],{dots:[[0,1],[1,2],[2,3],[3,4]],grow:1})},
+   {say:'In = how far <b>right</b>. Out = how <b>high</b>.',pic:G([-1,4.5,-1,5.5],{dots:[[2,3,'#ff7a1a']],guide:[[2,3]],labels:[[2.15,3.3,'(2, 3)','#e05f00']]})},
+   {say:'Join the dots. That line <b>is</b> the graph.',pic:G([-1,4.5,-1,5.5],{curves:[{f:x=>x+1}],dots:[[0,1],[1,2],[2,3],[3,4]]})}]},
+  {h:'The number line',steps:[
+   {say:'Left is <b>smaller</b>. Right is <b>bigger</b>.',pic:NL(0,4,{marks:[[1,'small','#ff7a1a'],[3,'big','#3cb44a']]})},
+   {say:'2.9, 2.99, 2.999 creep up to 3.',pic:NL(2.8,3.05,{step:.1,dp:1,marks:[[2.9,'2.9','#ff7a1a'],[2.99,'2.99','#ff7a1a'],[3,'3','#2f8fd8']]})},
+   {say:'Closer and closer, never landing. Keep this picture!',pic:NL(2,4,{walk:{a:3,side:'l'}})}]}],
+ g:[()=>{const k=ri(1,6),n=ri(0,9);return{type:'num',k:'l0a',q:'What comes out?',pic:{html:mach(n,'x + '+k,'?')},ans:n+k,why:`${n} + ${k} = ${n+k}.`,
+     st:[T('The machine adds '+k+'.','',{html:mach(n,'x + '+k,'?')}),T('So the output is:',`${n} + ${k} = ${n+k}`,{html:mach(n,'x + '+k,String(n+k))})]}},
+    ()=>{const a=ri(0,3),b=a+1;return{type:'num',k:'l0b',q:`How high is the dot?`,pic:G([-1,4.5,-1,5.5],{curves:[{f:x=>x+1,c:'rgba(47,143,216,.35)'}],dots:[[a,b,'#ff7a1a']]}),ans:b,why:`It sits at height ${b}.`,
+     st:[T('Slide your eye straight left from the dot to the side axis.','',G([-1,4.5,-1,5.5],{dots:[[a,b,'#ff7a1a']],guide:[[a,b]]})),T('Read the number there.',`height = ${b}`)]}},
+    ()=>{const a=ri(2,7),pairs=[[a-.1,a-.01],[a+.1,a+.01],[a-.01,a-.001]];const p=pick(pairs).map(v=>+v.toFixed(3)),c=Math.abs(p[1]-a)<Math.abs(p[0]-a)?1:0;const ch=[String(p[0]),String(p[1])];return{type:'mc',k:'l0c',q:`Which is closer to ${a}?`,pic:NL(a-.15,a+.15,{step:.1,dp:1,marks:[[p[0],String(p[0]),'#ff7a1a'],[p[1],String(p[1]),'#3cb44a'],[a,String(a),'#2f8fd8']]}),ch,ans:c,why:`${ch[c]} is only ${Math.abs(p[c]-a).toFixed(3)} away.`,
+     st:[T('Look at the gaps on the line.','',NL(a-.15,a+.15,{step:.1,dp:1,marks:[[p[0],String(p[0]),'#ff7a1a'],[p[1],String(p[1]),'#3cb44a'],[a,String(a),'#2f8fd8']]})),T('More 9s or 0s after the point means a smaller gap.',`${ch[c]} wins`)]}},
+    ()=>{const a=ri(2,9),t=Math.random()<.5,v=t?(a-1)+'.999':a+'.001',pc=NL(a-.5,a+.5,{step:.5,dp:1,marks:[[t?a-.02:a+.02,v,t?'#ff7a1a':'#3cb44a'],[a,String(a),'#2f8fd8']]});return{type:'tf',k:'l0d',q:`${v} is less than ${a}.`,pic:pc,ans:t?0:1,why:t?`${v} sits just left of ${a}.`:`${v} sits just right of ${a}.`,
+     st:[T(t?`${v} sits just <b>left</b> of ${a}: smaller.`:`${v} sits just <b>right</b> of ${a}: bigger.`,'',pc),T(t?'So: TRUE.':'So: FALSE.',t?'TRUE':'FALSE')]}},
+    ()=>{const k=ri(0,3);return{type:'num',k:'l0e',q:`Read the graph: f(${k}) = ?`,pic:G([-1,4.5,-1,5.5],{curves:[{f:x=>x+1}],v:k}),ans:k+1,why:`Go up from x = ${k} to the line. Height ${k+1}.`,
+     st:[T(`Start at ${k} on the floor. Go straight up to the line.`,'',G([-1,4.5,-1,5.5],{curves:[{f:x=>x+1}],dots:[[k,k+1,'#ff7a1a']],guide:[[k,k+1]]})),T('Then read the height.',`f(${k}) = ${k+1}`)]}}]},
+{t:'Level 1',s:'What a limit means',c:'#2f8fd8',d:'Where f(x) is heading.',
+ cards:[{h:'Walking to a hole',steps:[
+   {say:'This graph has a <b>hole</b> at x = 1.',pic:G([-1.5,3.5,-1,4.5],{curves:[{f:x=>x+1}],holes:[[1,2]],v:1})},
+   {say:'An orange walker comes from the <b>left</b>.',pic:G([-1.5,3.5,-1,4.5],{curves:[{f:x=>x+1}],holes:[[1,2]],v:1,walk:{a:1,f:x=>x+1,side:'l'}})},
+   {say:'A green walker comes from the <b>right</b>.',pic:G([-1.5,3.5,-1,4.5],{curves:[{f:x=>x+1}],holes:[[1,2]],v:1,walk:{a:1,f:x=>x+1,side:'r'}})},
+   {say:'Both head to height <b>2</b>.',pic:G([-1.5,3.5,-1,4.5],{curves:[{f:x=>x+1}],holes:[[1,2]],v:1,h:2,walk:{a:1,f:x=>x+1}})},
+   {say:'That height is the <b>limit</b>.',pic:{html:bigm('lim<sub>x→1</sub> f(x) = 2','“x goes to 1, f(x) goes to 2”')}},
+   {say:'Your turn: drag the slider.',v:'walk'}]},
+  {h:'Heading, not landing',steps:[
+   {say:'Now someone puts a pink dot <b>above</b> the hole.',pic:holeG(1,2,3.5,1)},
+   {say:'That dot is f(1) = 3.5.',pic:holeG(1,2,3.5,1)},
+   {say:'But the walkers still head to <b>2</b>.',pic:Object.assign(holeG(1,2,3.5,1),{h:2,walk:{a:1,f:x=>x+1}})},
+   {say:'Limit = where the <b>road</b> goes. Not the dot.',pic:{html:flow([['road (walkers)','limit = 2','#2f8fd8'],['pink dot','f(1) = 3.5','#e0458f']])}}]}],
+ g:[()=>{const a=ri(-3,5),L=ri(-6,9);return{type:'num',k:'l1a',q:`x walks to ${neg(a)}. Where does f(x) head?`,pic:{html:vals(a,L)},ans:L,why:`Both sides squeeze to ${neg(L)}.`,
+     st:[T('Put the numbers on a line.','',NL(L-.15,L+.15,{step:.1,dp:1,walk:{a:L}})),T('Left climbs up, right comes down.',`→ ${neg(L)} ←`),T('They meet at the limit.',`lim = ${neg(L)}`)]}},
+    ()=>{const a=ri(-2,3),L=ri(-2,4);let M=ri(-2,5);while(M===L)M=ri(-2,5);const m=pick([1,-1,.5]);const ch=shuf([String(L),String(M),'no limit']);return{type:'mc',k:'l1b',q:`Limit at x = ${neg(a)}?`,pic:holeG(a,L,M,m),ch:ch.map(neg),ans:ch.indexOf(String(L)),why:`The road heads to the hole: ${neg(L)}.`,
+     st:[T('Follow the road (the line) to x = '+neg(a)+'.','',Object.assign(holeG(a,L,M,m),{walk:{a,f:lineF(a,L,m)},h:L})),T('It ends at the empty hole.',`limit = ${neg(L)}`),T('The pink dot is just f('+neg(a)+'). Ignore it.',`f(${neg(a)}) = ${neg(M)}`)]}},
+    ()=>({type:'tf',k:'l1c',q:'A hole means there is no limit.',pic:holeG(1,2,undefined,1),ans:1,why:'The walkers still meet at the hole.',
+     st:[T('Walkers never step on x = 1 itself.','',Object.assign(holeG(1,2,undefined,1),{walk:{a:1,f:x=>x+1},h:2})),T('They meet at height 2, hole or not.','limit = 2'),T('So: FALSE.','FALSE')]}),
+    ()=>{const a=ri(-3,5),L=ri(-6,9);const R=`x near ${neg(a)} → f(x) near ${neg(L)}`;const ch=shuf([R,`f(${neg(a)}) = ${neg(L)}`,`x near ${neg(L)}`]);return{type:'mc',k:'l1d',q:`${sp('lim<sub>x→'+neg(a)+'</sub> f(x) = '+neg(L))} means…`,ch,ans:ch.indexOf(R),why:'Under “lim”: where x walks. After “=”: where f(x) heads.',
+     st:[T('Under lim: where <b>x walks</b>.',`x → ${neg(a)}`),T('After =: where <b>f(x) heads</b>.',`f(x) → ${neg(L)}`),T('Put together:',R)]}},
+    ()=>{const a=ri(-2,3),L=ri(-2,4);let M=ri(-2,5);while(M===L)M=ri(-2,5);return{type:'num',k:'l1e',q:`What is f(${neg(a)})? (the pink dot)`,pic:holeG(a,L,M,1),ans:M,why:`The filled dot is f(${neg(a)}) = ${neg(M)}.`,
+     st:[T('f(a) is the <b>filled</b> dot, not the hole.','',holeG(a,L,M,1)),T('Read its height.',`f(${neg(a)}) = ${neg(M)}`),T('The limit would be the hole instead.',`limit = ${neg(L)}`)]}},
+    ()=>({type:'tf',k:'l1f',q:'A limit only looks at x <b>near</b> a.',pic:NL(0,2,{walk:{a:1}}),ans:0,why:'Yes. It watches the walkers, not the point.',
+     st:[T('The walkers get close but never land.','',NL(0,2,{walk:{a:1}})),T('So: TRUE.','TRUE')]})]},
+{t:'Level 2',s:'Left side, right side',c:'#1f7fbf',d:'Two roads in. Do they meet?',
+ cards:[{h:'Two roads in',steps:[
+   {say:'This graph <b>jumps</b> at x = 2.',pic:pieceG(1,1,1,-2,2)},
+   {say:'From the left, it heads to <b>3</b>.',pic:Object.assign(pieceG(1,1,1,-2,2,'l'),{h:3})},
+   {say:'From the right, it heads to <b>0</b>.',pic:Object.assign(pieceG(1,1,1,-2,2,'r'),{h:0})},
+   {say:'3 ≠ 0. The roads miss. <b>No limit.</b>',pic:pieceG(1,1,1,-2,2,'b')},
+   {say:'Short names: 2⁻ is the left side, 2⁺ the right side.',pic:NL(1.5,2.5,{step:.5,dp:1,marks:[[1.8,'2⁻ side','#ff7a1a'],[2.2,'2⁺ side','#3cb44a']]})},
+   {say:'Your turn: drag the slider.',v:'jump'}]},
+  {h:'The rule',steps:[{say:'Roads meet → limit exists.',pic:{html:flow([['left = right','limit ✓','#3cb44a'],['left ≠ right','no limit ✗','#ef4f4f']])}}]}],
+ g:[()=>{const a=ri(-1,3),m1=nz(-2,2),c1=ri(-3,3),m2=nz(-2,2),c2=ri(-3,3),r=m1*a+c1;return{type:'num',k:'l2a',q:`Left side: ${sp('x → '+neg(a)+'⁻')}. Height?`,pic:pieceG(m1,c1,m2,c2,a,'l'),ans:r,why:`Left piece at ${neg(a)}: ${neg(r)}.`,
+     st:[T('⁻ means: come from the <b>left</b>. Follow the orange walker.','',Object.assign(pieceG(m1,c1,m2,c2,a,'l'),{h:r})),T('Left piece formula:',poly([[m1,1],[c1,0]])),T('Plug in '+neg(a)+'.',`${neg(m1)}·${pr(a)} ${sg(c1)} = ${neg(r)}`)]}},
+    ()=>{const a=ri(-1,3),m1=nz(-2,2),c1=ri(-3,3),m2=nz(-2,2),c2=ri(-3,3),r=m2*a+c2;return{type:'num',k:'l2b',q:`Right side: ${sp('x → '+neg(a)+'⁺')}. Height?`,pic:pieceG(m1,c1,m2,c2,a,'r'),ans:r,why:`Right piece at ${neg(a)}: ${neg(r)}.`,
+     st:[T('⁺ means: come from the <b>right</b>. Follow the green walker.','',Object.assign(pieceG(m1,c1,m2,c2,a,'r'),{h:r})),T('Right piece formula:',poly([[m2,1],[c2,0]])),T('Plug in '+neg(a)+'.',`${neg(m2)}·${pr(a)} ${sg(c2)} = ${neg(r)}`)]}},
+    ()=>{const a=ri(-1,2),m1=nz(-2,2),c1=ri(-3,3),m2=nz(-2,2),same=Math.random()<.5,l=m1*a+c1;const c2=same?l-m2*a:l-m2*a+nz(-3,3),rr=m2*a+c2;const ch=['Yes, the roads meet','No, the roads miss'];return{type:'mc',k:'l2c',q:`Is there a limit at x = ${neg(a)}?`,pic:same?G(pieceG(m1,c1,m2,c2,a).w,{curves:[{f:x=>x<a?m1*x+c1:m2*x+c2}],v:a,walk:{a,fl:x=>m1*x+c1,fr:x=>m2*x+c2,d:1.8}}):pieceG(m1,c1,m2,c2,a,'b'),ch,ans:same?0:1,why:same?`Both heights are ${neg(l)}.`:`Left ${neg(l)}, right ${neg(rr)}.`,
+     st:[T('Watch where each walker ends.','',same?G(pieceG(m1,c1,m2,c2,a).w,{curves:[{f:x=>x<a?m1*x+c1:m2*x+c2}],v:a,h:l,walk:{a,fl:x=>m1*x+c1,fr:x=>m2*x+c2,d:1.8}}):pieceG(m1,c1,m2,c2,a,'b')),T('Left height vs right height:',`${neg(l)} &nbsp;vs&nbsp; ${neg(rr)}`),T(same?'Same → limit exists.':'Different → no limit.',same?`lim = ${neg(l)}`:'no limit')]}},
+    ()=>({type:'mc',k:'l2d',q:`Limit of ${sp('|x| / x')} at 0?`,pic:G([-3,3,-2,2],{curves:[{f:x=>x<0?-1:NaN,c:'#1f7fbf'},{f:x=>x>0?1:NaN,c:'#1f7fbf'}],holes:[[0,-1,'#1f7fbf'],[0,1,'#1f7fbf']],v:0,walk:{a:0,fl:()=>-1,fr:()=>1,d:2}}),ch:['no limit','1','−1','0'],ans:0,why:'Left −1, right 1.',
+     st:[T('Left of 0, the graph sits at −1.','x = −0.01 → −1'),T('Right of 0, it sits at 1.','x = 0.01 → 1'),T('−1 ≠ 1. The roads miss.','no limit')]}),
+    ()=>{const a=ri(1,6),t=Math.random()<.5;return{type:'tf',k:'l2e',q:`${a}${t?'⁻':'⁺'} means a bit <b>${t?'more':'less'}</b> than ${a}.`,pic:NL(a-.5,a+.5,{step:.5,dp:1,marks:[[a-.2,a+'⁻','#ff7a1a'],[a+.2,a+'⁺','#3cb44a']]}),ans:1,why:'⁻ = left = a bit less. ⁺ = right = a bit more.',
+     st:[T('Look at the line.','',NL(a-.5,a+.5,{step:.5,dp:1,marks:[[a-.2,a+'⁻','#ff7a1a'],[a+.2,a+'⁺','#3cb44a']]})),T('⁻ sits on the left: a bit less.',`${a}⁻ ≈ ${a-.01}`),T('So: FALSE.','FALSE')]}},
+    ()=>{const a=ri(-2,3),L=ri(-2,4);let M=ri(-2,5);while(M===L)M=ri(-2,5);return{type:'num',k:'l2f',q:`Both sides head to the hole. The limit?`,pic:Object.assign(holeG(a,L,M,1),{walk:{a,f:lineF(a,L,1)}}),ans:L,why:`Both roads reach ${neg(L)}. The pink dot does not count.`,
+     st:[T('Left road and right road end at the same hole.','',Object.assign(holeG(a,L,M,1),{walk:{a,f:lineF(a,L,1)},h:L})),T('Same height → limit exists.',`lim = ${neg(L)}`),T('The pink dot is a trap.',`f(${neg(a)}) = ${neg(M)} (ignore)`)]}}]},
+{t:'Level 3',s:'Just plug it in',c:'#2a9d8f',d:'No hole, no gap: use the machine.',
+ cards:[{h:'The easy case',steps:[
+   {say:'A smooth curve. No hole, no jump.',pic:G([-1,4,-1,9],{curves:[{f:x=>x*x/2+1,c:'#2a9d8f'}]})},
+   {say:'The walkers meet <b>on</b> the curve.',pic:G([-1,4,-1,9],{curves:[{f:x=>x*x/2+1,c:'#2a9d8f'}],v:2,h:3,walk:{a:2,f:x=>x*x/2+1}})},
+   {say:'So just put the number in the machine.',pic:{html:mach('2','x²/2 + 1','3')}},
+   {say:'Always plug in first. Then read the result.',pic:{html:flow([['a number','done ✓','#3cb44a'],['0/0','factor (Level 4)','#6a5acd'],['number/0','blows up (Level 5)','#d9822b']])}}]}],
+ g:[()=>{const k=ri(-2,3),a=nz(-2,2),b=ri(-4,4),c=ri(-6,6),r=a*k**3+b*k+c;return{type:'num',k:'l3a',q:sp('lim<sub>x→'+neg(k)+'</sub> ('+poly([[a,3],[b,1],[c,0]])+')'),pic:{html:mach(neg(k),poly([[a,3],[b,1],[c,0]]),'?')},ans:r,why:`No breaks: plug in. ${neg(r)}.`,
+     st:[T('No fraction, no root: nothing can break. Use the machine.','',{html:mach(neg(k),poly([[a,3],[b,1],[c,0]]),'?')}),T('Cube first.',`${pr(k)}³ = ${k**3}`),T('Then the rest.',`${neg(a)}·${k**3} ${sg(b)}·${pr(k)} ${sg(c)} = ${neg(r)}`,{html:mach(neg(k),poly([[a,3],[b,1],[c,0]]),neg(r))})]}},
+    ()=>{const k=ri(-3,4),p=ri(-5,5);let q=ri(-5,5);while(k+q===0)q=ri(-5,5);return{type:'num',k:'l3b',q:`${sp('lim<sub>x→'+neg(k)+'</sub> (x '+sg(p)+') / (x '+sg(q)+')')}<br><small style="font-size:15px;color:var(--mute)">fractions like 3/4 are fine</small>`,pic:{html:frc('x '+sg(p),'x '+sg(q))},ans:(k+p)/(k+q),disp:frac(k+p,k+q),why:`Bottom is not 0, so plug in: ${neg(frac(k+p,k+q))}.`,
+     st:[T('First, check the bottom.','',{html:frc(`${neg(k)} ${sg(p)}`,`<span style="color:#3cb44a">${neg(k)} ${sg(q)} = ${neg(k+q)}</span>`)}),T('Not 0 → safe. Do the top.',`${neg(k)} ${sg(p)} = ${neg(k+p)}`),T('Divide.','',{html:frc(neg(k+p),neg(k+q))+bigm('= '+neg(frac(k+p,k+q)))})]}},
+    ()=>{const t=ri(0,2),k=ri(1,5);let top,bot,tb,bb;if(t===0){const p=ri(1,6);top='x + '+p;bot='x + '+k;tb=k+p;bb=2*k}else if(t===1){top='x² − '+k*k;bot='x − '+k;tb=0;bb=0}else{const p=ri(1,6);top='x + '+p;bot='x − '+k;tb=k+p;bb=0}
+     const ch=['a number','0/0','number/0'];return{type:'mc',k:'l3c',q:`Plug in x = ${k}. What do you get?`,pic:{html:frc(top,bot)},ch,ans:t,why:`Top ${tb}, bottom ${bb}.`,
+     st:[T('Top and bottom with x = '+k+':','',{html:frc(String(tb),String(bb))}),T('Which kind is it?','',{html:flow([['a number','done','#3cb44a'],['0/0','factor','#6a5acd'],['number/0','blows up','#d9822b']])}),T('So:',ch[t])]}},
+    ()=>{const k=ri(-3,6),m=ri(1,6),b=m*m-k;return{type:'num',k:'l3d',q:sp('lim<sub>x→'+neg(k)+'</sub> √(x '+sg(b)+')'),pic:{html:mach(neg(k),'√(x '+sg(b)+')','?')},ans:m,why:`√${m*m} = ${m}.`,
+     st:[T('Inside the root:',`${neg(k)} ${sg(b)} = ${m*m}`),T('Positive, so it is safe. Take the root.',`√${m*m} = ${m}`,{html:mach(neg(k),'√(x '+sg(b)+')',String(m))})]}},
+    ()=>{const c=ri(-5,7),k=ri(-3,3);return{type:'num',k:'l3e',q:`${sp('lim<sub>x→'+neg(k)+'</sub> '+neg(c))}`,pic:G([-4,4,Math.min(c,0)-2,Math.max(c,0)+2],{curves:[{f:()=>c,c:'#2a9d8f'}],v:k,walk:{a:k,f:()=>c,d:2}}),ans:c,why:`A flat line stays at ${neg(c)}.`,
+     st:[T('The graph is a flat line at height '+neg(c)+'.','',G([-4,4,Math.min(c,0)-2,Math.max(c,0)+2],{curves:[{f:()=>c,c:'#2a9d8f'}],v:k,walk:{a:k,f:()=>c,d:2}})),T('Walking along it, the height never changes.',`lim = ${neg(c)}`)]}},
+    ()=>{const k=ri(-3,3),a=ri(-4,4),b=ri(-4,4),r=(k+a)*(k-b);return{type:'num',k:'l3f',q:sp(`lim<sub>x→${neg(k)}</sub> (x ${sg(a)})(x ${sg(-b)})`),pic:{html:mach(neg(k),`(x ${sg(a)})(x ${sg(-b)})`,'?')},ans:r,why:`${neg(k+a)} × ${neg(k-b)} = ${neg(r)}.`,
+     st:[T('Each bracket first.','',{html:chip(`${neg(k)} ${sg(a)} = ${neg(k+a)}`,1)+' '+chip(`${neg(k)} ${sg(-b)} = ${neg(k-b)}`,2)}),T('Multiply.',`${pr(k+a)} × ${pr(k-b)} = ${neg(r)}`)]}}]},
+{t:'Level 4',s:'0/0: factor and cancel',c:'#6a5acd',d:'Find the hidden matching bracket.',
+ cards:[{h:'0/0 is a signal',steps:[
+   {say:'Plug 3 into this fraction.',pic:{html:frc('x² − 9','x − 3')}},
+   {say:'Top 0, bottom 0. That is <b>0/0</b>.',pic:{html:frc('0','0')+bigm('?','0/0 is not an answer')}},
+   {say:'0/0 means a <b>hidden bracket</b> sits on top and bottom.',pic:{html:frc(chip('(x − 3)',1)+chip('(x + 3)',2),chip('(x − 3)',1))}},
+   {say:'Cancel the matching colour.',pic:{html:frc(chip('(x − 3)',1,1)+chip('(x + 3)',2),chip('(x − 3)',1,1))}},
+   {say:'What is left: x + 3. Now plug in: 6.',pic:{html:mach('3','x + 3','6')}},
+   {say:'The graph: a line with a hole at height 6.',pic:G([0,5,0,9],{curves:[{f:x=>x+3,c:'#6a5acd'}],holes:[[3,6,'#6a5acd']],v:3,h:6,walk:{a:3,f:x=>x+3}})}]},
+  {h:'How to find the brackets',steps:[
+   {say:'x² − 5x + 6. Find two numbers…',pic:{html:bigm('? × ? = 6','? + ? = −5')}},
+   {say:'Try −2 and −3.',pic:{html:bigm('(−2) × (−3) = 6 ✓','(−2) + (−3) = −5 ✓')}},
+   {say:'So it splits into two brackets.',pic:{html:chip('(x − 2)',1)+chip('(x − 3)',2)}},
+   {say:'Special one: x² − 9 = (x − 3)(x + 3).',pic:{html:chip('(x − 3)',1)+chip('(x + 3)',2)}}]}],
+ g:[()=>{const r=ri(-4,5);let s=ri(-5,5);while(s===r)s=ri(-5,5);const A=`(x ${sg(-r)})`,B=`(x ${sg(-s)})`;return{type:'num',k:'l4a',q:sp(`lim<sub>x→${neg(r)}</sub> (${poly([[1,2],[-(r+s),1],[r*s,0]])}) / (x ${sg(-r)})`),pic:{html:frc(poly([[1,2],[-(r+s),1],[r*s,0]]),'x '+sg(-r))},ans:r-s,why:`Cancel ${A}. Then ${neg(r)} ${sg(-s)} = ${neg(r-s)}.`,
+     st:[T('Plug in: top 0, bottom 0.','',{html:frc('0','0')}),T('Split the top into brackets.','',{html:frc(chip(A,1)+chip(B,2),chip(A,1))}),T('Cancel the matching colour.','',{html:frc(chip(A,1,1)+chip(B,2),chip(A,1,1))}),T('Plug into what is left.','',{html:mach(neg(r),'x '+sg(-s),neg(r-s))})]}},
+    ()=>{const r=nz(-5,5);let s=nz(-5,5);while(s===r||s===-r)s=nz(-5,5);const R=`(x ${sg(-r)})(x ${sg(-s)})`;const ch=shuf([R,`(x ${sg(r)})(x ${sg(s)})`,`(x ${sg(-r)})(x ${sg(s)})`,`(x ${sg(r)})(x ${sg(-s)})`]);return{type:'mc',k:'l4b',q:`Split into brackets:`,pic:{html:bigm(poly([[1,2],[-(r+s),1],[r*s,0]]))},ch,ans:ch.indexOf(R),why:`${neg(-r)} and ${neg(-s)} work.`,
+     st:[T('Find two numbers:','',{html:bigm(`? × ? = ${neg(r*s)}`,`? + ? = ${neg(-(r+s))}`)}),T('They are '+neg(-r)+' and '+neg(-s)+'.','',{html:bigm(`${pr(-r)} × ${pr(-s)} = ${neg(r*s)} ✓`,`${pr(-r)} + ${pr(-s)} = ${neg(-(r+s))} ✓`)}),T('Brackets:','',{html:chip(`(x ${sg(-r)})`,1)+chip(`(x ${sg(-s)})`,2)})]}},
+    ()=>{const a=ri(1,3);return{type:'num',k:'l4c',q:sp(`lim<sub>x→${a}</sub> (x³ − ${a**3}) / (x − ${a})`),pic:{html:frc(`x³ − ${a**3}`,`x − ${a}`)},ans:3*a*a,why:`What is left is x² + ${a}x + ${a*a} → ${3*a*a}.`,
+     st:[T('Plug in: 0/0. Cubes split like this:','',{html:frc(chip(`(x − ${a})`,1)+chip(`(x² + ${a===1?'':a}x + ${a*a})`,2),chip(`(x − ${a})`,1))}),T('Cancel the matching colour.','',{html:frc(chip(`(x − ${a})`,1,1)+chip(`(x² + ${a===1?'':a}x + ${a*a})`,2),chip(`(x − ${a})`,1,1))}),T('Plug in '+a+'.',`${a*a} + ${a*a} + ${a*a} = ${3*a*a}`)]}},
+    ()=>{const a=ri(1,5);return{type:'num',k:'l4d',q:`${sp(`lim<sub>x→0</sub> (√(x + ${a*a}) − ${a}) / x`)}<br><small style="font-size:15px;color:var(--mute)">fractions like 1/4 are fine</small>`,pic:{html:frc(`√(x + ${a*a}) − ${a}`,'x')},ans:1/(2*a),disp:'1/'+(2*a),why:`Answer: 1/${2*a}.`,
+     st:[T('Plug in: (√'+(a*a)+' − '+a+')/0 = 0/0.','',{html:frc('0','0')}),T('Root trick: multiply top and bottom by the “partner”.','',{html:chip(`√(x + ${a*a}) + ${a}`,2)}),T('Top turns into just x.','',{html:frc(chip('x',1),chip('x',1)+' · '+chip(`(√(x + ${a*a}) + ${a})`,2))}),T('Cancel x. Plug in 0.','',{html:frc('1',`${a} + ${a}`)+bigm('= 1/'+(2*a))})]}},
+    ()=>({type:'mc',k:'l4e',q:'Why may we cancel (x − 3)?',pic:NL(2.9,3.1,{step:.1,dp:1,walk:{a:3}}),ch:['x is near 3, so x − 3 is not 0','Because x − 3 = 0','Because 0/0 = 1'],ans:0,why:'The walker never lands on 3.',
+     st:[T('The walker gets close to 3 but never lands on it.','',NL(2.9,3.1,{step:.1,dp:1,walk:{a:3}})),T('So x − 3 is tiny, but not 0.','x − 3 = 0.001 ≠ 0'),T('Not 0 → we may divide by it.','cancel ✓')]}),
+    ()=>{const k=nz(-7,7);return{type:'num',k:'l4f',q:sp(`lim<sub>x→0</sub> (${poly([[1,2],[k,1]])}) / x`),pic:{html:frc(poly([[1,2],[k,1]]),'x')},ans:k,why:`Take x out, cancel, plug in: ${neg(k)}.`,
+     st:[T('Both top terms have an x. Pull it out.','',{html:frc(chip('x',1)+chip(`(x ${sg(k)})`,2),chip('x',1))}),T('Cancel the matching x.','',{html:frc(chip('x',1,1)+chip(`(x ${sg(k)})`,2),chip('x',1,1))}),T('Plug in 0.',`0 ${sg(k)} = ${neg(k)}`)]}}]},
+{t:'Level 5',s:'Towards infinity',c:'#d9822b',d:'Huge x, and numbers that blow up.',
+ cards:[{h:'Race to infinity',steps:[
+   {say:'Make x huge: <b>1,000</b>.',pic:{html:bars([['x²',100,'#d9822b','1,000,000'],['5x',.5,'#2f8fd8','5,000'],['3',.1,'#5b6b8c','3']])}},
+   {say:'x² is a giant. 5x and 3 are crumbs.',pic:{html:bars([['x²',100,'#d9822b','giant'],['5x',.5,'#2f8fd8','crumb'],['3',.1,'#5b6b8c','crumb']])}},
+   {say:'Keep only the giants.',pic:{html:frc('2x² '+chip('+ 3',3,1),'x² '+chip('+ 5x',3,1))+bigm('→ 2x²/x² = 2')}},
+   {say:'Drag x up and watch it settle at 2.',v:'race'},
+   {say:'The three endings.',pic:{html:flow([['top power smaller','→ 0','#2f8fd8'],['same power','→ front numbers','#3cb44a'],['top power bigger','→ ∞','#ef4f4f']])}}]},
+  {h:'Blowing up',steps:[
+   {say:'1 ÷ a tiny number = a huge number.',pic:{html:flow([['1 ÷ 0.1','10'],['1 ÷ 0.01','100'],['1 ÷ 0.001','1,000']])}},
+   {say:'1/x: up to +∞ on the right, down to −∞ on the left.',v:'blow'}]}],
+ g:[()=>{const a=nz(-6,7),c=ri(1,6),b=ri(-5,5),d=ri(-5,5);return{type:'num',k:'l5a',q:`${sp('lim<sub>x→∞</sub> ('+poly([[a,2],[b,1]])+') / ('+poly([[c,2],[d,0]])+')')}<br><small style="font-size:15px;color:var(--mute)">fractions like 3/4 are fine</small>`,pic:{html:frc(chip(pwS(a,2),1)+(b?' '+chip((b<0?'− ':'+ ')+(Math.abs(b)===1?'':Math.abs(b))+'x',3):''),chip(pwS(c,2),1)+(d?' '+chip((d<0?'− ':'+ ')+Math.abs(d),3):''))},ans:a/c,disp:frac(a,c),why:`Giants: ${neg(a)}x² / ${c}x² = ${neg(frac(a,c))}.`,
+     st:[T('Huge x: grey parts are crumbs. Drop them.','',{html:frc(chip(pwS(a,2),1),chip(pwS(c,2),1))}),T('x² cancels.',`${neg(a)} / ${c}`),T('Simplify.',neg(frac(a,c)))]}},
+    ()=>{const t=ri(0,2),top=[1,2,3][t],A=ri(1,5),Bc=ri(1,5);const ex=frc(poly([[A,top],[ri(1,5),0]]),poly([[Bc,2],[ri(1,5),1]]));const ch=['0','a number','∞'];return{type:'mc',k:'l5b',q:'x → ∞. Where does it head?',pic:{html:ex},ch,ans:t,why:`Top power ${top}, bottom power 2.`,
+     st:[T('Compare the biggest powers.','',{html:bars([['top x'+(top===1?'':'<sup>'+top+'</sup>'),top===1?8:top===2?60:100,'#d9822b'],['bottom x²',60,'#2f8fd8']])}),T(t===0?'Bottom wins → the fraction shrinks.':t===1?'A tie → only the front numbers matter.':'Top wins → the fraction grows forever.',ch[t])]}},
+    ()=>{const a=ri(1,9),n=ri(1,3),m=n+ri(1,2);return{type:'num',k:'l5c',q:sp(`lim<sub>x→∞</sub> ${a}${pw(n)} / (${pw(m)} + 1)`),pic:{html:bars([['top '+a+'x'+(n===1?'':'<sup>'+n+'</sup>'),15,'#d9822b'],['bottom x<sup>'+m+'</sup>',100,'#2f8fd8']])},ans:0,why:'The bottom wins, so it heads to 0.',
+     st:[T('The bottom is the bigger giant.','',{html:bars([['top',15,'#d9822b'],['bottom',100,'#2f8fd8']])}),T('Small ÷ giant → almost nothing.',`${a}/x<sup>${m-n}</sup> → 0`)]}},
+    ()=>{const s=Math.random()<.5;const ch=['+∞','−∞','0','1'];return{type:'mc',k:'l5d',q:`${sp('1/x')} as x → 0${s?'⁺ (right)':'⁻ (left)'}?`,pic:G([-3,3,-8,8],{curves:[{f:x=>Math.abs(x)<.06?NaN:1/x,c:'#d9822b'}],v:0,walk:{a:0,f:x=>1/x,side:s?'r':'l',d:2}}),ch,ans:s?0:1,why:s?'Right side shoots up.':'Left side drops down.',
+     st:[T(`Try x = ${s?'0.001':'−0.001'}.`,`1 ÷ ${s?'0.001':'(−0.001)'} = ${s?'1,000':'−1,000'}`),T('Closer to 0 → even bigger.',s?'↑ +∞':'↓ −∞')]}},
+    ()=>{const t=Math.random()<.5,n=ri(1,4);return{type:'tf',k:'l5e',q:t?`As x → ∞, ${sp('1/'+pw(n))} → 0`:`As x → ∞, ${sp('x²/x')} → 0`,pic:t?{html:flow([['x = 10','1/'+(10**n).toLocaleString('en-IN')],['x = 100','1/'+(100**n).toLocaleString('en-IN')],['x = 1000','tiny']])}:{html:bigm('x²/x = x','x keeps growing')},ans:t?0:1,why:t?'1 over a giant is tiny.':'x²/x = x, which grows.',
+     st:t?[T('Bigger x → smaller fraction.','→ 0'),T('So: TRUE.','TRUE')]:[T('Simplify: x²/x = x.','x'),T('x grows forever. So: FALSE.','→ ∞')]}},
+    ()=>{const a=nz(-8,8),c=ri(1,6),b=ri(-6,6),d=ri(-6,6);return{type:'num',k:'l5f',q:`${sp('lim<sub>x→∞</sub> ('+poly([[a,1],[b,0]])+') / ('+poly([[c,1],[d,0]])+')')}<br><small style="font-size:15px;color:var(--mute)">fractions like 3/4 are fine</small>`,pic:{html:frc(chip(pwS(a,1),1)+(b?' '+chip((b<0?'− ':'+ ')+Math.abs(b),3):''),chip(pwS(c,1),1)+(d?' '+chip((d<0?'− ':'+ ')+Math.abs(d),3):''))},ans:a/c,disp:frac(a,c),why:`${neg(a)}x / ${c}x = ${neg(frac(a,c))}.`,
+     st:[T('Drop the grey crumbs.','',{html:frc(chip(pwS(a,1),1),chip(pwS(c,1),1))}),T('x cancels.',`${neg(a)}/${c} = ${neg(frac(a,c))}`)]}}]},
 {t:'Level 6',s:'Special limits and boss',c:'#c0392b',d:'sin x / x, e, and mixed problems.',
- cards:[{h:'sin x / x → 1',p:'Zoom in towards 0. The curve y = sin x and the line y = x almost lie on top of each other, so sin x / x → 1.',v:'zoom'},
-        {h:'Famous limits to learn',p:'These come up again and again in derivatives.',ex:'sin x / x → 1 &nbsp;(x → 0)<br>sin(kx) / x → k<br>(1 − cos x) / x → 0<br>(eˣ − 1) / x → 1<br>(1 + 1/n)<sup>n</sup> → e ≈ 2.718'},
-        {h:'Boss plan',p:'Every limit: plug in first, then pick the tool.',ex:'number → done<br>0/0 → factor, or a famous limit<br>k/0 → ±∞ or check left and right<br>x → ∞ → compare top powers'}],
- g:[()=>{const k=ri(2,9);return{type:'num',k:'l6a',q:sp(`lim<sub>x→0</sub> sin(${k}x) / x`),ans:k,why:`Write it as ${k} · sin(${k}x)/(${k}x) → ${k} × 1.`,
-     st:[T('We know sin(□)/□ → 1 when □ → 0. Make the bottom match the inside.',`sin(${k}x)/x = ${k} · sin(${k}x)/(${k}x)`),T('As x → 0, '+k+'x → 0 too, so that part → 1.',`sin(${k}x)/(${k}x) → 1`),T('What is left:',`${k} × 1 = ${k}`)]}},
-    ()=>{const k=ri(1,9),m=ri(2,9);return{type:'num',k:'l6b',q:`${sp(`lim<sub>x→0</sub> sin(${k===1?'':k}x) / (${m}x)`)}<br><small style="font-size:15px;color:var(--mute)">fractions like 3/4 are fine</small>`,ans:k/m,disp:frac(k,m),why:`sin(${k}x) behaves like ${k}x near 0: ${k}x/(${m}x) = ${frac(k,m)}.`,
-     st:[T('Near 0, sin(□) is almost exactly □.',`sin(${k===1?'':k}x) ≈ ${k===1?'':k}x`),T('So the fraction is almost:',`${k===1?'':k}x / ${m}x`),T('x cancels.',`${k}/${m} = ${frac(k,m)}`)]}},
-    ()=>{const t=ri(0,2),Q=[['(eˣ − 1) / x','1'],['(1 − cos x) / x','0'],['sin x / x','1']][t];const ch=['0','1','∞','e'];return{type:'mc',k:'l6c',q:`${sp('lim<sub>x→0</sub> '+Q[0])} = ?`,ch,ans:ch.indexOf(Q[1]),why:`A famous limit: ${Q[1]}.`,
-     st:[T('Plug in: 0/0. This is one of the famous limits.',Q[0]),T('Check with a tiny x, like 0.001.',t===0?'(e<sup>0.001</sup> − 1)/0.001 ≈ 1.0005':t===1?'(1 − cos 0.001)/0.001 ≈ 0.0005':'sin(0.001)/0.001 ≈ 0.99999'),T('Learn it by heart.',`→ ${Q[1]}`)]}},
-    ()=>{const P=[[`(x² − 16) / (x − 4), x → 4`,1],[`(x² + 1) / (x + 2), x → 3`,0],[`(3x² + 1) / (x² − 7), x → ∞`,2],[`sin(5x) / x, x → 0`,3],[`(x² − 5x + 6) / (x − 2), x → 2`,1],[`√(x + 5), x → 4`,0],[`(4x + 1) / (2x − 3), x → ∞`,2],[`(eˣ − 1) / x, x → 0`,3]];const p=pick(P);const ch=['Just plug in','0/0: factor and cancel','Compare the top powers','A famous limit'];return{type:'mc',k:'l6d',q:`Which tool fits ${sp('lim '+p[0])}?`,ch,ans:p[1],why:ch[p[1]]+'.',
-     st:[T('Step 1 is always: plug in (or imagine a huge x).',p[0]),T(['It gives a normal number, so you are done.','It gives 0/0 and the top factors nicely.','x → ∞, so only the highest powers matter.','It gives 0/0 and matches sin □/□ or (eˣ − 1)/x.'][p[1]],ch[p[1]])]}},
-    ()=>pick([].concat(LAB[2].g,LAB[3].g,LAB[4].g))(),
-    ()=>({type:'mc',k:'l6f',q:`As n grows huge, ${sp('(1 + 1/n)<sup>n</sup>')} heads to…`,ch:['e ≈ 2.718','1','∞','2'],ans:0,why:'This is how the number e is defined.',
-     st:[T('Try n = 1, 10, 1000.','2 &nbsp; 2.594 &nbsp; 2.717'),T('It creeps up but never passes 2.7183.','→ 2.71828…'),T('That number is called e. It is the base of eˣ and ln x.','= e')]})]}
+ cards:[{h:'sin x / x → 1',steps:[
+   {say:'Near 0, the curve sin x and the line x almost <b>overlap</b>.',v:'zoom'},
+   {say:'So sin x ÷ x ≈ x ÷ x = <b>1</b>.',pic:{html:bigm('sin x / x → 1','when x → 0')}},
+   {say:'Famous limits to learn by heart.',pic:{html:flow([['sin(kx)/x','k','#c0392b'],['(eˣ − 1)/x','1','#c0392b'],['(1 − cos x)/x','0','#c0392b'],['(1 + 1/n)ⁿ','e ≈ 2.718','#c0392b']])}}]},
+  {h:'Boss plan',steps:[{say:'Every limit: plug in first. Then pick the tool.',pic:{html:flow([['a number','done','#3cb44a'],['0/0','factor, or a famous limit','#6a5acd'],['number/0','±∞: check both sides','#d9822b'],['x → ∞','compare giants','#2f8fd8']])}}]}],
+ g:[()=>{const k=ri(2,9);return{type:'num',k:'l6a',q:sp(`lim<sub>x→0</sub> sin(${k}x) / x`),pic:{html:frc(`sin(${k}x)`,'x')},ans:k,why:`Near 0, sin(${k}x) ≈ ${k}x. ${k}x/x = ${k}.`,
+     st:[T('Near 0, sin(□) is almost □.','',{html:chip(`sin(${k}x)`,1)+' ≈ '+chip(`${k}x`,1)}),T('Swap it in.','',{html:frc(`${k}x`,'x')}),T('x cancels.',`= ${k}`)]}},
+    ()=>{const k=ri(1,9),m=ri(2,9);return{type:'num',k:'l6b',q:`${sp(`lim<sub>x→0</sub> sin(${k===1?'':k}x) / (${m}x)`)}<br><small style="font-size:15px;color:var(--mute)">fractions like 3/4 are fine</small>`,pic:{html:frc(`sin(${k===1?'':k}x)`,`${m}x`)},ans:k/m,disp:frac(k,m),why:`${k}x/${m}x = ${frac(k,m)}.`,
+     st:[T('Near 0, sin(□) is almost □.','',{html:chip(`sin(${k===1?'':k}x)`,1)+' ≈ '+chip(`${k===1?'':k}x`,1)}),T('Swap it in.','',{html:frc(`${k===1?'':k}x`,`${m}x`)}),T('x cancels.',`${k}/${m} = ${frac(k,m)}`)]}},
+    ()=>{const t=ri(0,2),Q=[['(eˣ − 1) / x','1'],['(1 − cos x) / x','0'],['sin x / x','1']][t];const ch=['0','1','∞','e'];return{type:'mc',k:'l6c',q:`x → 0. Where does it head?`,pic:{html:bigm(Q[0])},ch,ans:ch.indexOf(Q[1]),why:`Famous limit: ${Q[1]}.`,
+     st:[T('Test with x = 0.001.','',{html:bigm(t===0?'(e<sup>0.001</sup> − 1)/0.001 ≈ 1.0005':t===1?'(1 − cos 0.001)/0.001 ≈ 0.0005':'sin(0.001)/0.001 ≈ 0.99999')}),T('It is one of the famous four.',`→ ${Q[1]}`)]}},
+    ()=>{const P=[[`(x² − 16)/(x − 4), x → 4`,1],[`(x² + 1)/(x + 2), x → 3`,0],[`(3x² + 1)/(x² − 7), x → ∞`,2],[`sin(5x)/x, x → 0`,3],[`(x² − 5x + 6)/(x − 2), x → 2`,1],[`√(x + 5), x → 4`,0],[`(4x + 1)/(2x − 3), x → ∞`,2],[`(eˣ − 1)/x, x → 0`,3]];const p=pick(P);const ch=['plug in','factor & cancel','compare giants','famous limit'];return{type:'mc',k:'l6d',q:`Which tool?`,pic:{html:bigm(p[0])},ch,ans:p[1],why:ch[p[1]]+'.',
+     st:[T('Plug in first (or imagine a huge x).','',{html:bigm(p[0])}),T(['A normal number comes out.','0/0, and the top splits into brackets.','x → ∞: only the giants matter.','0/0, and it matches a famous limit.'][p[1]],'',{html:flow([['a number','plug in','#3cb44a'],['0/0 + brackets','factor','#6a5acd'],['x → ∞','giants','#2f8fd8'],['0/0 + sin or eˣ','famous','#c0392b']])}),T('Tool:',ch[p[1]])]}},
+    ()=>pick([].concat(LAB[3].g,LAB[4].g,LAB[5].g))(),
+    ()=>({type:'mc',k:'l6f',q:`${sp('(1 + 1/n)<sup>n</sup>')} as n grows huge?`,pic:{html:flow([['n = 1','2'],['n = 10','2.594'],['n = 1000','2.717']])},ch:['e ≈ 2.718','1','∞','2'],ans:0,why:'That number is called e.',
+     st:[T('It creeps up, but stops near 2.718.','',{html:bars([['n = 1',73,'#c0392b','2'],['n = 10',95,'#c0392b','2.594'],['n = 1000',99.9,'#c0392b','2.717']])}),T('That number is called e.','e ≈ 2.71828')]})]}
 ];
 
 /* ---------- topic names (for the report) ---------- */
@@ -569,7 +708,8 @@ Object.assign(KN,{l1a:'Limits Lab: reading a limit from values',l1b:'Limits Lab:
  l5a:'Limits Lab: x → ∞, same power (x²)',l5b:'Limits Lab: 0, number or ∞?',l5c:'Limits Lab: x → ∞, bottom wins',l5d:'Limits Lab: 1/x near 0',l5e:'Limits Lab: 1/xⁿ as x → ∞',l5f:'Limits Lab: x → ∞, same power (x)',
  l6a:'Limits Lab: sin(kx)/x',l6b:'Limits Lab: sin(kx)/(mx)',l6c:'Limits Lab: famous limits',l6d:'Limits Lab: choosing the tool',l6f:'Limits Lab: (1 + 1/n)ⁿ → e',
  lc0:'Limits Lab idea: what a limit means',lc1:'Limits Lab idea: left and right',lc2:'Limits Lab idea: plugging in',lc3:'Limits Lab idea: factor and cancel',lc4:'Limits Lab idea: towards infinity',lc5:'Limits Lab idea: special limits'});
-Object.assign(NEED,{l1a:['neg'],l1b:['sub'],l1c:['frac'],l1d:['sub'],l1e:['sub'],l1f:['sub'],
+Object.assign(KN,{l0a:'Limits Lab: function machine',l0b:'Limits Lab: reading a dot',l0c:'Limits Lab: closer on the number line',l0d:'Limits Lab: left or right of a number',l0e:'Limits Lab: reading a graph',lc0:'Limits Lab idea: machines, dots, number line',lc1:'Limits Lab idea: what a limit means',lc2:'Limits Lab idea: left and right',lc3:'Limits Lab idea: plugging in',lc4:'Limits Lab idea: factor and cancel',lc5:'Limits Lab idea: towards infinity',lc6:'Limits Lab idea: special limits'});
+Object.assign(NEED,{l0a:['sub'],l0b:['slope2'],l0c:['neg'],l0d:['neg'],l0e:['sub'],lc6:['trig','e'],l1a:['neg'],l1b:['sub'],l1c:['frac'],l1d:['sub'],l1e:['sub'],l1f:['sub'],
  l2a:['sub','neg'],l2b:['sub','neg'],l2c:['sub','neg'],l2d:['neg','frac'],l2e:['neg'],l2f:['neg'],
  l3a:['sub','pow'],l3b:['frac','sub'],l3c:['sub','fact'],l3d:['sq','sub'],l3e:['sub'],l3f:['expand','neg'],
  l4a:['fact','expand'],l4b:['fact','expand'],l4c:['fact','pow'],l4d:['sq','frac'],l4e:['fact'],l4f:['fact'],
@@ -640,14 +780,14 @@ $('#clearRep').onclick=()=>{if($('#clearRep').dataset.sure){S.hard={};S.miss={};
 /* ---------- lesson engine ---------- */
 let L=null;
 function open(){$('#lesson').classList.remove('hide');document.body.style.overflow='hidden'}
-function close(){$('#lesson').classList.add('hide');document.body.style.overflow='';clearInterval(L&&L.tick);L=null;header();map()}
+function close(){cancelAnimationFrame(PICRAF);$('#lesson').classList.add('hide');document.body.style.overflow='';clearInterval(L&&L.tick);L=null;header();map()}
 $('#quit').onclick=()=>close();
 function startLesson(u){const cards=S.seen[u]?[]:U[u].cards;const gens=[];let pool=shuf(U[u].g);while(gens.length<8){if(!pool.length)pool=shuf(U[u].g);gens.push(pool.pop())}
  L={mode:'unit',u,cards:cards.slice(),q:gens.map(g=>g()),done:0,total:8,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};open();cards.length?showCard():nextQ()}
-function weakPick(units){const list=[];units.forEach(u=>U[u].g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})}));LAB.forEach((l,i)=>{if(S.lab[i]>0&&i<5)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})});const tot=list.reduce((a,b)=>a+b.w,0);let r=Math.random()*tot;for(const it of list){r-=it.w;if(r<=0)return it.g()}return list[0].g()}
+function weakPick(units){const list=[];units.forEach(u=>U[u].g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})}));LAB.forEach((l,i)=>{if(S.lab[i]>0&&i<LAB.length-1)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})});const tot=list.reduce((a,b)=>a+b.w,0);let r=Math.random()*tot;for(const it of list){r-=it.w;if(r<=0)return it.g()}return list[0].g()}
 function labOpen(i){return i===0||(S.lab[i-1]||0)>0}
 function labBlock(){const next=LAB.findIndex((_,i)=>labOpen(i)&&!(S.lab[i]>0));const done=S.lab.filter(c=>c>0).length;
- return `<div class="unit lab-head" style="--uc:#123f6b"><small>Limits Lab · ${done} of ${LAB.length} levels</small><h2>Limits from zero</h2><p>Six small levels with moving graphs. Start here if limits feel hard.</p></div>`+LAB.map((l,i)=>{const lk=!labOpen(i),pos=[56,22,56,22,56,22][i],left=pos<40;
+ return `<div class="unit lab-head" style="--uc:#123f6b"><small>Limits Lab · ${done} of ${LAB.length} levels</small><h2>Limits from zero</h2><p>Picture first, one small step at a time. Start at Level 0.</p></div>`+LAB.map((l,i)=>{const lk=!labOpen(i),pos=[56,22,56,22,56,22,56][i],left=pos<40;
  return `<div class="path lab" style="--uc:${l.c}"><button class="node${lk?' lock':''}" data-lab="${i}" style="left:calc(${pos}% - 42px)" aria-label="Limits Lab ${l.t}: ${l.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40"><text x="20" y="28" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">'+(i+1)+'</text></svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${S.lab[i]>k?'on':''}"></i>`).join('')}</span></button><span class="lname" style="${left?'left:calc('+pos+'% + 56px)':'right:calc('+(100-pos)+'% + 56px);text-align:right'}"><small>${l.t}</small>${l.s}</span></div>`}).join('')}
 function startLab(i){const cards=S.labSeen[i]?[]:LAB[i].cards;const gens=[];let pool=shuf(LAB[i].g);while(gens.length<8){if(!pool.length)pool=shuf(LAB[i].g);gens.push(pool.pop())}
  L={mode:'lab',u:i,cards:cards.slice(),q:gens.map(g=>g()),done:0,total:8,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};open();cards.length?showCard():nextQ()}
@@ -683,18 +823,19 @@ $('#hard').onclick=hardSkip;
 function yoursText(){return cur.type==='num'?neg(answer):cur.type==='tiles'?answer.map(tl).join(''):cur.type==='tf'?['True','False'][answer]:cur.ch[answer]}
 function explain(ok,right){const st=(cur.st&&cur.st.length?cur.st:[[cur.why,'']]);const s=[];
  if(!ok)s.push({lab:'Compare',t:'Your answer',m:`<s class="yours">${yoursText()}</s>`,t2:'Right answer',m2:right});
- st.forEach(x=>s.push({t:x[0],m:x[1]}));
+ st.forEach(x=>s.push({t:x[0],m:x[1],pic:x[2]}));
  const verdict=ok?`<h3>${pick(PRAISE)} ${right}</h3><p>Here is why, step by step.</p>`:`<h3>Not quite. Answer: ${right}</h3><p>Let's walk through it.${L.mode==='unit'||L.mode==='lab'?' You will see this one again.':''}</p>`;
  setFoot(ok?'good':'bad','…',null,verdict);
  setTimeout(()=>{if(!L||cur==null)return;L.deck={s,i:0,ok,verdict};drawSlide(1)},ok?350:650)}
 function drawSlide(dir){const d=L.deck,x=d.s[d.i],n=d.s.length;
- $('#lbody').innerHTML=`<div class="recap">${cur.q}</div>
+ $('#lbody').innerHTML=`<div class="recap">${cur.q}${cur.pic&&cur.pic.html?'<div class="mini">'+cur.pic.html+'</div>':''}</div>
  <div class="slide ${dir>0?'in-r':'in-l'}" id="slide" role="button" tabindex="0" aria-label="Next step">
   <div class="stepn">${x.lab||('Step '+(d.s[0].lab==='Compare'?d.i:d.i+1)+' of '+(n-(d.s[0].lab==='Compare'?1:0)-(d.s[n-1].lab==='Remember'?1:0)))}</div>
-  <p class="st">${x.t}</p>${x.m?`<div class="sm">${x.m}</div>`:''}${x.t2?`<p class="st" style="margin-top:14px">${x.t2}</p><div class="sm ok">${x.m2}</div>`:''}
+  <p class="st">${x.t}</p>${x.pic?'<div id="sPic"></div>':''}${x.m?`<div class="sm">${x.m}</div>`:''}${x.t2?`<p class="st" style="margin-top:14px">${x.t2}</p><div class="sm ok">${x.m2}</div>`:''}
  </div>
  <div class="dots">${d.s.map((_,i)=>`<i class="${i===d.i?'on':''}"></i>`).join('')}</div>
  <p class="more">${d.i<n-1?'Tap the card or swipe left for the next step':'That’s it. Tap Continue.'}</p>`;
+ drawPic($('#sPic'),x.pic);
  const last=d.i===n-1,skip=last?'':'<button class="flagbtn" id="skipEx">Skip explanation</button>';
  const fl=d.ok||$('#hard').classList.contains('on')?'':' <button class="flagbtn" id="fbFlag" style="margin-left:14px">I find this hard: save it and skip</button>';
  setFoot(d.ok?'good':'bad',last?'Continue':'Next step',last?nextQ:()=>step(1),d.verdict+skip+fl);
@@ -706,11 +847,17 @@ addEventListener('keydown',e=>{if(L&&L.deck){if(e.key==='ArrowRight')step(1);if(
 function hardReset(on){const b=$('#hard');b.classList.remove('on');b.classList.toggle('hide',!on);$('#toast').classList.add('hide')}
 function startBasics(){const keys=basicsNeeded().slice(0,5);if(!keys.length)return;const gens=[];let pool=[];while(gens.length<8){if(!pool.length)pool=shuf(keys);gens.push(B[pool.pop()].g)}
  L={mode:'basics',u:-1,cards:[{basics:keys}],q:gens.map(g=>g()),done:0,total:8,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};open();showCard()}
+function cardStep(c,u,i){const s=c.steps[i],last=i===c.steps.length-1;
+ $('#lbody').innerHTML=`<div class="kind" style="color:${u.c}">NEW IDEA · ${u.s.toUpperCase()}</div><div class="card pop walk"><h2>${c.h}</h2><div id="cPic"></div>${s.v?'<input type="range" class="slider" aria-label="Drag to explore"><div class="readout"></div>':''}<p class="say">${s.say}</p><div class="dots">${c.steps.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div></div>`;
+ if(s.v){cancelAnimationFrame(PICRAF);const h=$('#cPic');h.className='fig';h.innerHTML='<canvas></canvas>';const go=VIS[s.v]($('#lbody canvas'),$('#lbody .slider'),$('#lbody .readout'));requestAnimationFrame(go);new ResizeObserver(go).observe(h)}else drawPic($('#cPic'),s.pic);
+ setFoot('',last?'Got it':'Next →',()=>{if(!last)cardStep(c,u,i+1);else if(L.cards.length)showCard();else{markSeen();save();nextQ()}},i?'<button class="flagbtn" id="stepBack">← Back</button>':'');
+ const bk=$('#stepBack');if(bk)bk.onclick=()=>cardStep(c,u,i-1)}
 function showCard(){const c=L.cards.shift();cur=null;
  if(c.basics){L.cardKey=null;hardReset(false);$('#prog').style.width='0%';$('#combo').textContent='';
   $('#lbody').innerHTML=`<div class="kind" style="color:#5b6b8c">YOUR BASICS LEVEL</div><div class="card pop"><h2>The skills underneath</h2><p>Built from what you marked hard and what you missed. Quick reminders first:</p>${c.basics.map(b=>`<div class="ex" style="margin-top:8px"><b>${B[b].n}</b><br>${B[b].tip}</div>`).join('')}</div><div style="display:flex;gap:10px;align-items:center;margin-top:16px">${delta('happy',48)}<span style="font-size:15px;color:var(--mute)">No rush. These are the bricks the calculus stands on.</span></div>`;
   setFoot('','Start',()=>nextQ());return}
  const u=L.mode==='lab'?LAB[L.u]:U[L.u];L.cardKey=(L.mode==='lab'?'lc':'c')+L.u;hardReset(true);$('#prog').style.width='0%';$('#combo').textContent='';
+ if(c.steps)return cardStep(c,u,0);
  $('#lbody').innerHTML=`<div class="kind" style="color:${u.c}">NEW IDEA · ${u.s.toUpperCase()}</div><div class="card pop"><h2>${c.h}</h2><p>${c.p}</p>${c.v?'<div class="fig"><canvas></canvas></div><input type="range" class="slider" aria-label="Drag to explore"><div class="readout"></div>':''}${c.ex?'<div class="ex">'+c.ex+'</div>':''}</div><div style="display:flex;gap:10px;align-items:center;margin-top:16px">${delta('happy',48)}<span style="font-size:15px;color:var(--mute)">${c.v?'Drag the slider. Watch what changes.':'Read it once. The questions will lock it in.'}</span></div>`;
  if(c.v){const go=VIS[c.v]($('#lbody canvas'),$('#lbody .slider'),$('#lbody .readout'));requestAnimationFrame(go);const ro=new ResizeObserver(go);ro.observe($('#lbody .fig'))}
  setFoot('', 'Got it', ()=>{if(L.cards.length)showCard();else{markSeen();save();nextQ()}})}
@@ -722,12 +869,12 @@ function nextQ(){if(L.mode!=='bolt'&&!L.q.length)return finish();if(L.mode==='bo
  if(L.mode!=='bolt'){$('#prog').style.width=(L.done/L.total*100)+'%';$('#combo').className='combo';$('#combo').textContent=L.combo>=3?L.combo+' in a row':''}
  const lab={mc:'Pick the right answer',tf:'True or false?',num:'Type the answer',tiles:'Tap the tiles in order'}[cur.type];
  const hint=(S.hints||0)<6?'<span class="hint"> · swipe left if it feels hard</span>':'';S.hints=(S.hints||0)+1;
- let h=`<div class="kind">${lab}${hint}</div><p class="q pop">${cur.q}</p>`;
+ let h=`<div class="kind">${lab}${hint}</div><p class="q pop">${cur.q}</p>${cur.pic?'<div id="qPic"></div>':''}`;
  if(cur.type==='mc')h+=`<div class="ch">${cur.ch.map((c,i)=>`<button class="opt" data-i="${i}">${c}</button>`).join('')}</div>`;
  if(cur.type==='tf')h+=`<div class="ch tf"><button class="opt" data-i="0">True</button><button class="opt" data-i="1">False</button></div>`;
  if(cur.type==='num')h+=`<div class="disp" id="disp" aria-live="polite"></div><div class="pad">${['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','',''].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'delete':k}">${k}</button>`:'<span></span>').join('')}</div>`;
  if(cur.type==='tiles')h+=`<div class="slot" id="slot"></div><div class="bank">${cur.bank.map((t,i)=>`<button class="tile" data-i="${i}">${tl(t)}</button>`).join('')}</div>`;
- $('#lbody').innerHTML=h;$('#lbody').scrollTop=0;setFoot('','Check',null)}
+ $('#lbody').innerHTML=h;drawPic($('#qPic'),cur.pic);$('#lbody').scrollTop=0;setFoot('','Check',null)}
 const tl=t=>t.startsWith('^')?`<sup>${neg(t.slice(1))}</sup>`:neg(t);
 
 $('#lbody').addEventListener('click',e=>{if(!cur||$('#foot').classList.contains('good')||$('#foot').classList.contains('bad'))return;
@@ -777,7 +924,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.que
 $('#snd').textContent='Sound: '+(S.sound?'on':'off');$('#snd').onclick=()=>{S.sound=S.sound?0:1;save();$('#snd').textContent='Sound: '+(S.sound?'on':'off')};
 header();map();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-window.__U=U;window.__LAB=LAB;window.__KN=KN;window.__NEED=NEED;
+window.__U=U;window.__LAB=LAB;window.__PICS=PICS;window.__KN=KN;window.__NEED=NEED;
 }
 </script>
 </body>

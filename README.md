@@ -15,20 +15,25 @@ Six short units on a path. Each unit unlocks the next.
 | 4 | Max and min | f′(x) = 0, second-derivative test |
 | 5 | Integrals | area under a curve, reverse power rule, definite integrals |
 
-## Limits Lab (new)
+## Limits Lab (new): picture first
 
-Limits from zero, for anyone who finds limits hard. It sits on the path right after the Warm-up, before Unit 1, and is open from the start. Six small levels; each one unlocks the next:
+Limits from the very basics, for anyone who finds limits hard or cannot picture them. It sits right after the Warm-up and is open from the start. Seven small levels, each unlocking the next:
 
-| Level | Topic | Moving graph |
-| --- | --- | --- |
-| 1 | What a limit means: heading, not landing; holes; notation | two walkers close in on a hole |
-| 2 | Left side, right side: x → a⁻ and x → a⁺, jumps, \|x\|/x | a jump where the two roads miss |
-| 3 | Just plug it in: polynomials, fractions, roots; number, 0/0 or k/0? | |
-| 4 | 0/0: factor and cancel, x³ − a³, square roots (conjugate), why cancelling is allowed | |
-| 5 | Towards infinity: highest power wins; 1/x blowing up near 0 | race to 10,000; 1/x near 0 |
-| 6 | Special limits and boss: sin(kx)/x, (eˣ − 1)/x, (1 + 1/n)ⁿ → e, choosing the right tool | zoom into sin x and y = x |
+| Level | Topic |
+| --- | --- |
+| 0 | Pictures first: a function as a machine, dots and graphs, the number line |
+| 1 | What a limit means: walkers heading to a hole; the road, not the dot |
+| 2 | Left side, right side: jumps, 2⁻ and 2⁺, \|x\|/x |
+| 3 | Just plug it in: the machine; number, 0/0 or number/0 |
+| 4 | 0/0: factor and cancel with coloured matching brackets |
+| 5 | Towards infinity: giants and crumbs (size bars), 1/x blowing up |
+| 6 | Special limits and boss: sin x / x, famous limits, pick the tool |
 
-Every question has step-by-step explanation slides, fresh numbers each time, and the Hard button feeds **My difficulty report**, which builds the Basics level. Played levels join the Practice mix. The Notes tab has a "Limits Lab extras" rule list.
+How it teaches:
+- **Idea cards are picture steps:** one short line and one picture per screen, with Next and Back. Walkers move on the graphs by themselves; some steps have a slider to try.
+- **Questions show a picture** (graph, number line, machine, fraction, bars) instead of a paragraph.
+- **Every explanation step has its own picture**, and the question's picture stays at the top.
+- The Hard button and misses feed **My difficulty report** and the Basics level; played levels join Practice.
 
 ## How it teaches
 
