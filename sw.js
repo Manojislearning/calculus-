@@ -1,5 +1,5 @@
 // Offline support: keeps the game playable without internet after the first visit.
-const CACHE = 'delta-v2';
+const CACHE = 'delta-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

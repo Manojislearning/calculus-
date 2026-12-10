@@ -17,11 +17,23 @@ Six short units on a path. Each unit unlocks the next.
 
 ## Picture-first teaching
 
-Warm-up, Unit 1 and the Limits Lab teach with pictures first: idea cards are one short line and one picture per screen (Next / Back), questions show a graph, number line, machine, fraction or size bars, and every explanation step has its own picture.
+Graph School, Warm-up, Units 1–3 and the Limits Lab teach with pictures first: idea cards are one short line and one picture per screen (Next / Back), questions show a graph, number line, machine, fraction or size bars, and every explanation step has its own picture.
 - **Warm-up:** slope as "1 step right, how far up" triangles on the graph; powers as counted x-boxes (x²·x³ = 5 x's, (x²)³ = 3 copies of x·x).
 - **Unit 1:** a one-minute limits recap with walkers and the three tools, pointing to the Limits Lab for the full path.
 
-## Limits Lab (new): picture first
+## Graph School (new): read graphs from zero
+
+Sits at the top of the path, before Warm-up. Five levels, one picture per step:
+
+1. **Dots and axes** – x across, y up, a dot's address (x, y).
+2. **Reading a graph** – go to x, walk to the curve, read the height; y-intercept, zeros, highest point.
+3. **Shapes of graphs** – line, U (x²), wave (sin x), 1/x; going up or down.
+4. **Moving graphs** – +c moves up, (x − c) moves right, minus sign flips.
+5. **Graph stories** – distance–time graphs: flat = stopped, steep = fast.
+
+Units 2 (derivatives) and 3 (derivative rules) are now picture first too: slope triangles, tangent lines, rule machines.
+
+## Limits Lab: picture first
 
 Limits from the very basics, for anyone who finds limits hard or cannot picture them. It sits right after the Warm-up and is open from the start. Seven small levels, each unlocking the next:
 
