@@ -36,7 +36,20 @@ Sits after the Warm-up, before the Limits Lab. Six levels, picture first:
 
 New question type: **Tap all that fit** (pick every element of A ∩ B, every integer, every subset…).
 
-## Trigonometry (new): from angles to sin x / x
+## Functions (new, Stage 4): BMTC131 Block 2
+
+Sits between Sets & Numbers and Trigonometry. Six levels plus a boss:
+
+| Level | Topic |
+| --- | --- |
+| 1 | What a function is: arrow diagrams, sets of pairs, vertical line test |
+| 2 | Domain and range: no ÷ 0, no √ of a negative, reading range from a graph |
+| 3 | One-one and onto: arrow diagrams, horizontal line test, bijective |
+| 4 | Composite functions: f(g(x)), order matters |
+| 5 | Inverse functions: undo machine, finding f⁻¹, mirror in y = x |
+| 6 | Special functions: even/odd, \|x\|, greatest integer [x], signum |
+
+## Trigonometry: from angles to sin x / x
 
 Sits after Sets & Numbers, before the Limits Lab. Seven levels, picture first:
 

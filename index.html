@@ -387,7 +387,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 
 /* ---------- saved progress ---------- */
 const KEY='delta-calc-v1';
-let S={xp:0,crowns:[0,0,0,0,0,0],seen:[0,0,0,0,0,0],streak:0,last:'',day:'',dayXp:0,weak:{},best:0,sound:1,hard:{},miss:{},basicsRuns:0,lab:[0,0,0,0,0,0,0],labSeen:[0,0,0,0,0,0,0],gra:[0,0,0,0,0],graSeen:[0,0,0,0,0],set:[0,0,0,0,0,0],setSeen:[0,0,0,0,0,0],trg:[0,0,0,0,0,0,0],trgSeen:[0,0,0,0,0,0,0],boss:{},pre:{}};
+let S={xp:0,crowns:[0,0,0,0,0,0],seen:[0,0,0,0,0,0],streak:0,last:'',day:'',dayXp:0,weak:{},best:0,sound:1,hard:{},miss:{},basicsRuns:0,lab:[0,0,0,0,0,0,0],labSeen:[0,0,0,0,0,0,0],gra:[0,0,0,0,0],graSeen:[0,0,0,0,0],set:[0,0,0,0,0,0],setSeen:[0,0,0,0,0,0],trg:[0,0,0,0,0,0,0],trgSeen:[0,0,0,0,0,0,0],fn:[0,0,0,0,0,0],fnSeen:[0,0,0,0,0,0],boss:{},pre:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 if(S.lab.length===6){S.lab=[S.lab.some(c=>c>0)?1:0].concat(S.lab);S.labSeen=[0,0,0,0,0,0,0];save()}
@@ -1227,8 +1227,140 @@ const TRG=[
 ];
 function vtab(rows){return `<table class="sptab">${rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join('')}</tr>`).join('')}</table>`}
 
+/* ---------- Functions (Dec 2026): BMTC131 Block 2 basics, picture first ---------- */
+/* arrow diagram: A on the left, Bv on the right, ar = [[i, j]] arrows */
+const mapS=(A,Bv,ar,o={})=>{const id='mk'+(VID++),ys=n=>Array.from({length:n},(_,i)=>100+(i-(n-1)/2)*Math.min(40,150/Math.max(1,n-1)));const ya=ys(A.length),yb=ys(Bv.length);
+ return `<svg class="tsv wide" viewBox="0 0 300 200" role="img" aria-label="arrow diagram"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e85d04"/></marker></defs>
+ <ellipse cx="62" cy="100" rx="44" ry="90" fill="none" stroke="#7b61ff" stroke-width="3"/><ellipse cx="238" cy="100" rx="44" ry="90" fill="none" stroke="#ff7a1a" stroke-width="3"/>
+ <text x="62" y="14" text-anchor="middle" class="tl" fill="#7b61ff">${o.X||'X'}</text><text x="238" y="14" text-anchor="middle" class="tl" fill="#ff7a1a">${o.Y||'Y'}</text>
+ ${ar.map(([i,j])=>`<line x1="80" y1="${ya[i]}" x2="218" y2="${yb[j]}" stroke="#e85d04" stroke-width="3" marker-end="url(#${id})"/>`).join('')}
+ ${A.map((a,i)=>`<text x="62" y="${ya[i]+6}" text-anchor="middle" class="tl">${neg(String(a))}</text>`).join('')}${Bv.map((b,j)=>`<text x="238" y="${yb[j]+6}" text-anchor="middle" class="tl">${neg(String(b))}</text>`).join('')}</svg>`};
+const circG=r=>G([-r-1,r+1,-r-1,r+1],{curves:[{f:x=>Math.abs(x)<=r?Math.sqrt(r*r-x*x):NaN,c:'#e85d04'},{f:x=>Math.abs(x)<=r?-Math.sqrt(r*r-x*x):NaN,c:'#e85d04'}]});
+const flr=x=>Math.abs(x-Math.round(x))<.04?NaN:Math.floor(x);
+const VLINE=[['a straight line',G([-3,3,-3,3],{curves:[{f:x=>x/2+.5,c:'#e85d04'}]}),0],['a U-shape (y = x²)',G([-3,3,-1,5],{curves:[{f:x=>x*x/2,c:'#e85d04'}]}),0],['a circle',circG(2),1],['a sideways U (x = y²)',G([-1,5,-3,3],{curves:[{f:x=>x>=0?Math.sqrt(x):NaN,c:'#e85d04'},{f:x=>x>=0?-Math.sqrt(x):NaN,c:'#e85d04'}]}),1],['an S-curve (y = x³)',G([-2.5,2.5,-4,4],{curves:[{f:x=>x*x*x/3,c:'#e85d04'}]}),0]];
+const FN=[
+{t:'Level 1',s:'What a function is',c:'#e85d04',d:'One input → exactly one output.',
+ cards:[{h:'A rule with one answer',steps:[
+   {say:'A function takes each input to <b>exactly one</b> output.',pic:{html:mach('3','x²','9')}},
+   {say:'As arrows: every dot on the left sends <b>one</b> arrow.',pic:{html:mapS([1,2,3],[2,4,6],[[0,0],[1,1],[2,2]])}},
+   {say:'Two outputs can share one dot. That is fine.',pic:{html:mapS([-2,2,3],[4,9],[[0,0],[1,0],[2,1]])}},
+   {say:'One input with <b>two</b> arrows? Not a function.',pic:{html:mapS([1,2],[5,6,7],[[0,0],[0,1],[1,2]])}},
+   {say:'A left dot with <b>no</b> arrow? Also not a function.',pic:{html:mapS([1,2,3],[5,6],[[0,0],[1,1]])}}]},
+  {h:'The vertical line test',steps:[
+   {say:'On a graph, x is the input. Slide a vertical line across.',pic:G([-3,3,-1,5],{curves:[{f:x=>x*x/2,c:'#e85d04'}],v:1.2})},
+   {say:'It hits the curve once every time → function.',pic:G([-3,3,-1,5],{curves:[{f:x=>x*x/2,c:'#e85d04'}],v:1.2,dots:[[1.2,.72,'#2f8fd8']]})},
+   {say:'A circle gets hit twice → not a function.',pic:Object.assign(circG(2),{v:1,dots:[[1,Math.sqrt(3),'#ef4f4f'],[1,-Math.sqrt(3),'#ef4f4f']]})}]}],
+ g:[()=>{const t=ri(0,2),A=[1,2,3],Bv=[4,5,6];let ar=[[0,ri(0,2)],[1,ri(0,2)],[2,ri(0,2)]];if(t===1)ar.push([ri(0,2),3]);if(t===2)ar.splice(ri(0,2),1);const Bs=t===1?[4,5,6,7]:Bv;const ch=['Yes, it is a function','No: an input has two arrows','No: an input has no arrow'];return{type:'mc',k:'f1a',q:'Is this a function?',pic:{html:mapS(A,Bs,ar)},ch,ans:t,why:['Every input sends exactly one arrow.','One input sends two arrows.','One input sends no arrow.'][t],
+     st:[T('Check each left dot: how many arrows leave it?',A.map((a,i)=>`${a}: ${ar.filter(x=>x[0]===i).length}`).join(' &nbsp; ')),T('A function needs exactly 1 from every dot.',t?'not all 1 → ✗':'all 1 → ✓'),T('So:',ch[t])]}},
+    ()=>{const a=nz(-3,4),b=ri(-9,9),k=nz(-4,4),r=a*k*k+b;return{type:'num',k:'f1b',q:`f(x) = ${sp(poly([[a,2],[b,0]]))}. Find f(${neg(k)}).`,pic:{html:mach(neg(k),poly([[a,2],[b,0]]),'?')},ans:r,why:`${neg(a)}·${pr(k)}² ${sg(b)} = ${neg(r)}.`,
+     st:[T('Replace x with '+neg(k)+' (in brackets).',`f(${neg(k)}) = ${neg(a)}·${pr(k)}² ${sg(b)}`),T('Square first.',`= ${neg(a)}·${k*k} ${sg(b)}`),T('Then the rest.',`= ${neg(r)}`)]}},
+    ()=>{const p=pick(VLINE);return{type:'tf',k:'f1c',q:`This graph (${p[0]}) is a function.`,pic:p[1],ans:p[2],why:p[2]?'A vertical line hits it twice.':'Every vertical line hits it once.',
+     st:[T('Vertical line test: slide a vertical line across.','',p[1]),T(p[2]?'Somewhere it hits twice.':'It never hits more than once.',p[2]?'2 hits → not a function':'1 hit → function'),T('So:',p[2]?'FALSE':'TRUE')]}},
+    ()=>{const R=[['{(1, 2), (2, 3), (3, 4)}',1],['{(1, 2), (1, 3), (2, 4)}',0],['{(0, 5), (1, 5), (2, 5)}',1],['{(2, 1), (3, 1), (2, 7)}',0],['{(−1, 1), (1, 1), (0, 0)}',1],['{(4, 2), (4, −2), (9, 3)}',0],['{(5, 0)}',1]];const c=shuf(R).slice(0,5);if(!c.some(x=>x[1]))c[0]=R[0];return{type:'pick',k:'f1d',q:'Tap every set of pairs that is a <b>function</b>.',ch:c.map(x=>x[0]),ans:c.map((x,i)=>x[1]?i:-1).filter(i=>i>=0),why:'A first number may not appear twice with different second numbers.',
+     st:[T('In (x, y), x is the input. Look for a repeated x.','same x, different y → ✗'),T('Check each set.',c.map(x=>(x[1]?'✓ ':'✗ ')+x[0]).join('<br>'))]}},
+    ()=>{const a=nz(2,5),b=ri(-6,6),x0=ri(-4,6),k=a*x0+b;return{type:'num',k:'f1e',q:`f(x) = ${sp(poly([[a,1],[b,0]]))} and f(a) = ${neg(k)}. Find a.`,ans:x0,why:`${a}a ${sg(b)} = ${neg(k)} → a = ${neg(x0)}.`,
+     st:[T('Write the equation.',`${a}a ${sg(b)} = ${neg(k)}`),T(`Move ${b<0?'−'+(-b):b} across.`,`${a}a = ${neg(k-b)}`),T(`Divide by ${a}.`,`a = ${neg(x0)}`)]}},
+    ()=>{const m=ri(2,5);let c=ri(1,7);while(c===m)c=ri(1,7);const R=`f(x) = ${m}x + ${c}`;const ch=shuf([R,`f(x) = ${m}(x + ${c})`,`f(x) = x + ${m+c}`,`f(x) = ${c}x + ${m}`]);return{type:'mc',k:'f1f',q:`“Multiply by ${m}, then add ${c}.” Which rule?`,pic:{html:mach('x','× '+m+', then + '+c,'?')},ch,ans:ch.indexOf(R),why:'Do the steps in order on x.',
+     st:[T('Start with x. Multiply first.',`${m}x`),T('Then add.',`${m}x + ${c}`),T('So:',R)]}}]},
+{t:'Level 2',s:'Domain and range',c:'#dc2f02',d:'Which inputs are allowed, which outputs come out.',
+ cards:[{h:'Allowed in, possible out',steps:[
+   {say:'<b>Domain</b>: every input the machine accepts.',pic:{html:mach('x','√x','?')+bigm('x ≥ 0 only')}},
+   {say:'Two things break a machine.',pic:{html:flow([['dividing by 0','not allowed','#dc2f02'],['√ of a negative','not allowed','#dc2f02']])}},
+   {say:'<b>Range</b>: every output that actually comes out.',pic:G([-3,3,-1,5],{curves:[{f:x=>x*x/2,c:'#dc2f02'}],h:0})},
+   {say:'x² is never negative, so its range is [0, ∞).',pic:{html:bigm('range of x² = [0, ∞)')}},
+   {say:'On a graph: domain is the shadow on the x-axis, range the shadow on the y-axis.',pic:G([-1,5,-1,6],{curves:[{f:x=>x>=1&&x<=4?x+1:NaN,c:'#dc2f02'}],dots:[[1,2,'#dc2f02'],[4,5,'#dc2f02']],nums:1})}]}],
+ g:[()=>{const a=nz(-6,6),R=`R − {${neg(a)}}`;const ch=shuf([R,`R − {${neg(-a)}}`,'R',`(${neg(a)}, ∞)`]);return{type:'mc',k:'f2a',q:`Domain of ${sp('1 / (x '+sg(-a)+')')}?`,ch,ans:ch.indexOf(R),why:`x = ${neg(a)} makes the bottom 0.`,
+     st:[T('Bottom cannot be 0.',`x ${sg(-a)} ≠ 0`),T('Solve.',`x ≠ ${neg(a)}`),T('Everything else is fine.',R)]}},
+    ()=>{const a=ri(-5,6),R=`[${neg(a)}, ∞)`;const ch=shuf([R,`(${neg(a)}, ∞)`,`(−∞, ${neg(a)}]`,'R']);return{type:'mc',k:'f2b',q:`Domain of ${sp('√('+xma(a)+')')}?`,ch,ans:ch.indexOf(R),why:`Inside the root must be ≥ 0.`,
+     st:[T('Inside a square root cannot be negative.',`${xma(a)} ≥ 0`),T('Solve.',`x ≥ ${neg(a)}`),T('As an interval (0 is allowed, so square bracket).',R,{html:ivl({min:a-2,max:a+4,a,b:Infinity,ca:1})})]}},
+    ()=>{const c=nz(-5,6),R=`[${neg(c)}, ∞)`;const ch=shuf([R,`(${neg(c)}, ∞)`,'R',`(−∞, ${neg(c)}]`]);return{type:'mc',k:'f2c',q:`Range of ${sp(poly([[1,2],[c,0]]))}?`,pic:G([-3,3,Math.min(c,0)-1,c+5],{curves:[{f:x=>x*x+c,c:'#dc2f02'}],h:c}),ch,ans:ch.indexOf(R),why:`x² ≥ 0, so x² ${sg(c)} ≥ ${neg(c)}.`,
+     st:[T('x² is never negative.','x² ≥ 0'),T(`${c<0?'Subtract':'Add'} ${Math.abs(c)} to both sides.`,`x² ${sg(c)} ≥ ${neg(c)}`),T('Lowest output is reached at x = 0.',R)]}},
+    ()=>{const m=ri(2,5),x0=ri(-4,6);return{type:'num',k:'f2d',q:`Which x is <b>not</b> allowed in ${sp('1 / ('+poly([[m,1],[-m*x0,0]])+')')}?`,ans:x0,why:`${poly([[m,1],[-m*x0,0]])} = 0 at x = ${neg(x0)}.`,
+     st:[T('Set the bottom to 0.',`${poly([[m,1],[-m*x0,0]])} = 0`),T('Move the number.',`${m}x = ${neg(m*x0)}`),T('Divide.',`x = ${neg(x0)} ✗`)]}},
+    ()=>{const a=ri(-3,4),cand=shuf([a-2,a-1,a,a+1,a+3,a-.5,a+.5]).slice(0,6).sort((x,y)=>x-y);return{type:'pick',k:'f2e',q:`Tap every x allowed in ${sp('√('+xma(a)+')')}`,ch:cand.map(v=>neg(String(v))),ans:cand.map((v,i)=>v>=a?i:-1).filter(i=>i>=0),why:`Need x ≥ ${neg(a)}.`,
+     st:[T('Rule:',`${xma(a)} ≥ 0 → x ≥ ${neg(a)}`),T('Check each.',cand.map(v=>neg(String(v))+(v>=a?' ✓':' ✗')).join(' &nbsp;'),{html:ivl({min:a-3,max:a+4,a,b:Infinity,ca:1,pts:cand.map(v=>[v,'',v>=a?'#3cb44a':'#ef4f4f'])})})]}},
+    ()=>{const x0=ri(-1,2),x1=x0+ri(2,3),c=pick([-1,1,2]),R=`[${neg(x0+c)}, ${neg(x1+c)}]`;const ch=shuf([R,`[${neg(x0)}, ${neg(x1)}]`,`(${neg(x0+c)}, ${neg(x1+c)})`,'R']);return{type:'mc',k:'f2f',q:'Range of this graph?',pic:G([x0-1.5,x1+1.5,Math.min(0,x0+c)-1.5,x1+c+1.5],{curves:[{f:x=>x>=x0&&x<=x1?x+c:NaN,c:'#dc2f02'}],dots:[[x0,x0+c,'#dc2f02'],[x1,x1+c,'#dc2f02']],nums:1}),ch,ans:ch.indexOf(R),why:`Lowest y ${neg(x0+c)}, highest y ${neg(x1+c)}.`,
+     st:[T('Range = heights the graph reaches. Look at the ends.',`lowest ${neg(x0+c)}, highest ${neg(x1+c)}`),T('Both end dots are filled → included.',R)]}}]},
+{t:'Level 3',s:'One-one and onto',c:'#d00000',d:'No sharing outputs; every output used.',
+ cards:[{h:'One-one (injective)',steps:[
+   {say:'<b>One-one</b>: different inputs always give different outputs.',pic:{html:mapS([1,2,3],[5,6,7],[[0,0],[1,1],[2,2]])}},
+   {say:'Two arrows landing on one dot → not one-one.',pic:{html:mapS([-2,2,3],[4,9],[[0,0],[1,0],[2,1]])}},
+   {say:'On a graph: the <b>horizontal</b> line test. Hit twice → not one-one.',pic:G([-3,3,-1,5],{curves:[{f:x=>x*x/2,c:'#d00000'}],h:2,dots:[[-2,2,'#ef4f4f'],[2,2,'#ef4f4f']]})}]},
+  {h:'Onto (surjective)',steps:[
+   {say:'<b>Onto</b>: every dot on the right gets at least one arrow.',pic:{html:mapS([1,2,3],[5,6],[[0,0],[1,1],[2,1]])}},
+   {say:'A lonely dot on the right → not onto.',pic:{html:mapS([1,2],[5,6,7],[[0,0],[1,1]])}},
+   {say:'Both one-one and onto: <b>bijective</b>. Perfect pairs.',pic:{html:mapS(['a','b','c'],[1,2,3],[[0,1],[1,2],[2,0]])}}]}],
+ g:[()=>{const t=ri(0,3);let A,Bv,ar;if(t===0){A=[1,2,3];Bv=[4,5,6];ar=shuf([0,1,2]).map((j,i)=>[i,j])}else if(t===1){A=[1,2];Bv=[4,5,6];const s=shuf([0,1,2]);ar=[[0,s[0]],[1,s[1]]]}else if(t===2){A=[1,2,3];Bv=[4,5];ar=[[0,0],[1,1],[2,ri(0,1)]]}else{A=[1,2,3];Bv=[4,5,6];const j=ri(0,2);ar=[[0,j],[1,j],[2,(j+1)%3]]}
+     const ch=['one-one and onto','one-one, not onto','onto, not one-one','neither'];return{type:'mc',k:'f3a',q:'What kind of function is this?',pic:{html:mapS(A,Bv,ar)},ch,ans:t,why:['No sharing, nothing left over.','No sharing, but a right dot is left over.','Every right dot is used, but two arrows share one.','Two arrows share, and a right dot is left over.'][t],
+     st:[T('One-one? Look for two arrows landing on the same right dot.',t===0||t===1?'no sharing → one-one ✓':'sharing → not one-one ✗'),T('Onto? Look for a right dot with no arrow.',t===0||t===2?'all used → onto ✓':'one left over → not onto ✗'),T('So:',ch[t])]}},
+    ()=>{const P=[['y = x²',G([-3,3,-1,5],{curves:[{f:x=>x*x/2,c:'#d00000'}],h:2}),1],['y = x³',G([-2.5,2.5,-4,4],{curves:[{f:x=>x*x*x/3,c:'#d00000'}],h:1}),0],['y = 2x + 1',G([-3,3,-4,4],{curves:[{f:x=>2*x+1,c:'#d00000'}],h:1}),0],['y = |x|',G([-3,3,-1,4],{curves:[{f:x=>Math.abs(x),c:'#d00000'}],h:2}),1],['y = sin x',G([-.3,6.6,-1.5,1.5],{curves:[{f:Math.sin,c:'#d00000'}],h:.5}),1]];const p=pick(P);return{type:'tf',k:'f3b',q:`${sp(p[0])} is one-one.`,pic:p[1],ans:p[2],why:p[2]?'A horizontal line hits it more than once.':'Every horizontal line hits it once at most.',
+     st:[T('Horizontal line test.','',p[1]),T(p[2]?'The dashed line hits twice or more.':'No horizontal line hits twice.',p[2]?'not one-one':'one-one'),T('So:',p[2]?'FALSE':'TRUE')]}},
+    ()=>{const k=ri(2,7);return{type:'num',k:'f3c',q:`f(x) = x². f(${k}) = ${k*k}. Which <b>other</b> input also gives ${k*k}?`,ans:-k,why:`(−${k})² = ${k*k} too.`,
+     st:[T('Solve x² = '+(k*k)+'.',`x = ±${k}`),T('The other one:',`x = −${k}`),T('Two inputs, one output: x² is not one-one on R.',`f(${k}) = f(−${k})`)]}},
+    ()=>{const a=ri(2,6),b=nz(-5,5),fs=shuf([[`${a}x ${b<0?'−':'+'} ${Math.abs(b)}`,1],['x²',0],['|x|',0],['cos x',0]]);return{type:'mc',k:'f3d',q:'Which function is one-one on R?',ch:fs.map(x=>x[0]),ans:fs.findIndex(x=>x[1]),why:'A line that is not flat never repeats a height.',
+     st:[T('Look for repeats.','x²: f(−1) = f(1) &nbsp; |x|: f(−2) = f(2) &nbsp; cos: cos 0 = cos 2π'),T('The line keeps climbing, never repeats.',`${fs.find(x=>x[1])[0]} ✓`)]}},
+    ()=>{const P=[['f(x) = x² from R to R is onto.',1,'Negative outputs like −1 never come out.'],['f(x) = 2x + 1 from R to R is onto.',0,'Any y comes from x = (y − 1)/2.'],['A bijective function is both one-one and onto.',0,'That is the definition.'],['f(x) = x² from R to [0, ∞) is onto.',0,'Every y ≥ 0 comes from x = √y.']];const p=pick(P);return{type:'tf',k:'f3e',q:p[0],ans:p[1],why:p[2],
+     st:[T('Onto asks: does every output in the target set get hit?',p[2]),T('So:',p[1]?'FALSE':'TRUE')]}}]},
+{t:'Level 4',s:'Composite functions',c:'#9d0208',d:'One machine feeding another: f(g(x)).',
+ cards:[{h:'Chain the machines',steps:[
+   {say:'f(g(x)): first g, then f. <b>Inside first.</b>',pic:{html:mach('2','g: x²','4')+mach('4','f: x + 1','5')}},
+   {say:'We write it f ∘ g, read “f of g”.',pic:{html:bigm('(f ∘ g)(2) = f(g(2)) = f(4) = 5')}},
+   {say:'Swap the order and the answer changes.',pic:{html:mach('2','f: x + 1','3')+mach('3','g: x²','9')+bigm('(g ∘ f)(2) = 9 ≠ 5')}},
+   {say:'For a formula, put the whole of g(x) into f.',pic:{html:bigm('f(g(x)) = x² + 1')}}]}],
+ g:[()=>{const a=nz(-3,4),b=ri(-6,6),k=nz(-3,3),gk=k*k,r=a*gk+b;return{type:'num',k:'f4a',q:`f(x) = ${sp(poly([[a,1],[b,0]]))}, g(x) = x². Find ${sp('(f ∘ g)('+neg(k)+')')}.`,pic:{html:mach(neg(k),'g: x²','?')+mach('?','f: '+poly([[a,1],[b,0]]),'?')},ans:r,why:`g(${neg(k)}) = ${gk}, then f(${gk}) = ${neg(r)}.`,
+     st:[T('Inside first: g.',`g(${neg(k)}) = ${pr(k)}² = ${gk}`),T('Then f.',`f(${gk}) = ${neg(a)}·${gk} ${sg(b)}`),T('Work it out.',`= ${neg(r)}`)]}},
+    ()=>{const a=nz(-3,3),b=ri(-4,4),k=ri(-3,3),fk=a*k+b;return{type:'num',k:'f4b',q:`f(x) = ${sp(poly([[a,1],[b,0]]))}, g(x) = x². Find ${sp('(g ∘ f)('+neg(k)+')')}.`,ans:fk*fk,why:`f(${neg(k)}) = ${neg(fk)}, then g = ${fk*fk}.`,
+     st:[T('Inside first: f.',`f(${neg(k)}) = ${neg(a)}·${pr(k)} ${sg(b)} = ${neg(fk)}`),T('Then g squares it.',`g(${neg(fk)}) = ${pr(fk)}²`),T('So:',`= ${fk*fk}`)]}},
+    ()=>{const p=nz(-6,6),q=ri(2,6),R=`${q}x ${sg(p)}`;const ch=shuf([R,`${q}(x ${sg(p)})`,`${q}x · ${pr(p)}`,`x ${sg(p+q)}`]);return{type:'mc',k:'f4c',q:`f(x) = ${sp('x '+sg(p))}, g(x) = ${sp(q+'x')}. ${sp('f(g(x))')} = ?`,ch,ans:ch.indexOf(R),why:`Put ${q}x into f.`,
+     st:[T('f adds '+neg(p)+' to whatever goes in.',`f(□) = □ ${sg(p)}`),T(`Put g(x) = ${q}x in the box.`,`f(${q}x) = ${q}x ${sg(p)}`)]}},
+    ()=>({type:'tf',k:'f4d',q:'f ∘ g and g ∘ f are always the same.',ans:1,why:'f(x) = x + 1, g(x) = x²: f(g(2)) = 5 but g(f(2)) = 9.',
+     st:[T('Try f(x) = x + 1, g(x) = x² at x = 2.','f(g(2)) = f(4) = 5'),T('The other order.','g(f(2)) = g(3) = 9'),T('5 ≠ 9, so:','FALSE')]}),
+    ()=>{const k=ri(-3,5),f1=2*k-1,f2=2*f1-1;return{type:'num',k:'f4e',q:`f(x) = 2x − 1. Find ${sp('f(f('+neg(k)+'))')}.`,ans:f2,why:`f(${neg(k)}) = ${neg(f1)}, f(${neg(f1)}) = ${neg(f2)}.`,
+     st:[T('Inside first.',`f(${neg(k)}) = 2·${pr(k)} − 1 = ${neg(f1)}`),T('Feed it in again.',`f(${neg(f1)}) = 2·${pr(f1)} − 1`),T('So:',`= ${neg(f2)}`)]}}]},
+{t:'Level 5',s:'Inverse functions',c:'#6a040f',d:'Run the machine backwards.',
+ cards:[{h:'Undo the machine',steps:[
+   {say:'f⁻¹ <b>undoes</b> f: it takes the output back to the input.',pic:{html:mach('3','f: 2x + 1','7')+mach('7','f⁻¹','3')}},
+   {say:'Undo the steps in reverse order.',pic:{html:flow([['f: × 2, then + 1','f⁻¹: − 1, then ÷ 2','#6a040f']])}},
+   {say:'To find a formula: write y = f(x), solve for x.',pic:{html:bigm('y = 2x + 1 → x = (y − 1)/2','so f⁻¹(x) = (x − 1)/2')}},
+   {say:'The graph of f⁻¹ is the mirror image of f in y = x.',pic:G([-3,4,-3,4],{curves:[{f:x=>2*x+1,c:'#6a040f'},{f:x=>(x-1)/2,c:'#2f8fd8'},{f:x=>x,c:'rgba(128,110,90,.6)'}]})},
+   {say:'Only one-one functions have an inverse.',pic:{html:bigm('x² on R: no inverse','both 2 and −2 give 4')}}]}],
+ g:[()=>{const a=nz(2,5),b=ri(-6,6),x0=ri(-4,5),k=a*x0+b;return{type:'num',k:'f5a',q:`f(x) = ${sp(poly([[a,1],[b,0]]))}. Find ${sp('f⁻¹('+neg(k)+')')}.`,pic:{html:mach('?','f','<b>'+neg(k)+'</b>')},ans:x0,why:`Solve ${a}x ${sg(b)} = ${neg(k)}.`,
+     st:[T('f⁻¹('+neg(k)+') asks: which input gives '+neg(k)+'?',`${a}x ${sg(b)} = ${neg(k)}`),T('Undo + '+neg(b)+'.',`${a}x = ${neg(k-b)}`),T('Undo × '+a+'.',`x = ${neg(x0)}`)]}},
+    ()=>{const a=ri(2,6),b=nz(-7,7),R=`(x ${sg(-b)}) / ${a}`;const ch=shuf([R,`(x ${sg(b)}) / ${a}`,`${a}x ${sg(-b)}`,`1 / (${a}x ${sg(b)})`]);return{type:'mc',k:'f5b',q:`f(x) = ${sp(a+'x '+sg(b))}. ${sp('f⁻¹(x)')} = ?`,ch,ans:ch.indexOf(R),why:'Swap and solve.',
+     st:[T('Write y = f(x).',`y = ${a}x ${sg(b)}`),T(`Undo ${b<0?'− '+(-b):'+ '+b}.`,`y ${sg(-b)} = ${a}x`),T(`Undo × ${a}.`,`x = (y ${sg(-b)}) / ${a}`),T('Rename y as x.',`f⁻¹(x) = ${R}`)]}},
+    ()=>{const k=nz(-9,12);return{type:'num',k:'f5c',q:`f is one-one. What is ${sp('f⁻¹(f('+neg(k)+'))')}?`,ans:k,why:'Doing and undoing gets you back.',
+     st:[T('f takes '+neg(k)+' somewhere.',`f(${neg(k)}) = y`),T('f⁻¹ brings it back.',`f⁻¹(y) = ${neg(k)}`)]}},
+    ()=>{const P=[['Every function has an inverse.',1,'x² on R is not one-one, so no inverse.'],['f(x) = 3x has inverse x/3.',0,'Divide undoes multiply.'],['The graph of f⁻¹ is f mirrored in y = x.',0,'Swapping x and y reflects in y = x.'],['f⁻¹(x) means 1/f(x).',1,'It means the undo machine, not 1 over f.']];const p=pick(P);return{type:'tf',k:'f5d',q:p[0],ans:p[1],why:p[2],
+     st:[T('Remember: an inverse undoes, and needs one-one.',p[2]),T('So:',p[1]?'FALSE':'TRUE')]}},
+    ()=>{const P=[['x + 5','x − 5'],['eˣ','ln x'],['x³','∛x'],['2x','x/2'],['x − 4','x + 4']];const p=pick(P);const ch=shuf([p[1]].concat(shuf(P.filter(x=>x!==p).map(x=>x[1])).slice(0,3)));return{type:'mc',k:'f5e',q:`Inverse of ${sp('f(x) = '+p[0])}?`,ch,ans:ch.indexOf(p[1]),why:`${p[1]} undoes ${p[0]}.`,
+     st:[T('Ask: which machine undoes this one?',`${p[0]} ↔ ${p[1]}`),T('Check with a number.',p[0]==='eˣ'?'e² = 7.389…, ln 7.389… = 2 ✓':'it brings the number back ✓')]}}]},
+{t:'Level 6',s:'Special functions',c:'#370617',d:'Even, odd, |x|, [x] and signum.',
+ cards:[{h:'Even and odd',steps:[
+   {say:'<b>Even</b>: f(−x) = f(x). Mirror image in the y-axis.',pic:G([-3,3,-1,5],{curves:[{f:x=>x*x/2,c:'#370617'}],dots:[[-2,2,'#ff7a1a'],[2,2,'#ff7a1a']]})},
+   {say:'<b>Odd</b>: f(−x) = −f(x). Turn it half a turn about the origin.',pic:G([-2.5,2.5,-4,4],{curves:[{f:x=>x*x*x/3,c:'#370617'}],dots:[[-1.5,-1.125,'#ff7a1a'],[1.5,1.125,'#ff7a1a']]})},
+   {say:'Examples.',pic:{html:flow([['x², x⁴, cos x, |x|','even','#370617'],['x, x³, sin x','odd','#370617'],['x² + x, x + 1','neither','#370617']])}}]},
+  {h:'Three special graphs',steps:[
+   {say:'<b>|x|</b>: the V. Distance from 0.',pic:G([-3,3,-1,4],{curves:[{f:Math.abs,c:'#370617'}]})},
+   {say:'<b>[x]</b> greatest integer: the biggest whole number ≤ x. Steps.',pic:G([-3,3,-3.5,3],{curves:[{f:flr,c:'#370617'}],nums:1})},
+   {say:'Careful with negatives: go <b>down</b>.',pic:{html:bigm('[2.7] = 2 &nbsp; [−2.3] = −3')}},
+   {say:'<b>sgn x</b> (signum): the sign only.',pic:{html:bigm('sgn x = 1 if x &gt; 0, 0 if x = 0, −1 if x &lt; 0')}}]}],
+ g:[()=>{const P=[['x²',0],['x³',1],['x² + x',2],['cos x',0],['sin x',1],['|x|',0],['x³ + x',1],['x + 1',2],['x⁴ − 3x²',0],['5',0],['x⁵',1],['eˣ',2]];const p=pick(P);const ch=['even','odd','neither'];return{type:'mc',k:'f6a',q:`${sp('f(x) = '+p[0])} is…`,ch,ans:p[1],why:['f(−x) = f(x).','f(−x) = −f(x).','f(−x) is neither f(x) nor −f(x).'][p[1]],
+     st:[T('Put −x in.',`f(−x) = ${p[0].replace(/x/g,'(−x)')}`),T('Simplify and compare with f(x).',['= f(x)','= −f(x)','neither'][p[1]]),T('So:',ch[p[1]])]}},
+    ()=>{const v=+((nz(-4,4))+pick([.2,.5,.7,.9])*pick([1,-1])).toFixed(1),r=Math.floor(v);return{type:'num',k:'f6b',q:`${sp('['+neg(String(v))+']')} = ?<br><small style="font-size:15px;color:var(--mute)">[x] = greatest integer ≤ x</small>`,pic:{html:ivl({min:r-1,max:r+2,pts:[[v,neg(String(v)),'#e0458f'],[r,'','#370617']]})},ans:r,why:`The whole number just at or below ${neg(String(v))} is ${neg(r)}.`,
+     st:[T('Find '+neg(String(v))+' on the line.','',{html:ivl({min:r-1,max:r+2,pts:[[v,neg(String(v)),'#e0458f'],[r,neg(r),'#370617']]})}),T('Step <b>left</b> (down) to the nearest whole number.',`[${neg(String(v))}] = ${neg(r)}`)]}},
+    ()=>{const a=nz(-9,9),b=nz(-9,9);return{type:'num',k:'f6c',q:sp(`|${neg(a)}| + |${neg(b)}| = ?`),ans:Math.abs(a)+Math.abs(b),why:`${Math.abs(a)} + ${Math.abs(b)}.`,
+     st:[T('Each |…| is a distance: drop the minus.',`|${neg(a)}| = ${Math.abs(a)} &nbsp; |${neg(b)}| = ${Math.abs(b)}`),T('Add.',`${Math.abs(a)} + ${Math.abs(b)} = ${Math.abs(a)+Math.abs(b)}`)]}},
+    ()=>{const e=Math.random()<.5,k=ri(2,7),v=nz(-9,9);return{type:'num',k:'f6d',q:`f is <b>${e?'even':'odd'}</b> and f(${k}) = ${neg(v)}. Find f(−${k}).`,ans:e?v:-v,why:e?'Even: f(−x) = f(x).':'Odd: f(−x) = −f(x).',
+     st:[T(e?'Even rule:':'Odd rule:',e?'f(−x) = f(x)':'f(−x) = −f(x)'),T('Put x = '+k+'.',e?`f(−${k}) = f(${k})`:`f(−${k}) = −f(${k})`),T('So:',`= ${neg(e?v:-v)}`)]}},
+    ()=>{const P=[['y = |x|',G([-3,3,-1,4],{curves:[{f:Math.abs,c:'#370617'}]})],['y = [x]',G([-3,3,-3.5,3],{curves:[{f:flr,c:'#370617'}]})],['y = x²',G([-3,3,-1,5],{curves:[{f:x=>x*x/2,c:'#370617'}]})],['y = sgn x',G([-3,3,-2,2],{curves:[{f:x=>x<-.04?-1:NaN,c:'#370617'},{f:x=>x>.04?1:NaN,c:'#370617'}],dots:[[0,0,'#370617']],holes:[[0,1,'#370617'],[0,-1,'#370617']]})]];const i=ri(0,3);return{type:'mc',k:'f6e',q:'Which function is drawn?',pic:P[i][1],ch:P.map(x=>x[0]),ans:i,why:['A V shape.','Flat steps.','A U shape.','−1, then a dot at 0, then 1.'][i],
+     st:[T('Look at the shape.',['V → |x|','steps → [x]','U → x²','three levels → sgn x'][i]),T('So:',P[i][0])]}},
+    ()=>{const v=pick([nz(-9,9),nz(-9,9),0]);return{type:'num',k:'f6f',q:sp(`sgn(${neg(v)}) = ?`),ans:Math.sign(v),why:v>0?'Positive → 1.':v<0?'Negative → −1.':'Zero → 0.',
+     st:[T('sgn only keeps the sign.','+ → 1 &nbsp; 0 → 0 &nbsp; − → −1'),T(`${neg(v)} is ${v>0?'positive':v<0?'negative':'zero'}.`,`sgn(${neg(v)}) = ${neg(Math.sign(v))}`)]}}]}
+];
+
 const TRK={gra:{list:GRA,cp:'gc',name:'Graph School',head:'#0b4f3a',title:'Read graphs from zero',sub:'Start here if graphs feel hard. Pictures, one step at a time.',done:'Graph School cleared! Every graph in calculus will feel easier now.'},
  set:{list:SET,cp:'sc',name:'Sets & Numbers',head:'#3b2a7a',title:'Sets and numbers',sub:'The language maths is written in: sets, number families, intervals, distance.',done:'Sets & Numbers cleared! You can read the language limits are written in.'},
+ fn:{list:FN,cp:'fc',name:'Functions',head:'#7a1f05',title:'Functions',sub:'Domain and range, one-one and onto, f(g(x)), inverses, |x| and [x]. BMTC131 Block 2.',done:'Functions cleared! You are ready for limits and continuity.'},
  trg:{list:TRG,cp:'tc',name:'Trigonometry',head:'#14505c',title:'Trigonometry from zero',sub:'Angles, SOH CAH TOA, the unit circle, and the small-angle idea behind limits.',done:'Trigonometry cleared! sin x / x will make sense now.'},
  lab:{list:LAB,cp:'lc',name:'Limits Lab',head:'#123f6b',title:'Limits from zero',sub:'Picture first, one small step at a time. New to this? Do Sets and Trigonometry first.',done:'Limits Lab cleared! Unit 1 will feel easy now.'}};
 
@@ -1324,15 +1456,26 @@ Object.assign(NEED,{t1a:['frac'],t1b:['neg'],t1c:['lin'],t1d:['lin'],t1e:['neg']
  t3a:['trig'],t3b:['frac','trig'],t3c:['sq','pow'],t3d:['frac'],t3e:['trig'],t3f:['frac','trig'],t4a:['trig'],t4b:['trig','neg'],t4c:['neg'],t4d:['neg','trig'],t4e:['trig','sq'],t4f:['frac','neg'],
  t5a:['trig','sq'],t5b:['trig'],t5c:['frac','sq'],t5d:['trig'],t6a:['trig'],t6b:['neg'],t6c:['frac'],t6d:['frac','sq'],t6e:['trig'],t6f:['trig'],
  t7a:['trig'],t7b:['frac','trig'],t7c:['trig'],t7d:['frac'],t7e:['trig','frac'],t7f:['frac'],tc0:['frac'],tc1:['frac'],tc2:['trig','frac'],tc3:['trig','neg'],tc4:['trig','sq'],tc5:['trig'],tc6:['trig','frac']});
+Object.assign(KN,{f1a:'Functions: is it a function? (arrows)',f1b:'Functions: working out f(k)',f1c:'Functions: vertical line test',f1d:'Functions: sets of pairs',f1e:'Functions: finding the input',f1f:'Functions: words to a rule',
+ f2a:'Functions: domain of 1/(x − a)',f2b:'Functions: domain of √(x − a)',f2c:'Functions: range of x² + c',f2d:'Functions: the excluded x',f2e:'Functions: allowed inputs',f2f:'Functions: range from a graph',
+ f3a:'Functions: one-one and onto (arrows)',f3b:'Functions: horizontal line test',f3c:'Functions: x² is not one-one',f3d:'Functions: spotting one-one',f3e:'Functions: onto facts',
+ f4a:'Functions: (f ∘ g)(k)',f4b:'Functions: (g ∘ f)(k)',f4c:'Functions: f(g(x)) formula',f4d:'Functions: order of composition',f4e:'Functions: f(f(k))',
+ f5a:'Functions: f⁻¹(k)',f5b:'Functions: inverse formula',f5c:'Functions: f⁻¹(f(k))',f5d:'Functions: inverse facts',f5e:'Functions: matching inverses',
+ f6a:'Functions: even or odd',f6b:'Functions: greatest integer [x]',f6c:'Functions: |a| + |b|',f6d:'Functions: using even/odd',f6e:'Functions: |x|, [x], x², sgn graphs',f6f:'Functions: signum',
+ fc0:'Functions idea: what a function is',fc1:'Functions idea: domain and range',fc2:'Functions idea: one-one and onto',fc3:'Functions idea: composition',fc4:'Functions idea: inverses',fc5:'Functions idea: special functions'});
+Object.assign(NEED,{f1a:['neg'],f1b:['sub','pow'],f1c:['neg'],f1d:['neg'],f1e:['lin'],f1f:['sub'],f2a:['lin','frac'],f2b:['lin','sq'],f2c:['pow'],f2d:['lin'],f2e:['lin','neg'],f2f:['neg'],
+ f3a:['neg'],f3b:['pow'],f3c:['sq','neg'],f3d:['pow','neg'],f3e:['lin'],f4a:['sub','pow'],f4b:['sub','pow'],f4c:['sub'],f4d:['sub'],f4e:['sub','neg'],
+ f5a:['lin'],f5b:['lin'],f5c:['sub'],f5d:['lin'],f5e:['e','pow'],f6a:['neg','pow'],f6b:['neg'],f6c:['neg'],f6d:['neg'],f6e:['neg'],f6f:['neg'],
+ fc0:['sub'],fc1:['lin','sq'],fc2:['neg'],fc3:['sub'],fc4:['lin'],fc5:['neg']});
 const needOf=k=>k.startsWith('b_')?[k.slice(2)]:(NEED[k]||[]);
 const nameOf=k=>k.startsWith('b_')?'Basics: '+B[k.slice(2)].n:(KN[k]||k);
-const unitOf=k=>k.startsWith('b_')?'Basics':k.startsWith('s')?'Sets & Numbers':k.startsWith('t')?'Trigonometry':k.startsWith('l')?'Limits Lab':k.startsWith('g')?'Graph School':k.startsWith('c')?U[+k[1]].s:U[+k[1]].s;
+const unitOf=k=>k.startsWith('b_')?'Basics':k.startsWith('f')?'Functions':k.startsWith('s')?'Sets & Numbers':k.startsWith('t')?'Trigonometry':k.startsWith('l')?'Limits Lab':k.startsWith('g')?'Graph School':k.startsWith('c')?U[+k[1]].s:U[+k[1]].s;
 /* which basics to teach, strongest need first */
 function basicsNeeded(){const w={};const add=(k,v)=>needOf(k).forEach(b=>w[b]=(w[b]||0)+v);
  Object.entries(S.hard).forEach(([k,h])=>add(k,3*h.n));Object.entries(S.miss).forEach(([k,n])=>{if(n>=2)add(k,n)});
  return Object.entries(w).sort((a,b)=>b[1]-a[1]).map(e=>e[0])}
 /* ---------- Stage 3: links from a mistake to the basics level that explains it ---------- */
-const PRE={l0c:['set',5],l0d:['set',5],l1a:['set',5],l1f:['set',5],l1d:['set',5],l2a:['set',4],l2b:['set',4],l2c:['set',4],l2e:['set',4],l2f:['set',4],l2d:['set',5],l3d:['set',3],l5d:['set',3],
+const PRE={u0a:['fn',0],l0a:['fn',0],l0e:['fn',0],l3d:['fn',1],l0c:['set',5],l0d:['set',5],l1a:['set',5],l1f:['set',5],l1d:['set',5],l2a:['set',4],l2b:['set',4],l2c:['set',4],l2e:['set',4],l2f:['set',4],l2d:['set',5],l5d:['set',3],
  l6a:['trg',6],l6b:['trg',6],l6c:['trg',6],lc5:['trg',6],lc6:['trg',6],u1d:['trg',6],u1e:['set',5],u1f:['set',3],c1:['set',5],u3c:['trg',5],u5f:['trg',5],g3b:['trg',5],u0e:['set',3],u0d:['set',3]};
 const preName=p=>`${TRK[p[0]].name} · ${TRK[p[0]].list[p[1]].s}`;
 function gapsBlock(){const seen={};Object.entries(S.pre||{}).sort((a,b)=>b[1]-a[1]).forEach(([k])=>{const p=PRE[k];if(p&&TRK[p[0]]){const id=p.join(':');if(!seen[id])seen[id]=p}});const G2=Object.values(seen).slice(0,3);if(!G2.length)return'';
@@ -1402,7 +1545,7 @@ const ICON=['<path d="M6 30 34 10" stroke="#fff" stroke-width="5" stroke-linecap
 const LOCK='<svg viewBox="0 0 40 40"><rect x="9" y="18" width="22" height="16" rx="4" fill="#b8a690"/><path d="M14 18v-5a6 6 0 0 1 12 0v5" stroke="#b8a690" stroke-width="4" fill="none"/></svg>';
 function map(){const open=i=>i===0||S.crowns[i-1]>0;const next=S.crowns.findIndex((c,i)=>open(i)&&c===0);
  $('#map').innerHTML=basicsBlock()+gapsBlock()+trackBlock('gra')+U.map((u,i)=>{const pos=[50,30,62,38,66,50][i];const lk=!open(i);return `<div class="unit" style="--uc:${lk?'#b8a690':u.c}"><small>${u.t}</small><h2>${u.s}</h2><p>${u.d}</p></div>
- <div class="path" style="--uc:${u.c}"><button class="node${lk?' lock':''}" data-u="${i}" style="left:calc(${pos}% - 42px)" aria-label="${u.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40">'+ICON[i]+'</svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${S.crowns[i]>k?'on':''}"></i>`).join('')}</span></button></div>`+(i===0?trackBlock('set')+(TRK.trg?trackBlock('trg'):'')+trackBlock('lab'):'')}).join('');
+ <div class="path" style="--uc:${u.c}"><button class="node${lk?' lock':''}" data-u="${i}" style="left:calc(${pos}% - 42px)" aria-label="${u.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40">'+ICON[i]+'</svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${S.crowns[i]>k?'on':''}"></i>`).join('')}</span></button></div>`+(i===0?trackBlock('set')+trackBlock('fn')+trackBlock('trg')+trackBlock('lab'):'')}).join('');
  const done=S.crowns.filter(c=>c>0).length;$('#hi').textContent=done===0?'Tap the glowing stone to start. Five minutes is enough.':done===6?'All six units cleared! Earn more crowns or try the lightning round.':pick(['Keep going, one stone at a time.','Short and daily beats long and rare.','Next stone is waiting.'])}
 $('#map').addEventListener('click',e=>{const gb=e.target.closest('.gapbtn');if(gb){startTrack(gb.dataset.tr,+gb.dataset.i);return}const b=e.target.closest('.node');if(!b||b.classList.contains('lock'))return;b.dataset.boss?startBoss(b.dataset.boss):b.dataset.tr?startTrack(b.dataset.tr,+b.dataset.i):b.dataset.u==='b'?startBasics():startLesson(+b.dataset.u)});
 function basicsBlock(){const need=basicsNeeded();if(!need.length)return'';return `<div class="unit" style="--uc:#5b6b8c"><small>Made for you</small><h2>Your Basics</h2><p>${need.slice(0,5).map(b=>B[b].n).join(' · ')}</p></div><div class="path" style="--uc:#5b6b8c"><button class="node" data-u="b" style="left:calc(50% - 42px)" aria-label="Your Basics level"><span class="start">FIX GAPS</span><svg viewBox="0 0 40 40"><rect x="6" y="22" width="12" height="10" rx="2" fill="#fff"/><rect x="22" y="22" width="12" height="10" rx="2" fill="#fff"/><rect x="14" y="9" width="12" height="10" rx="2" fill="#fff"/></svg></button></div>`}
@@ -1424,7 +1567,7 @@ function close(){cancelAnimationFrame(PICRAF);$('#lesson').classList.add('hide')
 $('#quit').onclick=()=>close();
 function startLesson(u){const cards=S.seen[u]?[]:U[u].cards;const gens=[];let pool=shuf(U[u].g);while(gens.length<8){if(!pool.length)pool=shuf(U[u].g);gens.push(pool.pop())}
  L={mode:'unit',u,cards:cards.slice(),q:gens.map(g=>g()),done:0,total:8,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};open();cards.length?showCard():nextQ()}
-function weakPick(units){const list=[];units.forEach(u=>U[u].g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})}));LAB.forEach((l,i)=>{if(S.lab[i]>0&&i<LAB.length-1)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})});GRA.forEach((l,i)=>{if(S.gra[i]>0)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})});['set','trg'].forEach(m=>{if(TRK[m])TRK[m].list.forEach((l,i)=>{if(S[m][i]>0)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})})});const tot=list.reduce((a,b)=>a+b.w,0);let r=Math.random()*tot;for(const it of list){r-=it.w;if(r<=0)return it.g()}return list[0].g()}
+function weakPick(units){const list=[];units.forEach(u=>U[u].g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})}));LAB.forEach((l,i)=>{if(S.lab[i]>0&&i<LAB.length-1)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})});GRA.forEach((l,i)=>{if(S.gra[i]>0)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})});['set','fn','trg'].forEach(m=>{if(TRK[m])TRK[m].list.forEach((l,i)=>{if(S[m][i]>0)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})})});const tot=list.reduce((a,b)=>a+b.w,0);let r=Math.random()*tot;for(const it of list){r-=it.w;if(r<=0)return it.g()}return list[0].g()}
 function trOpen(m,i){return i===0||(S[m][i-1]||0)>0}
 function trackBlock(m){const t=TRK[m],A=S[m],next=t.list.findIndex((_,i)=>trOpen(m,i)&&!(A[i]>0)),done=A.filter(c=>c>0).length;
  return `<div class="unit lab-head" style="--uc:${t.head}"><small>${t.name} · ${done} of ${t.list.length} levels</small><h2>${t.title}</h2><p>${t.sub}</p></div>`+t.list.map((l,i)=>{const lk=!trOpen(m,i),pos=[56,22,56,22,56,22,56,22][i],left=pos<40;
@@ -1460,12 +1603,13 @@ $('#hard').onclick=hardSkip;
  b.addEventListener('touchend',end);b.addEventListener('touchcancel',end)}
 
 /* ---------- explanation slides (after every answer) ---------- */
+function pickTxt(q,ix){const L2=ix.map(i=>q.ch[i]);return q.ch.some(c=>/^[{∅]/.test(c))?L2.join(' · '):'{'+L2.join(', ')+'}'}
 /* written working: the maths lines so far, one under another like a notebook; the newest line is bold */
 const noteOf=t=>{const s=String(t).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();return s.length>48?s.slice(0,46).replace(/\s\S*$/,'')+'…':s};
 function paperHTML(d,upto,all){const rows=[];d.s.forEach((x,i)=>{if(!x.lab&&x.m&&(all?true:i<=upto))rows.push({m:x.m,n:noteOf(x.t),now:!all&&i===upto})});
  const keep=all?rows:rows.slice(-4);
  return `<div class="paper${all?' full':''}">${keep.map((r,j)=>`<div class="pl${r.now?' now':''}${all?' seq':''}" style="${all?'animation-delay:'+(j*.45)+'s':''}"><span class="pm">${r.m}</span>${all||!r.now?`<span class="pn">${r.n}</span>`:''}</div>`).join('')}</div>`}
-function yoursText(){return cur.type==='pick'?'{'+answer.map(i=>cur.ch[i]).join(', ')+'}':cur.type==='num'?neg(answer):cur.type==='tiles'?answer.map(tl).join(''):cur.type==='tf'?['True','False'][answer]:cur.ch[answer]}
+function yoursText(){return cur.type==='pick'?pickTxt(cur,answer):cur.type==='num'?neg(answer):cur.type==='tiles'?answer.map(tl).join(''):cur.type==='tf'?['True','False'][answer]:cur.ch[answer]}
 function explain(ok,right){const st=(cur.st&&cur.st.length?cur.st:[[cur.why,'']]);const s=[];
  if(!ok)s.push({lab:'Compare',t:'Your answer',m:`<span class="yours">${yoursText()}</span>`,t2:'Right answer',m2:right});
  st.forEach(x=>s.push({t:x[0],m:x[1],pic:x[2]}));
@@ -1542,7 +1686,7 @@ function check(){let ok;
  else if(cur.type==='tiles')ok=answer.join('|')===cur.toks.join('|');
  else if(cur.type==='pick')ok=answer.slice().sort((a,b)=>a-b).join(',')===cur.ans.slice().sort((a,b)=>a-b).join(',');
  else ok=answer===cur.ans;
- const right=cur.type==='pick'?'{'+cur.ans.map(i=>cur.ch[i]).join(', ')+'}':cur.type==='num'?neg(cur.disp||cur.ans):cur.type==='tiles'?cur.toks.map(tl).join(''):cur.type==='tf'?['True','False'][cur.ans]:cur.ch[cur.ans];
+ const right=cur.type==='pick'?pickTxt(cur,cur.ans):cur.type==='num'?neg(cur.disp||cur.ans):cur.type==='tiles'?cur.toks.map(tl).join(''):cur.type==='tf'?['True','False'][cur.ans]:cur.ch[cur.ans];
  if(cur.type==='pick')document.querySelectorAll('.pk').forEach(x=>{const i=+x.dataset.i,want=cur.ans.includes(i),on=x.classList.contains('on');x.classList.add(want&&on?'good':want?'miss':on?'bad':'off')});
  if(cur.type==='mc'||cur.type==='tf'){const os=document.querySelectorAll('.opt');os[cur.ans].classList.add('good');if(!ok)os[answer].classList.add('bad')}
  tone(ok);
@@ -1574,8 +1718,8 @@ function finish(){clearInterval(L.tick);const acc=L.right+L.wrong?Math.round(L.r
  else setFoot('','Continue',close);if(acc>=70)confetti()}
 
 /* ---------- practice sheet ---------- */
-const ansOf=q=>q.type==='pick'?'{'+q.ans.map(i=>q.ch[i]).join(', ')+'}':q.type==='num'?neg(q.disp||q.ans):q.type==='tiles'?q.toks.map(tl).join(''):q.type==='tf'?['True','False'][q.ans]:q.ch[q.ans];
-function sheetTracks(){let h='';['set','trg','gra','lab'].forEach(m=>{const t=TRK[m];if(!t)return;t.list.forEach((l,i)=>{if(!(S[m][i]>0))return;const qs=[];for(let n=0;n<30&&qs.length<3;n++){const q=pick(l.g)();if((!q.pic||q.pic.html)&&!qs.some(x=>x.k===q.k))qs.push(q)}
+const ansOf=q=>q.type==='pick'?pickTxt(q,q.ans):q.type==='num'?neg(q.disp||q.ans):q.type==='tiles'?q.toks.map(tl).join(''):q.type==='tf'?['True','False'][q.ans]:q.ch[q.ans];
+function sheetTracks(){let h='';['set','fn','trg','gra','lab'].forEach(m=>{const t=TRK[m];if(!t)return;t.list.forEach((l,i)=>{if(!(S[m][i]>0))return;const qs=[];for(let n=0;n<30&&qs.length<3;n++){const q=pick(l.g)();if((!q.pic||q.pic.html)&&!qs.some(x=>x.k===q.k))qs.push(q)}
  h+=`<h3>${t.name}: ${l.s}</h3><ol>`+qs.map(q=>`<li>${q.q.replace(/<br><small.*?<\/small>/,'')}${q.pic&&q.pic.html?'<div class="shpic">'+q.pic.html+'</div>':''}${q.type==='mc'||q.type==='pick'?'<br><span style="font-size:14px;color:var(--mute)">'+q.ch.join(' · ')+'</span>':''} <span class="a">→ ${ansOf(q)}</span></li>`).join('')+'</ol>'})});return h}
 function sheet(){const us=openUnits();let h=sheetTracks();us.forEach(u=>{h+=`<h3>${U[u].s}</h3><ol>`;shuf(U[u].g).slice(0,4).forEach(g=>{const q=g();const a=q.type==='num'?neg(q.disp||q.ans):q.type==='tiles'?q.toks.map(tl).join(''):q.type==='tf'?['True','False'][q.ans]:q.ch[q.ans];h+=`<li>${q.q.replace(/<br><small.*?<\/small>/,'')}${q.type==='mc'?'<br><span style="font-size:14px;color:var(--mute)">'+q.ch.join(' · ')+'</span>':''} <span class="a">→ ${a}</span></li>`});h+='</ol>'});$('#sheetBody').innerHTML=h}
 $('#newSheet').onclick=()=>{sheet();$('#sheet').classList.add('noans');$('#showAns').textContent='Show answers'};
@@ -1586,7 +1730,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.que
 $('#snd').textContent='Sound: '+(S.sound?'on':'off');$('#snd').onclick=()=>{S.sound=S.sound?0:1;save();$('#snd').textContent='Sound: '+(S.sound?'on':'off')};
 header();map();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-window.__U=U;window.__SET=SET;window.__TRG=TRG;window.__LAB=LAB;window.__GRA=GRA;window.__PICS=PICS;window.__KN=KN;window.__NEED=NEED;
+window.__U=U;window.__SET=SET;window.__FN=FN;window.__TRG=TRG;window.__LAB=LAB;window.__GRA=GRA;window.__PICS=PICS;window.__KN=KN;window.__NEED=NEED;
 }
 </script>
 </body>
