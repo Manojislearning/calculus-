@@ -314,6 +314,11 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .pk.miss{border:3px dashed var(--ok)}.pk.off{opacity:.5}
 .pkhint{text-align:center;font-size:13px;color:var(--mute);margin:10px 0 0}
 .shpic{margin:6px 0;transform-origin:left top}.shpic .bigm{font-size:18px;padding:6px}
+.tsv{display:block;width:min(100%,250px);height:auto;margin:0 auto;color:var(--ink)}.tsv.wide{width:min(100%,330px)}
+.tsv .tl{font:900 18px Nunito,system-ui,sans-serif;fill:currentColor}.tsv .tq{font:900 16px Nunito,system-ui,sans-serif;fill:currentColor;opacity:.55}.tsv .ts{font:800 12px Nunito,system-ui,sans-serif;fill:currentColor}
+.sptab{margin:8px auto;border-collapse:collapse;font-weight:900;font-size:clamp(14px,4vw,17px)}
+.sptab th,.sptab td{border:2px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+.sptab th{background:color-mix(in srgb,#b5179e 10%,var(--card))}.sptab td.hl{background:#f6b800;color:#2b2118}
 .paper{margin-top:14px;border-radius:14px;padding:6px 12px 10px 34px;background:#fffdf6 repeating-linear-gradient(transparent 0 41px,#c9dcef 41px 43px);background-position:0 6px;border:2px solid #eadfcd;position:relative;color:#1d2a4a;font-family:Kalam,'Comic Sans MS',cursive}
 .paper::before{content:"";position:absolute;left:22px;top:0;bottom:0;width:2px;background:#f2a3a3}
 .pl{min-height:43px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;padding-top:6px;opacity:.45;font-size:clamp(19px,5.2vw,23px)}
@@ -999,7 +1004,7 @@ const SET=[
      st:[T('Bracket rule:','[ ] in &nbsp; ( ) out &nbsp; ∞ always ( )'),T(p[2],p[1]?'✗':'✓'),T('So:',p[1]?'FALSE':'TRUE')]}},
     ()=>{const a=ri(-2,2),b=a+ri(3,5),ca=ri(0,1),cb=ri(0,1);const cand=shuf([a,b,a+.5,b-.5,a-1,b+1,(a+b)/2]).slice(0,6).sort((x,y)=>x-y);const inn=v=>(v>a||(ca&&v===a))&&(v<b||(cb&&v===b));return{type:'pick',k:'s5g',q:`Tap every number in ${sp(brk(a,b,ca,cb))}`,pic:{html:ivl({min:a-1,max:b+1,a,b,ca,cb})},ch:cand.map(v=>neg(String(v))),ans:cand.map((v,i)=>inn(v)?i:-1).filter(i=>i>=0),why:ineq(a,b,ca,cb),
      st:[T('Write the test.',ineq(a,b,ca,cb)),T('Check each number.',cand.map(v=>neg(String(v))+(inn(v)?' ✓':' ✗')).join(' &nbsp;'),{html:ivl({min:a-1,max:b+1,a,b,ca,cb,pts:cand.map(v=>[v,'',inn(v)?'#3cb44a':'#ef4f4f'])})})]}}]},
-{t:'Level 6',s:'Distance and |x − a|',c:'#d9822b',d:'Absolute value: the language of limits.',
+{t:'Level 6',s:'Distance |x − a|',c:'#d9822b',d:'Absolute value: the language of limits.',
  cards:[{h:'|x| is a distance',steps:[
    {say:'|x| is how far x is from 0. Never negative.',pic:{html:ivl({min:-5,max:5,pts:[[-3,'','#e0458f'],[0,'','#2f8fd8']],gap:[-3,0,'3 steps']})+bigm('|−3| = 3 &nbsp; |3| = 3')}},
    {say:'|a − b| is the distance between a and b.',pic:{html:ivl({min:0,max:8,pts:[[2,''],[7,'','#e0458f']],gap:[2,7,'5 steps']})+bigm('|7 − 2| = |2 − 7| = 5')}},
@@ -1024,9 +1029,195 @@ const SET=[
 /* A and B for Venn questions: a = only A, ab = both, b = only B */
 function mkAB(){const all=uniqR(ri(6,8),1,12),na=ri(1,3),nab=ri(1,2);const a=all.slice(0,na),ab=all.slice(na,na+nab),b=all.slice(na+nab);const A=a.concat(ab).sort((x,y)=>x-y),B=ab.concat(b).sort((x,y)=>x-y),U=all.slice().sort((x,y)=>x-y);return{a:a.sort((x,y)=>x-y),ab:ab.sort((x,y)=>x-y),b:b.sort((x,y)=>x-y),A,B,U,e:{a,ab,b}}}
 
+/* ---------- Trigonometry (Dec 2026): angles to sin x / x, picture first ---------- */
+const piF=d=>{if(d===0)return'0';const g=gcd(d,180),n=d/g,m=180/g;return (n===1?'':n)+'π'+(m===1?'':'/'+m)};
+/* angle picture: two rays and an arc, counterclockwise from the right */
+const angS=(d,lab,col)=>{const cx=110,cy=96,r=74,t=d*Math.PI/180,x2=cx+r*Math.cos(t),y2=cy-r*Math.sin(t),ar=26,ax=cx+ar*Math.cos(t),ay=cy-ar*Math.sin(t),lg=d>180?1:0,mt=t/2,lx=cx+50*Math.cos(mt),ly=cy-50*Math.sin(mt)+6,c=col||'#e76f51';
+ const arc=d>=360?`<circle cx="${cx}" cy="${cy}" r="${ar}" fill="none" stroke="${c}" stroke-width="4"/>`:d===90?`<path d="M${cx+18} ${cy}V${cy-18}H${cx}" fill="none" stroke="${c}" stroke-width="3.5"/>`:`<path d="M${cx+ar} ${cy}A${ar} ${ar} 0 ${lg} 0 ${ax.toFixed(1)} ${ay.toFixed(1)}" fill="none" stroke="${c}" stroke-width="4"/>`;
+ return `<svg class="tsv" viewBox="0 0 220 190" role="img" aria-label="angle of ${d} degrees">${arc}<line x1="${cx}" y1="${cy}" x2="${cx+r}" y2="${cy}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="5" fill="currentColor"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="${c}" class="tl">${lab===undefined?d+'°':lab}</text></svg>`};
+/* right triangle; at = where θ sits ('A' bottom-left or 'C' top-right); s = side labels {adj, opp, hyp} or letters */
+const triS=(o={})=>{const at=o.at||'A',col=o.col!==false,CO={opp:'#e0458f',adj:'#2f8fd8',hyp:'#ff7a1a'};
+ const role=at==='A'?{bot:'adj',rt:'opp',hy:'hyp'}:{bot:'opp',rt:'adj',hy:'hyp'};const L=o.lab||{};const c=k=>col?CO[role[k]]:'currentColor';
+ const tx=k=>L[k]!==undefined?L[k]:(o.names?['adjacent','opposite','hypotenuse'][['adj','opp','hyp'].indexOf(role[k])]:'');
+ const th=at==='A'?`<path d="M72 160A42 42 0 0 0 68.6 143" fill="none" stroke="#e76f51" stroke-width="4"/><text x="80" y="150" class="tl" fill="#e76f51">θ</text>`:`<path d="M236 80A40 40 0 0 1 207 68" fill="none" stroke="#e76f51" stroke-width="4"/><text x="214" y="96" class="tl" fill="#e76f51">θ</text>`;
+ return `<svg class="tsv wide" viewBox="0 0 340 200" role="img" aria-label="right triangle"><polygon points="30,160 236,160 236,40" fill="none" stroke="currentColor" stroke-width="1"/>
+ <line x1="30" y1="160" x2="236" y2="160" stroke="${c('bot')}" stroke-width="6" stroke-linecap="round"/><line x1="236" y1="160" x2="236" y2="40" stroke="${c('rt')}" stroke-width="6" stroke-linecap="round"/><line x1="30" y1="160" x2="236" y2="40" stroke="${c('hy')}" stroke-width="6" stroke-linecap="round"/>
+ <path d="M218 160V142H236" fill="none" stroke="currentColor" stroke-width="2.5"/>${th}
+ <text x="133" y="186" text-anchor="middle" class="tl" fill="${c('bot')}">${tx('bot')}</text><text x="246" y="106" class="tl" fill="${c('rt')}">${tx('rt')}</text><text x="118" y="88" text-anchor="end" class="tl" fill="${c('hy')}">${tx('hy')}</text></svg>`};
+/* unit circle with the point at d degrees; cos across (blue), sin up (pink) */
+const ucS=(d,o={})=>{const cx=120,cy=120,R=88,t=d*Math.PI/180,px=cx+R*Math.cos(t),py=cy-R*Math.sin(t);let s='';
+ if(o.q)s+=[['I',170,70],['II',70,70],['III',70,178],['IV',170,178]].map(([l,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" class="tq">${l}</text>`).join('');
+ if(o.signs)s+=[['sin +, cos +',178,30],['sin +, cos −',62,30],['sin −, cos −',62,226],['sin −, cos +',178,226]].map(([l,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" class="ts">${l}</text>`).join('');
+ const cs=o.seg!==false?`<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${cy}" stroke="#2f8fd8" stroke-width="6" stroke-linecap="round"/><line x1="${px.toFixed(1)}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#e0458f" stroke-width="6" stroke-linecap="round"/>`:'';
+ const ar=d>0?`<path d="M${cx+22} ${cy}A22 22 0 ${d>180?1:0} 0 ${(cx+22*Math.cos(t)).toFixed(1)} ${(cy-22*Math.sin(t)).toFixed(1)}" fill="none" stroke="#e76f51" stroke-width="3.5"/>`:'';
+ return `<svg class="tsv" viewBox="0 0 240 240" role="img" aria-label="unit circle at ${d} degrees"><line x1="14" y1="${cy}" x2="226" y2="${cy}" stroke="currentColor" stroke-width="1.6" opacity=".6"/><line x1="${cx}" y1="14" x2="${cx}" y2="226" stroke="currentColor" stroke-width="1.6" opacity=".6"/>
+ <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="currentColor" stroke-width="2.5"/>${s}${ar}<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="currentColor" stroke-width="3"/>${cs}
+ <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" fill="#ff7a1a"/>${o.pt?`<text x="${Math.min(170,Math.max(70,px)).toFixed(1)}" y="${(py+(Math.sin(t)>=0?-16:30)).toFixed(1)}" text-anchor="middle" class="tl" style="font-size:15px">${o.pt}</text>`:''}
+ <text x="230" y="${cy-6}" text-anchor="end" class="ts">1</text><text x="${cx+6}" y="26" class="ts">1</text></svg>`};
+const TRIPS=[[3,4,5],[5,12,13],[8,15,17],[6,8,10],[7,24,25],[9,12,15],[20,21,29]];
+const SPV={sin:{0:'0',30:'1/2',45:'√2/2',60:'√3/2',90:'1'},cos:{0:'1',30:'√3/2',45:'√2/2',60:'1/2',90:'0'},tan:{0:'0',30:'1/√3',45:'1',60:'√3',90:'undefined'}};
+const spTable=hl=>`<table class="sptab"><tr><th>θ</th>${[0,30,45,60,90].map(d=>`<th>${d}°</th>`).join('')}</tr>${['sin','cos','tan'].map(f=>`<tr><th>${f}</th>${[0,30,45,60,90].map(d=>`<td class="${hl&&hl[0]===f&&hl[1]===d?'hl':''}">${SPV[f][d]==='undefined'?'—':SPV[f][d]}</td>`).join('')}</tr>`).join('')}</table>`;
+const quadOf=d=>d%360<90?'I':d%360<180?'II':d%360<270?'III':'IV';
+const r2=v=>+v.toFixed(2);
+const TW=[-.3,6.6,-1.5,1.5];
+const sinG=o=>G(TW,Object.assign({curves:[{f:Math.sin,c:'#e0458f'}],nums:0},o||{}));
+
+const TRG=[
+{t:'Level 1',s:'Angles and turns',c:'#2a9d8f',d:'Degrees, right angles, triangles.',
+ cards:[{h:'Angles measure turning',steps:[
+   {say:'An angle is how far a line <b>turns</b>.',pic:{html:angS(40)}},
+   {say:'A full turn is <b>360°</b>.',pic:{html:angS(360,'360°')}},
+   {say:'Half a turn: <b>180°</b>, a straight line.',pic:{html:angS(180)}},
+   {say:'A quarter turn: <b>90°</b>, a right angle. The little square means 90°.',pic:{html:angS(90)}},
+   {say:'Names by size.',pic:{html:flow([['less than 90°','acute','#2a9d8f'],['exactly 90°','right','#2a9d8f'],['between 90° and 180°','obtuse','#2a9d8f'],['more than 180°','reflex','#2a9d8f']])}}]},
+  {h:'Triangles',steps:[
+   {say:'The three angles of any triangle add up to <b>180°</b>.',pic:{html:bigm('a + b + c = 180°')}},
+   {say:'Two angles known? Subtract from 180°.',pic:{html:bigm('180° − 50° − 60° = 70°')}},
+   {say:'Two angles adding to 90° are <b>complementary</b>. To 180°: <b>supplementary</b>.',pic:{html:bigm('30° + 60° = 90° &nbsp; 120° + 60° = 180°')}}]}],
+ g:[()=>{const P=[['1/4',90],['1/2',180],['1/3',120],['1/6',60],['1/8',45],['3/4',270],['1/12',30],['1/10',36]];const p=pick(P);return{type:'num',k:'t1a',q:`${p[0]} of a full turn = ? degrees`,pic:{html:angS(p[1])},ans:p[1],why:`360 × ${p[0]} = ${p[1]}.`,
+     st:[T('A full turn is 360°.','full turn = 360°'),T(`Take ${p[0]} of it.`,`360 × ${p[0]}`),T('Work it out.',`= ${p[1]}°`)]}},
+    ()=>{const t=ri(0,4),d=[ri(10,85),90,ri(95,175),180,ri(190,340)][t];const ch=['acute','right','obtuse','straight','reflex'];return{type:'mc',k:'t1b',q:`What kind of angle is ${d}°?`,pic:{html:angS(d)},ch,ans:t,why:['Less than 90°.','Exactly 90°.','Between 90° and 180°.','Exactly 180°.','More than 180°.'][t],
+     st:[T('Compare with 90° and 180°.',d<90?`${d}° &lt; 90°`:d===90?`${d}° = 90°`:d<180?`90° &lt; ${d}° &lt; 180°`:d===180?`${d}° = 180°`:`${d}° &gt; 180°`),T('So it is:',ch[t])]}},
+    ()=>{const a=ri(25,80),b=ri(25,150-a);return{type:'num',k:'t1c',q:`A triangle has angles ${a}° and ${b}°. The third angle?`,ans:180-a-b,why:`180 − ${a} − ${b} = ${180-a-b}.`,
+     st:[T('Angles of a triangle add to 180°.','a + b + c = 180°'),T('Put in what you know.',`${a}° + ${b}° + c = 180°`),T('Subtract.',`c = 180° − ${a}° − ${b}°`),T('So:',`c = ${180-a-b}°`)]}},
+    ()=>{const s=Math.random()<.5,a=s?ri(20,160):ri(10,80),tot=s?180:90;return{type:'num',k:'t1d',q:`The ${s?'supplement':'complement'} of ${a}°?`,ans:tot-a,why:`${tot} − ${a} = ${tot-a}.`,
+     st:[T(s?'Supplementary angles add to 180°.':'Complementary angles add to 90°.',`${a}° + ? = ${tot}°`),T('Subtract.',`? = ${tot}° − ${a}°`),T('So:',`= ${tot-a}°`)]}},
+    ()=>{const P=[['An angle of 95° is acute.',1,'95° is more than 90°: obtuse.'],['A right angle is 90°.',0,'Yes, a quarter turn.'],['A triangle can have two right angles.',1,'90 + 90 = 180 leaves 0° for the third.'],['Half a turn is 180°.',0,'Yes, a straight line.'],['An angle of 200° is reflex.',0,'More than 180°: reflex.'],['The angles of a triangle add to 360°.',1,'They add to 180°.']];const p=pick(P);return{type:'tf',k:'t1e',q:p[0],ans:p[1],why:p[2],
+     st:[T('Check the fact.',p[2]),T('So:',p[1]?'FALSE':'TRUE')]}},
+    ()=>{const h=ri(1,6);return{type:'num',k:'t1f',q:`At ${h} o’clock, what angle do the clock hands make?`,pic:{html:angS(30*h)},ans:30*h,why:`Each hour mark is 30°. ${h} × 30 = ${30*h}.`,
+     st:[T('12 hour marks share 360°.','360° ÷ 12 = 30° per hour'),T(`${h} hours apart.`,`${h} × 30°`),T('So:',`= ${30*h}°`)]}}]},
+{t:'Level 2',s:'Radians',c:'#118ab2',d:'Measuring angles with π.',
+ cards:[{h:'A new ruler for angles',steps:[
+   {say:'Take the radius. Bend it along the circle.',pic:{html:angS(57.3,'1 rad','#118ab2')}},
+   {say:'That angle is <b>1 radian</b>, about 57.3°.',pic:{html:bigm('1 rad ≈ 57.3°')}},
+   {say:'Half a turn fits π radii (3.14…).',pic:{html:angS(180,'π','#118ab2')+bigm('π rad = 180°')}},
+   {say:'So a full turn is 2π.',pic:{html:angS(360,'2π','#118ab2')+bigm('2π rad = 360°')}}]},
+  {h:'Changing units',steps:[
+   {say:'Degrees to radians: × π/180.',pic:{html:bigm('60° × π/180 = π/3')}},
+   {say:'Radians to degrees: × 180/π. Or just swap π for 180°.',pic:{html:bigm('π/4 → 180°/4 = 45°')}},
+   {say:'Learn the common ones.',pic:{html:flow([['30°','π/6','#118ab2'],['45°','π/4','#118ab2'],['60°','π/3','#118ab2'],['90°','π/2','#118ab2'],['180°','π','#118ab2']])}},
+   {say:'Calculus always uses radians.',pic:{html:bigm('sin x, x in radians')}}]}],
+ g:[()=>{const D=[30,45,60,90,120,135,150,180,270,360],d=pick(D),R=piF(d);const ch=shuf([R].concat(shuf(D.filter(x=>x!==d)).slice(0,3).map(piF)));return{type:'mc',k:'t2a',q:`${d}° in radians?`,pic:{html:angS(d)},ch,ans:ch.indexOf(R),why:`${d} × π/180 = ${R}.`,
+     st:[T('Multiply by π/180.',`${d}° × π/180`),T('Simplify the fraction.',`= ${d}π/180`),T('So:',`= ${R}`)]}},
+    ()=>{const P=[[1,6],[1,4],[1,3],[1,2],[2,3],[3,4],[5,6],[1,1],[3,2],[2,1]],p=pick(P),d=180*p[0]/p[1];const lab=(p[0]===1?'':p[0])+'π'+(p[1]===1?'':'/'+p[1]);return{type:'num',k:'t2b',q:`${sp(lab)} radians in degrees?`,ans:d,why:`Swap π for 180°: ${d}°.`,
+     st:[T('Swap π for 180°.',`${lab} → ${p[0]===1?'':p[0]+' × '}180°${p[1]===1?'':' / '+p[1]}`),T('Work it out.',`= ${d}°`)]}},
+    ()=>{const P=[['π radians = 180°.',0,'Half a turn.'],['1 radian = 180°.',1,'1 radian ≈ 57.3°.'],['2π radians = 360°.',0,'A full turn.'],['π/2 radians is a right angle.',0,'π/2 → 90°.'],['π = 3.14 degrees.',1,'π radians = 180°, not 3.14°.']];const p=pick(P);return{type:'tf',k:'t2c',q:p[0],ans:p[1],why:p[2],
+     st:[T('Key fact:','π rad = 180°'),T(p[2],p[1]?'✗':'✓'),T('So:',p[1]?'FALSE':'TRUE')]}},
+    ()=>{const r=ri(2,9),th=ri(1,3);return{type:'num',k:'t2d',q:`Radius ${r} cm, angle ${th} radian${th>1?'s':''}. Arc length?`,pic:{html:angS(th*57.3,th+' rad','#118ab2')},ans:r*th,why:`s = rθ = ${r} × ${th}.`,
+     st:[T('Arc length uses radians:','s = r × θ'),T('Put in the numbers.',`s = ${r} × ${th}`),T('So:',`s = ${r*th} cm`)]}},
+    ()=>{const P=[['1 radian','50°',0],['1 radian','60°',1],['π/3','50°',0],['2 radians','90°',0],['π/6','40°',1]];const p=pick(P);const ch=[p[0],p[1]];return{type:'mc',k:'t2e',q:'Which angle is bigger?',ch,ans:p[2],why:'1 rad ≈ 57.3°.',
+     st:[T('Turn the radian one into degrees.',p[0].includes('π')?`${p[0]} = ${p[0]==='π/3'?60:30}°`:`${p[0]} ≈ ${(parseFloat(p[0])*57.3).toFixed(1)}°`),T('Compare.',`bigger: ${ch[p[2]]}`)]}}]},
+{t:'Level 3',s:'SOH CAH TOA',c:'#e76f51',d:'sin, cos, tan in a right triangle.',
+ cards:[{h:'Name the sides',steps:[
+   {say:'A right triangle. Pick one corner angle and call it θ.',pic:{html:triS({col:false})}},
+   {say:'<b>Hypotenuse</b>: the longest side, across from the right angle.',pic:{html:triS({lab:{hy:'hypotenuse'},col:true})}},
+   {say:'<b>Opposite</b>: the side facing θ.',pic:{html:triS({lab:{rt:'opposite'}})}},
+   {say:'<b>Adjacent</b>: the side next to θ (not the hypotenuse).',pic:{html:triS({names:1})}},
+   {say:'If θ moves to the other corner, opposite and adjacent swap.',pic:{html:triS({names:1,at:'C'})}}]},
+  {h:'Three ratios',steps:[
+   {say:'<b>SOH</b>: sin = Opposite ÷ Hypotenuse.',pic:{html:bigm('sin θ = O / H')}},
+   {say:'<b>CAH</b>: cos = Adjacent ÷ Hypotenuse.',pic:{html:bigm('cos θ = A / H')}},
+   {say:'<b>TOA</b>: tan = Opposite ÷ Adjacent.',pic:{html:bigm('tan θ = O / A')}},
+   {say:'Example: a 3-4-5 triangle.',pic:{html:triS({lab:{bot:'4',rt:'3',hy:'5'}})+bigm('sin θ = 3/5 &nbsp; cos θ = 4/5 &nbsp; tan θ = 3/4')}},
+   {say:'Missing side? Pythagoras.',pic:{html:bigm('H² = O² + A²','3² + 4² = 9 + 16 = 25 = 5²')}}]}],
+ g:[()=>{const at=pick(['A','C']),ask=ri(0,2),role=at==='A'?{bot:'adj',rt:'opp',hy:'hyp'}:{bot:'opp',rt:'adj',hy:'hyp'},want=['opp','adj','hyp'][ask],L={bot:'a',rt:'b',hy:'c'};const R=Object.keys(role).find(k=>role[k]===want);const ch=['a','b','c'];return{type:'mc',k:'t3a',q:`Which side is the <b>${['opposite','adjacent','hypotenuse'][ask]}</b> for θ?`,pic:{html:triS({at,lab:L,col:false})},ch,ans:ch.indexOf(L[R]),why:['Opposite faces θ.','Adjacent touches θ, and is not the hypotenuse.','Hypotenuse faces the right angle.'][ask],
+     st:[T('Find the right angle first. The side across from it is the hypotenuse.','hypotenuse = c'),T('Now stand at θ.',`opposite = ${L[Object.keys(role).find(k=>role[k]==='opp')]} &nbsp; adjacent = ${L[Object.keys(role).find(k=>role[k]==='adj')]}`,{html:triS({at,lab:L})}),T('So:',`${['opposite','adjacent','hypotenuse'][ask]} = ${L[R]}`)]}},
+    ()=>{const [o,a,h]=pick(TRIPS),f=pick(['sin','cos','tan']),n=f==='cos'?a:o,d=f==='tan'?a:h;return{type:'num',k:'t3b',q:`Find ${sp(f+' θ')}.<br><small style="font-size:15px;color:var(--mute)">fractions like 3/5 are fine</small>`,pic:{html:triS({lab:{bot:String(a),rt:String(o),hy:String(h)}})},ans:n/d,disp:frac(n,d),why:`${f} θ = ${n}/${d}.`,
+     st:[T('Pick the rule.',{sin:'SOH: sin θ = O / H',cos:'CAH: cos θ = A / H',tan:'TOA: tan θ = O / A'}[f]),T('Read the sides.',`O = ${o}, A = ${a}, H = ${h}`),T('Put them in.',`${f} θ = ${n}/${d}`),T('Simplify.',`= ${frac(n,d)}`)]}},
+    ()=>{const [o,a,h]=pick(TRIPS);return{type:'num',k:'t3c',q:'Find the hypotenuse.',pic:{html:triS({lab:{bot:String(a),rt:String(o),hy:'?'}})},ans:h,why:`√(${o}² + ${a}²) = ${h}.`,
+     st:[T('Pythagoras:','H² = O² + A²'),T('Put in the sides.',`H² = ${o}² + ${a}² = ${o*o} + ${a*a}`),T('Add.',`H² = ${h*h}`),T('Square root.',`H = ${h}`)]}},
+    ()=>{const [o,a,h]=pick(TRIPS.slice(0,3)),m=ri(2,4);return{type:'num',k:'t3d',q:`sin θ = ${o}/${h} and the hypotenuse is ${h*m}. Find the opposite side.`,ans:o*m,why:`${h*m} × ${o}/${h} = ${o*m}.`,
+     st:[T('SOH:','sin θ = O / H'),T('Rearrange.','O = H × sin θ'),T('Put in.',`O = ${h*m} × ${o}/${h}`),T('Work it out.',`O = ${o*m}`)]}},
+    ()=>{const R=[['O / H','sin θ'],['A / H','cos θ'],['O / A','tan θ']],r=pick(R);const ch=['sin θ','cos θ','tan θ'];return{type:'mc',k:'t3e',q:`Which one is ${sp(r[0])}?`,ch,ans:ch.indexOf(r[1]),why:'SOH CAH TOA.',
+     st:[T('Say the word:','SOH · CAH · TOA'),T('Match the letters.',`${r[1]} = ${r[0]}`)]}},
+    ()=>{const [o,a,h]=pick(TRIPS),at='C';return{type:'num',k:'t3f',q:`θ is at the top corner now. Find ${sp('tan θ')}.<br><small style="font-size:15px;color:var(--mute)">fractions are fine</small>`,pic:{html:triS({at,lab:{bot:String(a),rt:String(o),hy:String(h)}})},ans:a/o,disp:frac(a,o),why:`From the top corner, opposite = ${a}, adjacent = ${o}.`,
+     st:[T('Stand at θ (top). Opposite and adjacent swap.',`O = ${a}, A = ${o}`,{html:triS({at,lab:{bot:String(a),rt:String(o),hy:String(h)}})}),T('TOA.',`tan θ = ${a}/${o}`),T('Simplify.',`= ${frac(a,o)}`)]}}]},
+{t:'Level 4',s:'The unit circle',c:'#2a6f97',d:'sin and cos for any angle.',
+ cards:[{h:'A circle of radius 1',steps:[
+   {say:'A circle with radius <b>1</b>, centred at (0, 0).',pic:{html:ucS(0,{seg:false})}},
+   {say:'Turn a point by θ. Its <b>across</b> is cos θ (blue).',pic:{html:ucS(50)}},
+   {say:'Its <b>up</b> is sin θ (pink).',pic:{html:ucS(50,{pt:'(cos θ, sin θ)'})}},
+   {say:'Your turn: drag the angle all the way round.',v:'uc'},
+   {say:'Four easy points.',pic:{html:flow([['0°','(1, 0)','#2a6f97'],['90°','(0, 1)','#2a6f97'],['180°','(−1, 0)','#2a6f97'],['270°','(0, −1)','#2a6f97']])}}]},
+  {h:'Signs in the four quarters',steps:[
+   {say:'The axes cut the circle into quadrants I to IV.',pic:{html:ucS(130,{q:1})}},
+   {say:'Left of centre, cos is negative. Below, sin is negative.',pic:{html:ucS(130,{signs:1,q:1})}},
+   {say:'Pythagoras on the circle: across² + up² = 1.',pic:{html:bigm('sin²θ + cos²θ = 1')}}]}],
+ g:[()=>{const d=pick([0,90,180,270]),P={0:'(1, 0)',90:'(0, 1)',180:'(−1, 0)',270:'(0, −1)'};const ch=['(1, 0)','(0, 1)','(−1, 0)','(0, −1)'];return{type:'mc',k:'t4a',q:`Where is the point at ${d}°?`,pic:{html:ucS(d,{seg:false})},ch,ans:ch.indexOf(P[d]),why:`Turn ${d}°: ${P[d]}.`,
+     st:[T(`Start at (1, 0) and turn ${d}°.`,'',{html:ucS(d,{seg:false,pt:P[d]})}),T('Read across, then up.',`(cos ${d}°, sin ${d}°) = ${P[d]}`)]}},
+    ()=>{const d=pick([0,90,180,270]),f=pick(['sin','cos']),v=Math.round(f==='sin'?Math.sin(d*Math.PI/180):Math.cos(d*Math.PI/180));return{type:'num',k:'t4b',q:`${sp(f+' '+d+'°')} = ?`,pic:{html:ucS(d,{seg:false})},ans:v,why:`The point is ${({0:'(1, 0)',90:'(0, 1)',180:'(−1, 0)',270:'(0, −1)'})[d]}.`,
+     st:[T('Find the point on the circle.',`${d}° → ${({0:'(1, 0)',90:'(0, 1)',180:'(−1, 0)',270:'(0, −1)'})[d]}`,{html:ucS(d,{seg:false})}),T(f==='sin'?'sin = up (second number).':'cos = across (first number).',`${f} ${d}° = ${neg(v)}`)]}},
+    ()=>{const d=pick([ri(10,80),ri(100,170),ri(190,260),ri(280,350)]);const ch=['I','II','III','IV'];return{type:'mc',k:'t4c',q:`Which quadrant is ${d}° in?`,pic:{html:ucS(d,{seg:false,q:0})},ch,ans:ch.indexOf(quadOf(d)),why:'I: 0–90, II: 90–180, III: 180–270, IV: 270–360.',
+     st:[T('Each quadrant is 90°.','I 0–90 · II 90–180 · III 180–270 · IV 270–360'),T(`${d}° lands in:`,quadOf(d),{html:ucS(d,{q:1,seg:false})})]}},
+    ()=>{const q=ri(1,4),f=pick(['sin','cos']),d=[0,45,135,225,315][q],pos=f==='sin'?q<=2:(q===1||q===4);return{type:'mc',k:'t4d',q:`In quadrant ${['','I','II','III','IV'][q]}, ${f} θ is…`,pic:{html:ucS(d)},ch:['positive','negative'],ans:pos?0:1,why:f==='sin'?'sin is the up: above the middle is positive.':'cos is the across: right of the middle is positive.',
+     st:[T(f==='sin'?'sin = up. Is the point above or below the middle?':'cos = across. Is the point right or left of the middle?','',{html:ucS(d,{q:1})}),T('So:',`${f} θ is ${pos?'positive':'negative'} in ${['','I','II','III','IV'][q]}`)]}},
+    ()=>{const P=[['sin²θ + cos²θ = 1 for every θ.',0,'Pythagoras on the unit circle.'],['sin θ can be 2.',1,'The point never goes above height 1.'],['cos 0° = 1.',0,'At 0° the point is (1, 0).'],['sin 180° = −1.',1,'At 180° the point is (−1, 0), so sin = 0.'],['cos θ is negative in quadrant II.',0,'Left of the middle.']];const p=pick(P);return{type:'tf',k:'t4e',q:p[0],pic:{html:ucS(140,{q:1})},ans:p[1],why:p[2],
+     st:[T('Check on the circle.',p[2]),T('So:',p[1]?'FALSE':'TRUE')]}},
+    ()=>{const [o,a,h]=pick([[3,4,5],[5,12,13],[8,15,17]]),sgn=pick([[1,1],[-1,1],[-1,-1],[1,-1]]),x=sgn[0]*a,y=sgn[1]*o;return{type:'num',k:'t4f',q:`A point on the unit circle is ${sp(`(${neg(frac(x,h))}, ${neg(frac(y,h))})`)}. What is sin θ?<br><small style="font-size:15px;color:var(--mute)">fractions are fine</small>`,ans:y/h,disp:frac(y,h),why:'sin = the second number.',
+     st:[T('Point = (cos θ, sin θ).','(across, up)'),T('Read the up number.',`sin θ = ${neg(frac(y,h))}`),T('Check: across² + up² = 1.',`${a*a}/${h*h} + ${o*o}/${h*h} = 1 ✓`)]}}]},
+{t:'Level 5',s:'Special angles',c:'#b5179e',d:'0°, 30°, 45°, 60°, 90° by heart.',
+ cards:[{h:'Five angles to know',steps:[
+   {say:'sin has a pattern: √0, √1, √2, √3, √4, all over 2.',pic:{html:flow([['0°','√0/2 = 0','#b5179e'],['30°','√1/2 = 1/2','#b5179e'],['45°','√2/2','#b5179e'],['60°','√3/2','#b5179e'],['90°','√4/2 = 1','#b5179e']])}},
+   {say:'cos is the same list backwards.',pic:{html:spTable()}},
+   {say:'tan = sin ÷ cos.',pic:{html:bigm('tan 45° = (√2/2) ÷ (√2/2) = 1')}},
+   {say:'Where 45° comes from: half a square.',pic:{html:triS({lab:{bot:'1',rt:'1',hy:'√2'}})+bigm('sin 45° = 1/√2 = √2/2')}},
+   {say:'Where 30° and 60° come from: half an equilateral triangle.',pic:{html:triS({at:'C',lab:{bot:'1',rt:'√3',hy:'2'}})+bigm('sin 30° = 1/2')}}]}],
+ g:[()=>{const f=pick(['sin','cos','tan']),d=pick([0,30,45,60,f==='tan'?45:90]);const R=SPV[f][d];const ch=f==='tan'?['0','1/√3','1','√3']:['0','1/2','√2/2','√3/2','1'];return{type:'mc',k:'t5a',q:`${sp(f+' '+d+'°')} = ?`,ch,ans:ch.indexOf(R),why:`${f} ${d}° = ${R}.`,
+     st:[T(f==='tan'?'tan = sin ÷ cos.':f==='sin'?'Pattern: √0, √1, √2, √3, √4 over 2.':'cos is sin backwards.','',{html:spTable([f,d])}),T('Read it off.',`${f} ${d}° = ${R}`)]}},
+    ()=>{const P=[['sin','1/2',30],['cos','1/2',60],['sin','√3/2',60],['cos','√3/2',30],['tan','1',45],['sin','1',90],['cos','1',0]];const p=pick(P);const ch=['0°','30°','45°','60°','90°'];return{type:'mc',k:'t5b',q:`Which angle has ${sp(p[0]+' θ = '+p[1])}?`,ch,ans:ch.indexOf(p[2]+'°'),why:`${p[0]} ${p[2]}° = ${p[1]}.`,
+     st:[T('Look along the '+p[0]+' row.','',{html:spTable([p[0],p[2]])}),T('Find '+p[1]+'.',`θ = ${p[2]}°`)]}},
+    ()=>{const P=[['2 sin 30°',1,'2 × 1/2'],['sin 30° + cos 60°',1,'1/2 + 1/2'],['tan 45°',1,'sin 45° ÷ cos 45°'],['sin² 45°',.5,'(√2/2)² = 2/4'],['4 cos² 30°',3,'4 × (√3/2)² = 4 × 3/4'],['sin 90° − cos 0°',0,'1 − 1'],['2 cos 60°',1,'2 × 1/2'],['cos² 60° + sin² 60°',1,'1/4 + 3/4']];const p=pick(P);return{type:'num',k:'t5c',q:`Work out ${sp(p[0])}.<br><small style="font-size:15px;color:var(--mute)">fractions are fine</small>`,ans:p[1],disp:frac(p[1]*4,4),why:`${p[2]} = ${frac(p[1]*4,4)}.`,
+     st:[T('Swap each trig value for its number.',p[2]),T('Work it out.',`= ${frac(p[1]*4,4)}`)]}},
+    ()=>{const P=[['sin 30° = cos 60°',0,'Both are 1/2.'],['sin 45° = cos 45°',0,'Both are √2/2.'],['tan 90° is a number.',1,'cos 90° = 0, so tan 90° divides by 0: undefined.'],['sin 60° = 2 sin 30°',1,'√3/2 ≈ 0.87 but 2 × 1/2 = 1.'],['cos 0° = 0',1,'cos 0° = 1.']];const p=pick(P);return{type:'tf',k:'t5d',q:p[0],ans:p[1],why:p[2],
+     st:[T('Use the table.','',{html:spTable()}),T(p[2],p[1]?'FALSE':'TRUE')]}}]},
+{t:'Level 6',s:'Graphs and identities',c:'#3a86ff',d:'Waves, periods and sin² + cos² = 1.',
+ cards:[{h:'sin x as a wave',steps:[
+   {say:'Walk round the circle and plot the height. You get a wave.',pic:sinG({dots:[[0,0],[Math.PI/2,1],[Math.PI,0],[3*Math.PI/2,-1],[2*Math.PI,0]].map(p=>[p[0],p[1],'#e0458f']),labels:[[Math.PI/2,1.25,'π/2','#e0458f','center'],[Math.PI,.25,'π','#e0458f','center'],[2*Math.PI,.25,'2π','#e0458f','center']]})},
+   {say:'It repeats every <b>2π</b>. That is its <b>period</b>.',pic:sinG({v:2*Math.PI})},
+   {say:'It stays between −1 and 1.',pic:sinG({h:1})},
+   {say:'cos x is the same wave, shifted left by π/2.',pic:G(TW,{curves:[{f:Math.sin,c:'#e0458f'},{f:Math.cos,c:'#2f8fd8'}]})}]},
+  {h:'Identities',steps:[
+   {say:'An identity is true for <b>every</b> angle.',pic:{html:bigm('sin²x + cos²x = 1')}},
+   {say:'tan is sin over cos.',pic:{html:bigm('tan x = sin x / cos x')}},
+   {say:'Use it to find one from the other.',pic:{html:bigm('sin x = 3/5 → cos²x = 1 − 9/25 = 16/25 → cos x = 4/5')}}]}],
+ g:[()=>{const s=Math.random()<.5;return{type:'mc',k:'t6a',q:'Which graph is this?',pic:G(TW,{curves:[{f:s?Math.sin:Math.cos,c:'#3a86ff'}],dots:[[0,s?0:1,'#ff7a1a']]}),ch:['y = sin x','y = cos x'],ans:s?0:1,why:s?'It starts at 0.':'It starts at 1.',
+     st:[T('Look where it starts at x = 0.',s?'height 0':'height 1'),T(s?'sin 0 = 0.':'cos 0 = 1.',s?'y = sin x':'y = cos x')]}},
+    ()=>{const k=ri(2,6),mx=Math.random()<.5;return{type:'num',k:'t6b',q:`The ${mx?'biggest':'smallest'} value of ${sp(k+' sin x')}?`,pic:G([-.3,6.6,-k-1,k+1],{curves:[{f:x=>k*Math.sin(x),c:'#3a86ff'}],h:mx?k:-k}),ans:mx?k:-k,why:`sin x goes from −1 to 1, so ${k} sin x goes from −${k} to ${k}.`,
+     st:[T('sin x stays between −1 and 1.','−1 ≤ sin x ≤ 1'),T(`Multiply by ${k}.`,`−${k} ≤ ${k} sin x ≤ ${k}`),T('So:',`${mx?'biggest':'smallest'} = ${mx?k:'−'+k}`)]}},
+    ()=>{const k=ri(2,6);const R=k===2?'π':'2π/'+k;const ch=shuf([R,'2π',(2*k)+'π','π/'+k]);return{type:'mc',k:'t6c',q:`Period of ${sp('sin('+k+'x)')}?`,pic:G([-.3,6.6,-1.5,1.5],{curves:[{f:x=>Math.sin(k*x),c:'#3a86ff'}]}),ch,ans:ch.indexOf(R),why:`2π ÷ ${k}.`,
+     st:[T('sin x repeats every 2π.','period of sin x = 2π'),T(`${k}x runs ${k} times faster.`,`period = 2π ÷ ${k}`),T('So:',`= ${R}`)]}},
+    ()=>{const [o,a,h]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]);return{type:'num',k:'t6d',q:`θ is acute and ${sp('sin θ = '+o+'/'+h)}. Find cos θ.<br><small style="font-size:15px;color:var(--mute)">fractions are fine</small>`,ans:a/h,disp:frac(a,h),why:`cos²θ = 1 − ${o*o}/${h*h} = ${a*a}/${h*h}.`,
+     st:[T('Start from the identity.','sin²θ + cos²θ = 1'),T('Put in sin θ.',`${o*o}/${h*h} + cos²θ = 1`),T('Subtract.',`cos²θ = ${h*h-o*o}/${h*h}`),T('Square root (acute → positive).',`cos θ = ${a}/${h}`)]}},
+    ()=>{const P=[['sin²x + cos²x = 1',0,'Pythagoras on the unit circle.'],['sin x + cos x = 1',1,'At 45° it is √2/2 + √2/2 ≈ 1.41.'],['tan x = sin x / cos x',0,'That is the definition.'],['sin(2x) = 2 sin x',1,'At 90°: sin 180° = 0, but 2 sin 90° = 2.'],['cos²x = 1 − sin²x',0,'Rearranged identity.']];const p=pick(P);return{type:'tf',k:'t6e',q:`${sp(p[0])} for every x.`,ans:p[1],why:p[2],
+     st:[T('Test it, or recall it.',p[2]),T('So:',p[1]?'FALSE':'TRUE')]}},
+    ()=>{const k=ri(2,9);return{type:'num',k:'t6f',q:`Simplify ${sp('sin²x + cos²x + '+k)}.`,ans:1+k,why:`1 + ${k} = ${1+k}.`,
+     st:[T('Spot the identity.','sin²x + cos²x = 1'),T('Swap it in.',`1 + ${k}`),T('So:',`= ${1+k}`)]}}]},
+{t:'Level 7',s:'Small angles → limits',c:'#c0392b',d:'sin x ≈ x, and sin x / x → 1.',
+ cards:[{h:'Tiny angles',steps:[
+   {say:'For a tiny angle, the arc and the straight height almost match.',pic:{html:angS(12,'x','#c0392b')}},
+   {say:'So for small x (in <b>radians</b>), sin x ≈ x.',pic:{html:vtab([['x','sin x'],['0.1','0.0998'],['0.01','0.00999983'],['0.001','0.000999999']])}},
+   {say:'Your turn: shrink x and watch sin x / x.',v:'small'},
+   {say:'That gives the famous limit.',pic:{html:bigm('lim<sub>x→0</sub> sin x / x = 1')}},
+   {say:'It only works in radians. In degrees the numbers do not match.',pic:{html:bigm('sin(1°) ≈ 0.0175 ≠ 1')}}]}],
+ g:[()=>{const x=pick(['0.01','0.001','0.02','0.005']);const ch=shuf([x,'0',String(+x*10),'1']);return{type:'mc',k:'t7a',q:`${sp('sin('+x+')')} is about…`,ch,ans:ch.indexOf(x),why:`Tiny x: sin x ≈ x.`,
+     st:[T('For tiny x in radians:','sin x ≈ x'),T('So:',`sin(${x}) ≈ ${x}`)]}},
+    ()=>{const k=ri(2,9);return{type:'num',k:'t7b',q:sp(`lim<sub>x→0</sub> sin(${k}x) / x`),ans:k,why:`${k} × sin(${k}x)/(${k}x) → ${k} × 1.`,
+     st:[T('Make the bottom match the inside of sin.',`sin(${k}x) / x = ${k} · sin(${k}x) / (${k}x)`),T(`As x → 0, ${k}x → 0 too, so the fraction → 1.`,`sin(${k}x) / (${k}x) → 1`),T('So:',`limit = ${k} × 1 = ${k}`)]}},
+    ()=>{const P=[['sin x ≈ x for small x in radians.',0,'Yes: sin 0.01 = 0.00999983.'],['sin x ≈ x works in degrees too.',1,'sin 1° ≈ 0.0175, not 1.'],['cos x ≈ 1 for small x.',0,'cos 0.01 = 0.99995.'],['sin x / x → 0 as x → 0.',1,'It goes to 1.']];const p=pick(P);return{type:'tf',k:'t7c',q:p[0],ans:p[1],why:p[2],
+     st:[T('Check with a small number.',p[2]),T('So:',p[1]?'FALSE':'TRUE')]}},
+    ()=>{const a=ri(2,9);let b=ri(2,9);while(b===a)b=ri(2,9);return{type:'num',k:'t7d',q:`${sp(`lim<sub>x→0</sub> sin(${a}x) / sin(${b}x)`)}<br><small style="font-size:15px;color:var(--mute)">fractions are fine</small>`,ans:a/b,disp:frac(a,b),why:`Small x: sin(${a}x) ≈ ${a}x, sin(${b}x) ≈ ${b}x.`,
+     st:[T('Near 0, swap each sin for its inside.',`sin(${a}x) ≈ ${a}x &nbsp; sin(${b}x) ≈ ${b}x`),T('Divide.',`${a}x / ${b}x`),T('x cancels.',`= ${frac(a,b)}`)]}},
+    ()=>{const P=[['tan x / x','1','tan x = sin x / cos x, and cos x → 1.'],['(1 − cos x) / x','0','Top shrinks much faster than x.'],['sin x / x','1','The famous limit.'],['x / sin x','1','Flip of sin x / x: 1/1.']];const p=pick(P);const ch=['0','1','∞','does not exist'];return{type:'mc',k:'t7e',q:sp(`lim<sub>x→0</sub> ${p[0]}`),ch,ans:ch.indexOf(p[1]),why:p[2],
+     st:[T('Test with x = 0.01.',p[0]==='(1 − cos x) / x'?'(1 − 0.99995)/0.01 = 0.005':p[0]==='tan x / x'?'0.0100003/0.01 ≈ 1.00003':'≈ 1.0000'),T(p[2],`limit = ${p[1]}`)]}},
+    ()=>{const k=ri(2,9);let m=ri(2,9);while(m===k)m=ri(2,9);return{type:'num',k:'t7f',q:`${sp(`lim<sub>x→0</sub> sin(${k}x) / (${m}x)`)}<br><small style="font-size:15px;color:var(--mute)">fractions are fine</small>`,ans:k/m,disp:frac(k,m),why:`≈ ${k}x / ${m}x = ${frac(k,m)}.`,
+     st:[T('Near 0:',`sin(${k}x) ≈ ${k}x`),T('So the fraction is about',`${k}x / ${m}x`),T('x cancels.',`= ${frac(k,m)}`)]}}]}
+];
+function vtab(rows){return `<table class="sptab">${rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join('')}</tr>`).join('')}</table>`}
+
 const TRK={gra:{list:GRA,cp:'gc',name:'Graph School',head:'#0b4f3a',title:'Read graphs from zero',sub:'Start here if graphs feel hard. Pictures, one step at a time.',done:'Graph School cleared! Every graph in calculus will feel easier now.'},
  set:{list:SET,cp:'sc',name:'Sets & Numbers',head:'#3b2a7a',title:'Sets and numbers',sub:'The language maths is written in: sets, number families, intervals, distance.',done:'Sets & Numbers cleared! You can read the language limits are written in.'},
- lab:{list:LAB,cp:'lc',name:'Limits Lab',head:'#123f6b',title:'Limits from zero',sub:'Picture first, one small step at a time. Start at Level 0.',done:'Limits Lab cleared! Unit 1 will feel easy now.'}};
+ trg:{list:TRG,cp:'tc',name:'Trigonometry',head:'#14505c',title:'Trigonometry from zero',sub:'Angles, SOH CAH TOA, the unit circle, and the small-angle idea behind limits.',done:'Trigonometry cleared! sin x / x will make sense now.'},
+ lab:{list:LAB,cp:'lc',name:'Limits Lab',head:'#123f6b',title:'Limits from zero',sub:'Picture first, one small step at a time. New to this? Do Sets and Trigonometry first.',done:'Limits Lab cleared! Unit 1 will feel easy now.'}};
 
 /* ---------- topic names (for the report) ---------- */
 const KN={u0a:'Putting a number into f(x)',u0b:'Slope of a line',u0c:'Multiplying powers',u0d:'Negative powers',u0e:'Roots as powers',u0f:'Power of a power',u0g:'Increasing or decreasing line',
@@ -1108,6 +1299,18 @@ Object.assign(NEED,{s1a:['neg'],s1b:['neg'],s1c:['sub'],s1d:['neg'],s1e:['sub'],
  s3a:['neg'],s3b:['neg'],s3c:['neg'],s3d:['neg'],s3e:['neg'],s3f:['lin'],s3g:['neg'],s3h:['neg'],s4a:['frac','sq'],s4b:['frac','sq'],s4c:['sq'],s4d:['sq','frac'],s4e:['frac'],
  s5a:['neg'],s5b:['neg'],s5c:['neg'],s5d:['neg'],s5e:['neg'],s5f:['neg'],s5g:['neg','frac'],s6a:['neg'],s6b:['neg'],s6c:['neg','lin'],s6d:['neg'],s6e:['lin','neg'],s6f:['neg'],s6g:['neg'],
  sc0:['neg'],sc1:['pow'],sc2:['neg'],sc3:['frac','sq'],sc4:['neg'],sc5:['neg','lin']});
+Object.assign(KN,{t1a:'Trig: fractions of a turn',t1b:'Trig: kinds of angle',t1c:'Trig: third angle of a triangle',t1d:'Trig: complement and supplement',t1e:'Trig: angle facts',t1f:'Trig: clock angles',
+ t2a:'Trig: degrees to radians',t2b:'Trig: radians to degrees',t2c:'Trig: radian facts',t2d:'Trig: arc length s = rθ',t2e:'Trig: comparing radians and degrees',
+ t3a:'Trig: naming the sides',t3b:'Trig: sin, cos, tan from a triangle',t3c:'Trig: Pythagoras',t3d:'Trig: side from sin θ',t3e:'Trig: SOH CAH TOA',t3f:'Trig: θ at the other corner',
+ t4a:'Trig: points on the unit circle',t4b:'Trig: sin and cos of 0°, 90°, 180°, 270°',t4c:'Trig: quadrants',t4d:'Trig: signs in quadrants',t4e:'Trig: unit circle facts',t4f:'Trig: reading sin from a point',
+ t5a:'Trig: special values',t5b:'Trig: angle from a value',t5c:'Trig: working out with special values',t5d:'Trig: special value facts',
+ t6a:'Trig: sin or cos graph',t6b:'Trig: biggest and smallest of k sin x',t6c:'Trig: period of sin(kx)',t6d:'Trig: cos from sin (identity)',t6e:'Trig: true identities',t6f:'Trig: using sin² + cos² = 1',
+ t7a:'Trig: sin x ≈ x',t7b:'Trig: lim sin(kx)/x',t7c:'Trig: small-angle facts',t7d:'Trig: lim sin(ax)/sin(bx)',t7e:'Trig: other small-angle limits',t7f:'Trig: lim sin(kx)/(mx)',
+ tc0:'Trig idea: angles',tc1:'Trig idea: radians',tc2:'Trig idea: SOH CAH TOA',tc3:'Trig idea: unit circle',tc4:'Trig idea: special angles',tc5:'Trig idea: graphs and identities',tc6:'Trig idea: small angles'});
+Object.assign(NEED,{t1a:['frac'],t1b:['neg'],t1c:['lin'],t1d:['lin'],t1e:['neg'],t1f:['neg'],t2a:['frac'],t2b:['frac'],t2c:['frac'],t2d:['sub'],t2e:['frac'],
+ t3a:['trig'],t3b:['frac','trig'],t3c:['sq','pow'],t3d:['frac'],t3e:['trig'],t3f:['frac','trig'],t4a:['trig'],t4b:['trig','neg'],t4c:['neg'],t4d:['neg','trig'],t4e:['trig','sq'],t4f:['frac','neg'],
+ t5a:['trig','sq'],t5b:['trig'],t5c:['frac','sq'],t5d:['trig'],t6a:['trig'],t6b:['neg'],t6c:['frac'],t6d:['frac','sq'],t6e:['trig'],t6f:['trig'],
+ t7a:['trig'],t7b:['frac','trig'],t7c:['trig'],t7d:['frac'],t7e:['trig','frac'],t7f:['frac'],tc0:['frac'],tc1:['frac'],tc2:['trig','frac'],tc3:['trig','neg'],tc4:['trig','sq'],tc5:['trig'],tc6:['trig','frac']});
 const needOf=k=>k.startsWith('b_')?[k.slice(2)]:(NEED[k]||[]);
 const nameOf=k=>k.startsWith('b_')?'Basics: '+B[k.slice(2)].n:(KN[k]||k);
 const unitOf=k=>k.startsWith('b_')?'Basics':k.startsWith('s')?'Sets & Numbers':k.startsWith('t')?'Trigonometry':k.startsWith('l')?'Limits Lab':k.startsWith('g')?'Graph School':k.startsWith('c')?U[+k[1]].s:U[+k[1]].s;
@@ -1128,6 +1331,20 @@ function plot(cv,o,draw){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio
   dot(x,y,col,hollow){g.beginPath();g.arc(X(x),Y(y),6,0,7);if(hollow){g.fillStyle=getComputedStyle(document.body).backgroundColor;g.fill();g.strokeStyle=col;g.lineWidth=2.5;g.stroke()}else{g.fillStyle=col;g.fill()}}};
  draw(P)}
 const VIS={
+ uc(fig,sl,out){sl.min=0;sl.max=360;sl.step=5;sl.value=40;const go=()=>{const d=+sl.value,t=d*Math.PI/180,r=fig.getBoundingClientRect(),dpr=devicePixelRatio||1;fig.width=r.width*dpr;fig.height=r.height*dpr;const g=fig.getContext('2d');g.scale(dpr,dpr);
+  const W=r.width,H=r.height,ink=getComputedStyle(document.body).color,R=Math.min(W,H)*.4,cx=W/2,cy=H/2,px=cx+R*Math.cos(t),py=cy-R*Math.sin(t);
+  g.strokeStyle=ink;g.globalAlpha=.5;g.lineWidth=1.5;g.beginPath();g.moveTo(cx-R-14,cy);g.lineTo(cx+R+14,cy);g.moveTo(cx,cy-R-14);g.lineTo(cx,cy+R+14);g.stroke();g.globalAlpha=1;
+  g.lineWidth=2.5;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();g.lineWidth=3;g.beginPath();g.moveTo(cx,cy);g.lineTo(px,py);g.stroke();
+  g.strokeStyle='#e76f51';g.lineWidth=3.5;g.beginPath();g.arc(cx,cy,20,0,-t,true);g.stroke();
+  g.lineCap='round';g.strokeStyle='#2f8fd8';g.lineWidth=7;g.beginPath();g.moveTo(cx,cy);g.lineTo(px,cy);g.stroke();g.strokeStyle='#e0458f';g.beginPath();g.moveTo(px,cy);g.lineTo(px,py);g.stroke();g.lineCap='butt';
+  g.fillStyle='#ff7a1a';g.beginPath();g.arc(px,py,9,0,7);g.fill()};
+  const rd=()=>{const d=+sl.value,t=d*Math.PI/180,c=Math.cos(t),s=Math.sin(t);out.innerHTML=`θ = ${d}° &nbsp; <span style="color:#2f8fd8">cos θ = ${neg(c.toFixed(2).replace('-0.00','0.00'))}</span> &nbsp; <span style="color:#e0458f">sin θ = ${neg(s.toFixed(2).replace('-0.00','0.00'))}</span>`};
+  rd();sl.oninput=()=>{go();rd()};return go},
+ small(fig,sl,out){sl.min=0;sl.max=100;sl.step=1;sl.value=0;const xv=()=>+(1.5*Math.pow(10,-2.5*sl.value/100)).toFixed(4);const go=()=>{const x=xv(),r=fig.getBoundingClientRect(),dpr=devicePixelRatio||1;fig.width=r.width*dpr;fig.height=r.height*dpr;const g=fig.getContext('2d');g.scale(dpr,dpr);
+  const W=r.width,H=r.height,ink=getComputedStyle(document.body).color,bw=W-90,bh=Math.min(34,H*.2),bars=[['x',1,'#c0392b',String(x)],['sin x',Math.sin(x)/x,'#2f8fd8',Math.sin(x).toFixed(5)]];
+  bars.forEach(([l,v,c,n],i)=>{const y=H*.18+i*H*.42;g.font='900 15px Nunito,system-ui,sans-serif';g.fillStyle=ink;g.textAlign='right';g.fillText(l,58,y+bh*.68);g.fillStyle=c;g.fillRect(68,y,Math.max(2,bw*v),bh);g.fillStyle=ink;g.textAlign='left';g.font='800 13px Nunito,system-ui,sans-serif';g.fillText(n,70,y+bh+16)})};
+  const rd=()=>{const x=xv();out.innerHTML=`x = ${x} &nbsp; sin x = ${Math.sin(x).toFixed(5)} &nbsp; <b>sin x / x = ${(Math.sin(x)/x).toFixed(5)}</b>`};
+  rd();sl.oninput=()=>{go();rd()};return go},
  nbhd(fig,sl,out){sl.min=.05;sl.max=2;sl.step=.05;sl.value=1.5;const go=()=>{const d=+sl.value,r=fig.getBoundingClientRect(),dpr=devicePixelRatio||1;fig.width=r.width*dpr;fig.height=r.height*dpr;const g=fig.getContext('2d');g.scale(dpr,dpr);
   const W=r.width,H=r.height,ink=getComputedStyle(document.body).color,X=x=>20+x/6*(W-40),y=H*.62;g.strokeStyle=ink;g.fillStyle=ink;g.lineWidth=2.5;g.beginPath();g.moveTo(6,y);g.lineTo(W-6,y);g.stroke();g.font='800 14px Nunito,system-ui,sans-serif';g.textAlign='center';
   for(let v=0;v<=6;v++){g.beginPath();g.moveTo(X(v),y-7);g.lineTo(X(v),y+7);g.stroke();g.fillText(v,X(v),y+28)}
@@ -1337,7 +1554,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.que
 $('#snd').textContent='Sound: '+(S.sound?'on':'off');$('#snd').onclick=()=>{S.sound=S.sound?0:1;save();$('#snd').textContent='Sound: '+(S.sound?'on':'off')};
 header();map();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-window.__U=U;window.__SET=SET;window.__LAB=LAB;window.__GRA=GRA;window.__PICS=PICS;window.__KN=KN;window.__NEED=NEED;
+window.__U=U;window.__SET=SET;window.__TRG=TRG;window.__LAB=LAB;window.__GRA=GRA;window.__PICS=PICS;window.__KN=KN;window.__NEED=NEED;
 }
 </script>
 </body>

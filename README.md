@@ -36,6 +36,20 @@ Sits after the Warm-up, before the Limits Lab. Six levels, picture first:
 
 New question type: **Tap all that fit** (pick every element of A ∩ B, every integer, every subset…).
 
+## Trigonometry (new): from angles to sin x / x
+
+Sits after Sets & Numbers, before the Limits Lab. Seven levels, picture first:
+
+| Level | Topic |
+| --- | --- |
+| 1 | Angles and turns: degrees, right/acute/obtuse/reflex, triangle angle sum, clock angles |
+| 2 | Radians: π rad = 180°, converting, arc length s = rθ |
+| 3 | SOH CAH TOA: naming the sides, sin/cos/tan from a triangle, Pythagoras |
+| 4 | The unit circle: (cos θ, sin θ), a slider that turns the point, quadrants and signs |
+| 5 | Special angles: 0°, 30°, 45°, 60°, 90° (the √0…√4 over 2 pattern) |
+| 6 | Graphs and identities: sin and cos waves, period, sin²x + cos²x = 1 |
+| 7 | Small angles → limits: sin x ≈ x, a slider that shrinks x, lim sin(kx)/x |
+
 ## Written working
 
 Every explanation now builds the solution like a notebook: each step adds one line under the last (earlier lines stay, faded, with a short note beside them). The last slide, **On paper**, shows the whole written solution with notes so you can copy it into your notebook. The paper practice sheet in Notes now also includes levels you have played in the tracks.
