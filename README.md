@@ -50,6 +50,12 @@ Sits after Sets & Numbers, before the Limits Lab. Seven levels, picture first:
 | 6 | Graphs and identities: sin and cos waves, period, sin²x + cos²x = 1 |
 | 7 | Small angles → limits: sin x ≈ x, a slider that shrinks x, lim sin(kx)/x |
 
+## Linked basics and boss tests (Stage 3)
+
+- **Mistake → basics:** when you get a limits, derivative or integral question wrong and it depends on sets or trig (for example sin(kx)/x, left and right limits, |x|/x), the explanation offers **Learn the basics for this next**. Tap it and, after the lesson, the game takes you straight to the matching Sets or Trigonometry level.
+- **Fill the gaps:** those links also collect at the top of the Path, so you can open them any time. A gap disappears once you play its level well (70%+).
+- **Boss tests:** every track (Graph School, Sets & Numbers, Trigonometry, Limits Lab) ends with a boss: 12 mixed questions from all its levels. It opens when every level has a crown. The result shows your score per level, with a **Replay** button for each level you missed.
+
 ## Written working
 
 Every explanation now builds the solution like a notebook: each step adds one line under the last (earlier lines stay, faded, with a short note beside them). The last slide, **On paper**, shows the whole written solution with notes so you can copy it into your notebook. The paper practice sheet in Notes now also includes levels you have played in the tracks.

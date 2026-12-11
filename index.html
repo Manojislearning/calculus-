@@ -319,6 +319,19 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .sptab{margin:8px auto;border-collapse:collapse;font-weight:900;font-size:clamp(14px,4vw,17px)}
 .sptab th,.sptab td{border:2px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
 .sptab th{background:color-mix(in srgb,#b5179e 10%,var(--card))}.sptab td.hl{background:#f6b800;color:#2b2118}
+.gaps{margin:18px 0 0;padding:14px;border-radius:18px;background:var(--card);border:2px dashed #c0392b}
+.gaps small{display:block;font-weight:900;color:#c0392b;font-size:13px;margin-bottom:6px}
+.gapbtn{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:8px 12px;margin-top:6px;border-radius:12px;background:color-mix(in srgb,#c0392b 8%,var(--card));border:2px solid var(--line);font-size:15px}
+.gapbtn span{color:var(--mute);font-size:13px;font-weight:800}.gapbtn b{flex:1}.gapbtn i{font-style:normal;font-weight:900;color:#c0392b}
+.gapbtn:focus-visible,.prego:focus-visible{outline:3px solid var(--sky)}
+.gapbtn.sm{width:auto;min-height:36px;margin:0;padding:4px 10px;font-size:13px;font-weight:900}
+.node.boss{background:#2b2118;box-shadow:0 8px 0 #000}.node.boss.lock{background:var(--line)}
+.prego{all:unset;cursor:pointer;box-sizing:border-box;display:block;width:100%;margin:8px 0 4px;padding:10px 12px;border-radius:12px;border:2px dashed currentColor;font-size:14px;font-weight:800;line-height:1.3}
+.prego.on{border-style:solid;opacity:.8}
+.bossrep{margin:14px 0 0;text-align:left;display:grid;gap:6px}
+.bossrep div{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:14px}
+.bossrep div span{flex:1;font-weight:800}.bossrep div.ok{border-color:var(--ok)}.bossrep div.no{border-color:var(--no)}
+.nextup{margin-top:12px;font-size:15px}
 .paper{margin-top:14px;border-radius:14px;padding:6px 12px 10px 34px;background:#fffdf6 repeating-linear-gradient(transparent 0 41px,#c9dcef 41px 43px);background-position:0 6px;border:2px solid #eadfcd;position:relative;color:#1d2a4a;font-family:Kalam,'Comic Sans MS',cursive}
 .paper::before{content:"";position:absolute;left:22px;top:0;bottom:0;width:2px;background:#f2a3a3}
 .pl{min-height:43px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;padding-top:6px;opacity:.45;font-size:clamp(19px,5.2vw,23px)}
@@ -374,7 +387,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 
 /* ---------- saved progress ---------- */
 const KEY='delta-calc-v1';
-let S={xp:0,crowns:[0,0,0,0,0,0],seen:[0,0,0,0,0,0],streak:0,last:'',day:'',dayXp:0,weak:{},best:0,sound:1,hard:{},miss:{},basicsRuns:0,lab:[0,0,0,0,0,0,0],labSeen:[0,0,0,0,0,0,0],gra:[0,0,0,0,0],graSeen:[0,0,0,0,0],set:[0,0,0,0,0,0],setSeen:[0,0,0,0,0,0],trg:[0,0,0,0,0,0,0],trgSeen:[0,0,0,0,0,0,0]};
+let S={xp:0,crowns:[0,0,0,0,0,0],seen:[0,0,0,0,0,0],streak:0,last:'',day:'',dayXp:0,weak:{},best:0,sound:1,hard:{},miss:{},basicsRuns:0,lab:[0,0,0,0,0,0,0],labSeen:[0,0,0,0,0,0,0],gra:[0,0,0,0,0],graSeen:[0,0,0,0,0],set:[0,0,0,0,0,0],setSeen:[0,0,0,0,0,0],trg:[0,0,0,0,0,0,0],trgSeen:[0,0,0,0,0,0,0],boss:{},pre:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 if(S.lab.length===6){S.lab=[S.lab.some(c=>c>0)?1:0].concat(S.lab);S.labSeen=[0,0,0,0,0,0,0];save()}
@@ -1318,7 +1331,17 @@ const unitOf=k=>k.startsWith('b_')?'Basics':k.startsWith('s')?'Sets & Numbers':k
 function basicsNeeded(){const w={};const add=(k,v)=>needOf(k).forEach(b=>w[b]=(w[b]||0)+v);
  Object.entries(S.hard).forEach(([k,h])=>add(k,3*h.n));Object.entries(S.miss).forEach(([k,n])=>{if(n>=2)add(k,n)});
  return Object.entries(w).sort((a,b)=>b[1]-a[1]).map(e=>e[0])}
-function flag(k){const h=S.hard[k]||{n:0};h.n++;h.last=today();S.hard[k]=h;S.weak[k]=Math.min(4,(S.weak[k]||0)+1);save();
+/* ---------- Stage 3: links from a mistake to the basics level that explains it ---------- */
+const PRE={l0c:['set',5],l0d:['set',5],l1a:['set',5],l1f:['set',5],l1d:['set',5],l2a:['set',4],l2b:['set',4],l2c:['set',4],l2e:['set',4],l2f:['set',4],l2d:['set',5],l3d:['set',3],l5d:['set',3],
+ l6a:['trg',6],l6b:['trg',6],l6c:['trg',6],lc5:['trg',6],lc6:['trg',6],u1d:['trg',6],u1e:['set',5],u1f:['set',3],c1:['set',5],u3c:['trg',5],u5f:['trg',5],g3b:['trg',5],u0e:['set',3],u0d:['set',3]};
+const preName=p=>`${TRK[p[0]].name} · ${TRK[p[0]].list[p[1]].s}`;
+function gapsBlock(){const seen={};Object.entries(S.pre||{}).sort((a,b)=>b[1]-a[1]).forEach(([k])=>{const p=PRE[k];if(p&&TRK[p[0]]){const id=p.join(':');if(!seen[id])seen[id]=p}});const G2=Object.values(seen).slice(0,3);if(!G2.length)return'';
+ return `<div class="gaps"><small>Fill the gaps · picked from your mistakes</small>${G2.map(p=>`<button class="gapbtn" data-tr="${p[0]}" data-i="${p[1]}"><span>${TRK[p[0]].name}</span><b>${TRK[p[0]].list[p[1]].s}</b><i>→</i></button>`).join('')}</div>`}
+function bossNode(m){const t=TRK[m],A=S[m],lk=!t.list.every((_,i)=>A[i]>0),best=S.boss[m];
+ return `<div class="path lab"><button class="node boss${lk?' lock':''}" data-boss="${m}" style="left:calc(39% - 42px)" aria-label="${t.name} boss test${lk?' (locked: clear every level first)':''}">${lk?LOCK:'<svg viewBox="0 0 40 40"><path d="M8 12h24v6a12 12 0 0 1-24 0zM14 30h12M20 30v-6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M8 14H4v3a5 5 0 0 0 5 5M32 14h4v3a5 5 0 0 1-5 5" stroke="#fff" stroke-width="3" fill="none"/></svg>'}</button><span class="lname" style="left:calc(39% + 56px)"><small>Boss test</small>${lk?'Clear every level to open':best!==undefined?'Best: '+best+' / 12':'12 mixed questions'}</span></div>`}
+function startBoss(m){const LL=TRK[m].list,qs=[];LL.forEach((l,i)=>{const q=pick(l.g)();q._lv=i;qs.push(q)});while(qs.length<12){const i=ri(0,LL.length-1),q=pick(LL[i].g)();q._lv=i;qs.push(q)}
+ L={mode:'boss',track:m,u:-1,cards:[],q:shuf(qs.slice(0,12)),done:0,total:12,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set(),lv:{}};open();nextQ()}
+function flag(k){if(PRE[k]){S.pre=S.pre||{};S.pre[k]=(S.pre[k]||0)+1}const h=S.hard[k]||{n:0};h.n++;h.last=today();S.hard[k]=h;S.weak[k]=Math.min(4,(S.weak[k]||0)+1);save();
  const nb=needOf(k).map(b=>B[b].n).join(' and ');const t=$('#toast');t.textContent=`Saved to your report. Basics added: ${nb}.`;t.classList.remove('hide');clearTimeout(flag.t);flag.t=setTimeout(()=>t.classList.add('hide'),2600)}
 
 /* ---------- graphs for learn cards ---------- */
@@ -1378,10 +1401,10 @@ function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return d.getFul
 const ICON=['<path d="M6 30 34 10" stroke="#fff" stroke-width="5" stroke-linecap="round"/>','<path d="M4 20h24m-6-7 7 7-7 7" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>','<path d="M4 34Q16 4 36 8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M8 26 32 4" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/>','<text x="20" y="31" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">d/dx</text>','<path d="M4 10Q20 44 36 10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="20" cy="27" r="4" fill="#fff"/>','<text x="20" y="34" text-anchor="middle" font-size="38" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">∫</text>'];
 const LOCK='<svg viewBox="0 0 40 40"><rect x="9" y="18" width="22" height="16" rx="4" fill="#b8a690"/><path d="M14 18v-5a6 6 0 0 1 12 0v5" stroke="#b8a690" stroke-width="4" fill="none"/></svg>';
 function map(){const open=i=>i===0||S.crowns[i-1]>0;const next=S.crowns.findIndex((c,i)=>open(i)&&c===0);
- $('#map').innerHTML=basicsBlock()+trackBlock('gra')+U.map((u,i)=>{const pos=[50,30,62,38,66,50][i];const lk=!open(i);return `<div class="unit" style="--uc:${lk?'#b8a690':u.c}"><small>${u.t}</small><h2>${u.s}</h2><p>${u.d}</p></div>
+ $('#map').innerHTML=basicsBlock()+gapsBlock()+trackBlock('gra')+U.map((u,i)=>{const pos=[50,30,62,38,66,50][i];const lk=!open(i);return `<div class="unit" style="--uc:${lk?'#b8a690':u.c}"><small>${u.t}</small><h2>${u.s}</h2><p>${u.d}</p></div>
  <div class="path" style="--uc:${u.c}"><button class="node${lk?' lock':''}" data-u="${i}" style="left:calc(${pos}% - 42px)" aria-label="${u.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40">'+ICON[i]+'</svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${S.crowns[i]>k?'on':''}"></i>`).join('')}</span></button></div>`+(i===0?trackBlock('set')+(TRK.trg?trackBlock('trg'):'')+trackBlock('lab'):'')}).join('');
  const done=S.crowns.filter(c=>c>0).length;$('#hi').textContent=done===0?'Tap the glowing stone to start. Five minutes is enough.':done===6?'All six units cleared! Earn more crowns or try the lightning round.':pick(['Keep going, one stone at a time.','Short and daily beats long and rare.','Next stone is waiting.'])}
-$('#map').addEventListener('click',e=>{const b=e.target.closest('.node');if(!b||b.classList.contains('lock'))return;b.dataset.tr?startTrack(b.dataset.tr,+b.dataset.i):b.dataset.u==='b'?startBasics():startLesson(+b.dataset.u)});
+$('#map').addEventListener('click',e=>{const gb=e.target.closest('.gapbtn');if(gb){startTrack(gb.dataset.tr,+gb.dataset.i);return}const b=e.target.closest('.node');if(!b||b.classList.contains('lock'))return;b.dataset.boss?startBoss(b.dataset.boss):b.dataset.tr?startTrack(b.dataset.tr,+b.dataset.i):b.dataset.u==='b'?startBasics():startLesson(+b.dataset.u)});
 function basicsBlock(){const need=basicsNeeded();if(!need.length)return'';return `<div class="unit" style="--uc:#5b6b8c"><small>Made for you</small><h2>Your Basics</h2><p>${need.slice(0,5).map(b=>B[b].n).join(' · ')}</p></div><div class="path" style="--uc:#5b6b8c"><button class="node" data-u="b" style="left:calc(50% - 42px)" aria-label="Your Basics level"><span class="start">FIX GAPS</span><svg viewBox="0 0 40 40"><rect x="6" y="22" width="12" height="10" rx="2" fill="#fff"/><rect x="22" y="22" width="12" height="10" rx="2" fill="#fff"/><rect x="14" y="9" width="12" height="10" rx="2" fill="#fff"/></svg></button></div>`}
 function renderReport(){const hard=Object.entries(S.hard).sort((a,b)=>b[1].n-a[1].n);const miss=Object.entries(S.miss).filter(([k,n])=>n>=2&&!S.hard[k]).sort((a,b)=>b[1]-a[1]);const need=basicsNeeded();
  let h='';if(!hard.length&&!miss.length)h='<p>Nothing yet. Tap <b>Hard</b> in any lesson when something feels tricky.</p>';
@@ -1405,7 +1428,7 @@ function weakPick(units){const list=[];units.forEach(u=>U[u].g.forEach(g=>{const
 function trOpen(m,i){return i===0||(S[m][i-1]||0)>0}
 function trackBlock(m){const t=TRK[m],A=S[m],next=t.list.findIndex((_,i)=>trOpen(m,i)&&!(A[i]>0)),done=A.filter(c=>c>0).length;
  return `<div class="unit lab-head" style="--uc:${t.head}"><small>${t.name} · ${done} of ${t.list.length} levels</small><h2>${t.title}</h2><p>${t.sub}</p></div>`+t.list.map((l,i)=>{const lk=!trOpen(m,i),pos=[56,22,56,22,56,22,56,22][i],left=pos<40;
- return `<div class="path lab" style="--uc:${l.c}"><button class="node${lk?' lock':''}" data-tr="${m}" data-i="${i}" style="left:calc(${pos}% - 42px)" aria-label="${t.name} ${l.t}: ${l.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40"><text x="20" y="28" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">'+l.t.replace('Level ','')+'</text></svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${A[i]>k?'on':''}"></i>`).join('')}</span></button><span class="lname" style="${left?'left:calc('+pos+'% + 56px)':'right:calc('+(100-pos)+'% + 56px);text-align:right'}"><small>${l.t}</small>${l.s}</span></div>`}).join('')}
+ return `<div class="path lab" style="--uc:${l.c}"><button class="node${lk?' lock':''}" data-tr="${m}" data-i="${i}" style="left:calc(${pos}% - 42px)" aria-label="${t.name} ${l.t}: ${l.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40"><text x="20" y="28" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">'+l.t.replace('Level ','')+'</text></svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${A[i]>k?'on':''}"></i>`).join('')}</span></button><span class="lname" style="${left?'left:calc('+pos+'% + 56px)':'right:calc('+(100-pos)+'% + 56px);text-align:right'}"><small>${l.t}</small>${l.s}</span></div>`}).join('')+bossNode(m)}
 function startTrack(m,i){const lv=TRK[m].list[i],cards=S[m+'Seen'][i]?[]:lv.cards;const gens=[];let pool=shuf(lv.g);while(gens.length<8){if(!pool.length)pool=shuf(lv.g);gens.push(pool.pop())}
  L={mode:m,u:i,cards:cards.slice(),q:gens.map(g=>g()),done:0,total:8,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};open();cards.length?showCard():nextQ()}
 function markSeen(){if(TRK[L.mode])S[L.mode+'Seen'][L.u]=1;else S.seen[L.u]=1}
@@ -1461,7 +1484,9 @@ function drawSlide(dir){const d=L.deck,x=d.s[d.i],n=d.s.length;
  drawPic($('#sPic'),x.pic);
  const last=d.i===n-1,skip=last?'':'<button class="flagbtn" id="skipEx">Skip explanation</button>';
  const fl=d.ok||$('#hard').classList.contains('on')?'':' <button class="flagbtn" id="fbFlag" style="margin-left:14px">I find this hard: save it and skip</button>';
- setFoot(d.ok?'good':'bad',last?'Continue':'Next step',last?nextQ:()=>step(1),d.verdict+skip+fl);
+ const pr=!d.ok&&PRE[cur.k]&&TRK[PRE[cur.k][0]]&&L.mode!=='bolt'?`<button class="prego${L.after&&L.after.join()===PRE[cur.k].join()?' on':''}" id="preGo">${L.after&&L.after.join()===PRE[cur.k].join()?'Saved: you go there after this lesson':'Learn the basics for this next: <b>'+preName(PRE[cur.k])+'</b>'}</button>`:'';
+ setFoot(d.ok?'good':'bad',last?'Continue':'Next step',last?nextQ:()=>step(1),d.verdict+pr+skip+fl);
+ const pg=$('#preGo');if(pg)pg.onclick=()=>{L.after=PRE[cur.k];pg.classList.add('on');pg.innerHTML='Saved: you go there after this lesson'};
  const sk=$('#skipEx');if(sk)sk.onclick=nextQ;const f=$('#fbFlag');if(f)f.onclick=hardSkip;
  $('#slide').onclick=()=>{if(!last)step(1)}}
 function step(k){const d=L&&L.deck;if(!d)return;const j=d.i+k;if(j<0||j>=d.s.length){const sl=$('#lbody .slide');if(sl){sl.style.transition='transform .2s';sl.style.transform=''}return}d.i=j;tone2();drawSlide(k)}
@@ -1521,6 +1546,8 @@ function check(){let ok;
  if(cur.type==='pick')document.querySelectorAll('.pk').forEach(x=>{const i=+x.dataset.i,want=cur.ans.includes(i),on=x.classList.contains('on');x.classList.add(want&&on?'good':want?'miss':on?'bad':'off')});
  if(cur.type==='mc'||cur.type==='tf'){const os=document.querySelectorAll('.opt');os[cur.ans].classList.add('good');if(!ok)os[answer].classList.add('bad')}
  tone(ok);
+ if(L.mode==='boss'){const s=L.lv[cur._lv]||(L.lv[cur._lv]=[0,0]);s[1]++;if(ok)s[0]++}
+ if(!ok&&PRE[cur.k]){S.pre=S.pre||{};S.pre[cur.k]=(S.pre[cur.k]||0)+1}
  if(ok){L.right++;L.combo++;L.best=Math.max(L.best,L.combo);L.done++;L.xp+=L.mode==='bolt'?3:(L.combo>=3?3:2);if(S.weak[cur.k])S.weak[cur.k]--;
   if(L.mode==='bolt')setFoot('good','Continue',nextQ,`<h3>${pick(PRAISE)}</h3><p>${cur.why}</p>`);else explain(true,right)}
  else{L.wrong++;L.combo=0;S.weak[cur.k]=Math.min(4,(S.weak[cur.k]||0)+1);S.miss[cur.k]=(S.miss[cur.k]||0)+1;$('#lbody .q').classList.add('shake');
@@ -1529,17 +1556,22 @@ function check(){let ok;
   else explain(false,right)}
  save()}
 
-function finish(){clearInterval(L.tick);const acc=L.right+L.wrong?Math.round(L.right/(L.right+L.wrong)*100):0;let bonus=L.mode==='unit'||!!TRK[L.mode]?10:L.mode==='mix'||L.mode==='basics'?8:0;const xp=L.xp+bonus;
+function finish(){clearInterval(L.tick);const acc=L.right+L.wrong?Math.round(L.right/(L.right+L.wrong)*100):0;let bonus=L.mode==='boss'?(L.right>=10?20:5):L.mode==='unit'||!!TRK[L.mode]?10:L.mode==='mix'||L.mode==='basics'?8:0;const xp=L.xp+bonus;
  S.xp+=xp;S.dayXp+=xp;const t=today();if(S.last!==t){S.streak=S.last===yesterday()?S.streak+1:1;S.last=t}
  let title='Lesson complete!',extra='';
  if(L.mode==='unit'){const before=S.crowns[L.u];S.crowns[L.u]=Math.min(3,before+1);extra=before<3?`Crown ${S.crowns[L.u]} of 3 for ${U[L.u].s}.`:`${U[L.u].s} is fully crowned.`;if(before===0&&L.u<5)extra+=` ${U[L.u+1].s} is now open.`}
  if(TRK[L.mode]){const tr=TRK[L.mode],A=S[L.mode],LL=tr.list,before=A[L.u]||0;A[L.u]=Math.min(3,before+1);title='Level complete!';extra=before<3?`Crown ${A[L.u]} of 3 for ${LL[L.u].s}.`:`${LL[L.u].s} is fully crowned.`;if(before===0&&L.u<LL.length-1)extra+=` Next: ${LL[L.u+1].s}.`;if(before===0&&L.u===LL.length-1)extra+=' '+tr.done}
+ if(L.mode==='boss'){const tr=TRK[L.track];S.boss[L.track]=Math.max(S.boss[L.track]||0,L.right);title=acc>=80?'Boss beaten!':'Boss test done';extra=acc>=80?`${tr.name} is yours. ${L.right} of 12 right.`:`${L.right} of 12 right. Replay the levels marked below, then try again.`}
+ if(TRK[L.mode]&&acc>=70&&S.pre)Object.keys(S.pre).forEach(k=>{const p=PRE[k];if(p&&p[0]===L.mode&&p[1]===L.u)delete S.pre[k]});
  if(L.mode==='mix'){title='Review done!';extra='Weak spots get a little stronger every time.'}
  if(L.mode==='basics'){S.basicsRuns++;title='Basics done!';extra=acc>=80?'Solid. Go back to the lesson that felt hard; it should feel easier now.':'Play this level again tomorrow. Basics stick with repetition.'}
  if(L.mode==='bolt'){title=L.right>S.best?'New record!':'Time!';if(L.right>S.best)S.best=L.right;extra=`${L.right} right in 60 seconds. Best: ${S.best}.`}
  save();header();hardReset(false);$('#prog').style.width='100%';$('#combo').textContent='';
  $('#lbody').innerHTML=`<div class="done">${delta(acc>=70?'happy':'wow',110)}<h2>${title}</h2><p>${extra}</p><div class="tiles3"><div><b>+${xp}</b><small>XP</small></div><div><b>${acc}%</b><small>accuracy</small></div><div><b>${L.best}</b><small>best streak</small></div></div><p style="color:var(--mute);font-size:15px">${S.dayXp>=GOAL?'Daily goal reached. Rest is part of learning too.':`${GOAL-S.dayXp} XP to today's goal.`}</p></div>`;
- setFoot('','Continue',close);if(acc>=70)confetti()}
+ if(L.mode==='boss'){const tr=TRK[L.track];$('#lbody .done').insertAdjacentHTML('beforeend',`<div class="bossrep">${tr.list.map((l,i)=>{const s=L.lv[i]||[0,0],ok=s[1]&&s[0]===s[1];return `<div class="${ok?'ok':s[1]?'no':''}"><span>${l.t}: ${l.s}</span><b>${s[0]} / ${s[1]}</b>${!ok&&s[1]?`<button class="gapbtn sm" data-tr="${L.track}" data-i="${i}">Replay →</button>`:''}</div>`}).join('')}</div>`);
+  $('#lbody .bossrep').onclick=e=>{const g=e.target.closest('.gapbtn');if(g){const m=g.dataset.tr,i=+g.dataset.i;close();startTrack(m,i)}}}
+ if(L.after){const a=L.after;$('#lbody .done').insertAdjacentHTML('beforeend',`<p class="nextup">Next up, as you asked: <b>${preName(a)}</b></p>`);setFoot('','Go to: '+TRK[a[0]].list[a[1]].s,()=>{close();startTrack(a[0],a[1])},'<button class="flagbtn" id="notNow">Not now</button>');$('#notNow').onclick=close}
+ else setFoot('','Continue',close);if(acc>=70)confetti()}
 
 /* ---------- practice sheet ---------- */
 const ansOf=q=>q.type==='pick'?'{'+q.ans.map(i=>q.ch[i]).join(', ')+'}':q.type==='num'?neg(q.disp||q.ans):q.type==='tiles'?q.toks.map(tl).join(''):q.type==='tf'?['True','False'][q.ans]:q.ch[q.ans];
