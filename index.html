@@ -10,7 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful coach, short sentences, never scolding
    IDEA: a trail map of stepping stones, like a board game, with Delta (a triangle) as guide
@@ -284,7 +284,7 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .sm.ok{background:color-mix(in srgb,var(--ok) 18%,var(--card))}
 .sm u{text-decoration:none;background:#f6b800;color:#2b2118;border-radius:8px;padding:0 6px}
 .sm s{opacity:.55}.sm s.yours{opacity:1;color:var(--no)}
-.yours{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-thickness:3px}
+.yours{text-decoration:none;color:var(--no)}.yours::before{content:'✗ ';}
 .dots{display:flex;justify-content:center;gap:8px;margin:14px 0 4px}
 .dots i{width:10px;height:10px;border-radius:5px;background:var(--line);transition:width .25s}
 .dots i.on{width:28px;background:var(--or)}
@@ -293,6 +293,39 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 @keyframes inR{from{transform:translateX(60px);opacity:0}}@keyframes inL{from{transform:translateX(-60px);opacity:0}}
 @keyframes fadeUp{from{transform:translateY(8px);opacity:0}}
 @keyframes popIn{from{transform:scale(.7);opacity:0}}
+.venn{display:block;width:min(100%,330px);height:auto;margin:0 auto;color:var(--ink);font:900 19px Nunito,system-ui,sans-serif;fill:currentColor}
+.venn .vl{font-size:22px}
+.bag{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:clamp(20px,5.6vw,26px);font-weight:900;margin:6px 0}
+.bag b{margin-right:4px}.bag .br{color:var(--bc);font-size:1.4em;line-height:1}.bag .cm{color:var(--mute);margin-left:-4px}
+.bag i{font-style:normal;min-width:38px;text-align:center;padding:4px 8px;border-radius:12px;border:3px solid var(--bc);background:color-mix(in srgb,var(--bc) 12%,var(--card))}
+.bag i u{text-decoration:none;color:#e05f00}.bag em{font-style:normal;color:var(--mute);font-size:16px}
+.nest{max-width:360px;margin:8px auto 0;text-align:left}
+.nb{border:3px solid var(--c);border-radius:16px;padding:6px 8px 8px;background:color-mix(in srgb,var(--c) 8%,var(--card));margin-top:4px}
+.nh{font-size:14px;font-weight:800;color:var(--ink)}.nh b{color:var(--c);font-size:18px;margin-right:2px}
+.nnum{display:inline-block;margin-left:6px;padding:0 10px;border-radius:10px;background:#f6b800;color:#2b2118;font-weight:900;font-size:17px;animation:popIn .4s both}
+.ivl{display:block;width:min(100%,380px);height:auto;margin:4px auto;color:var(--ink)}
+.ivl .tk{font:800 14px Nunito,system-ui,sans-serif;fill:currentColor}.ivl .tk.b{font-weight:900;font-size:15px}
+.pickw{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:4px}
+.pk{all:unset;cursor:pointer;box-sizing:border-box;min-width:64px;min-height:52px;padding:10px 14px;text-align:center;font-size:20px;font-weight:900;border-radius:14px;background:var(--card);border:2px solid var(--line);border-bottom-width:5px}
+.pk:focus-visible{outline:3px solid var(--sky)}
+.pk.on{border-color:#7b61ff;background:color-mix(in srgb,#7b61ff 16%,var(--card));transform:translateY(2px)}
+.pk.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.pk.bad{border-color:var(--no);background:color-mix(in srgb,var(--no) 14%,var(--card))}
+.pk.miss{border:3px dashed var(--ok)}.pk.off{opacity:.5}
+.pkhint{text-align:center;font-size:13px;color:var(--mute);margin:10px 0 0}
+.shpic{margin:6px 0;transform-origin:left top}.shpic .bigm{font-size:18px;padding:6px}
+.paper{margin-top:14px;border-radius:14px;padding:6px 12px 10px 34px;background:#fffdf6 repeating-linear-gradient(transparent 0 41px,#c9dcef 41px 43px);background-position:0 6px;border:2px solid #eadfcd;position:relative;color:#1d2a4a;font-family:Kalam,'Comic Sans MS',cursive}
+.paper::before{content:"";position:absolute;left:22px;top:0;bottom:0;width:2px;background:#f2a3a3}
+.pl{min-height:43px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;padding-top:6px;opacity:.45;font-size:clamp(19px,5.2vw,23px)}
+.pl.now{opacity:1;font-size:clamp(23px,6.6vw,30px);animation:writeIn .55s ease-out both}
+.paper.full .pl{opacity:1;font-size:clamp(20px,5.6vw,25px)}
+.pl.seq{animation:writeIn .5s ease-out both}
+.pm{overflow-wrap:anywhere}
+.pn{font:800 13px/1.25 Nunito,system-ui,sans-serif;color:#b0413e;max-width:48%;text-align:right;margin-left:auto}
+.paper.full .pn{max-width:100%;text-align:left;margin-left:0;flex-basis:100%;color:#8a6a5a;margin-bottom:4px}
+.pm u{text-decoration:none;background:#f6e58d;border-radius:6px;padding:0 4px}
+@keyframes writeIn{from{clip-path:inset(0 100% 0 0);opacity:.2}to{clip-path:inset(0 0 0 0)}}
+:root[data-theme=dark] .paper{filter:brightness(.92)}
 #swipeTag{position:absolute;right:16px;top:50%;transform:translateY(-50%) rotate(8deg);z-index:2;pointer-events:none;opacity:0;font-weight:900;font-size:26px;letter-spacing:.06em;color:var(--no);border:4px solid var(--no);border-radius:12px;padding:4px 14px;background:var(--bg)}
 .lbody{touch-action:pan-y}
 .hint{font-size:13px;font-weight:800;color:var(--mute)}
@@ -336,7 +369,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 
 /* ---------- saved progress ---------- */
 const KEY='delta-calc-v1';
-let S={xp:0,crowns:[0,0,0,0,0,0],seen:[0,0,0,0,0,0],streak:0,last:'',day:'',dayXp:0,weak:{},best:0,sound:1,hard:{},miss:{},basicsRuns:0,lab:[0,0,0,0,0,0,0],labSeen:[0,0,0,0,0,0,0],gra:[0,0,0,0,0],graSeen:[0,0,0,0,0]};
+let S={xp:0,crowns:[0,0,0,0,0,0],seen:[0,0,0,0,0,0],streak:0,last:'',day:'',dayXp:0,weak:{},best:0,sound:1,hard:{},miss:{},basicsRuns:0,lab:[0,0,0,0,0,0,0],labSeen:[0,0,0,0,0,0,0],gra:[0,0,0,0,0],graSeen:[0,0,0,0,0],set:[0,0,0,0,0,0],setSeen:[0,0,0,0,0,0],trg:[0,0,0,0,0,0,0],trgSeen:[0,0,0,0,0,0,0]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 if(S.lab.length===6){S.lab=[S.lab.some(c=>c>0)?1:0].concat(S.lab);S.labSeen=[0,0,0,0,0,0,0];save()}
@@ -805,7 +838,194 @@ const GRA=[
      st:[T('Flat: time passes, distance stays the same.','',{html:flow([['flat','stopped','#3a7d44'],['steep','fast','#ef4f4f']])}),T('So: FALSE.','FALSE')]})]}
 ];
 
+/* ---------- Sets & Numbers (Dec 2026): the language of limits, picture first ---------- */
+let VID=0;
+const F_SH='rgba(246,184,0,.62)';
+/* Venn diagram: sh = shaded regions of a / ab / b / u; e = elements written in each region */
+const venn=(o={})=>{const id='vn'+(VID++),sh=new Set(o.sh||[]),e=o.e||{};
+ const row=(k,x,y,per)=>{const a=(e[k]||[]).map(v=>neg(String(v)));if(!a.length)return'';const rows=[];for(let i=0;i<a.length;i+=per)rows.push(a.slice(i,i+per).join('  '));return rows.map((r,i)=>`<text x="${x}" y="${y+(i-(rows.length-1)/2)*24}" text-anchor="middle">${r}</text>`).join('')};
+ return `<svg class="venn" viewBox="0 0 300 200" role="img" aria-label="Venn diagram">
+ <defs><mask id="${id}a"><rect width="300" height="200" fill="#fff"/><circle cx="180" cy="98" r="72" fill="#000"/></mask>
+ <mask id="${id}b"><rect width="300" height="200" fill="#fff"/><circle cx="120" cy="98" r="72" fill="#000"/></mask>
+ <mask id="${id}u"><rect width="300" height="200" fill="#fff"/><circle cx="120" cy="98" r="72" fill="#000"/><circle cx="180" cy="98" r="72" fill="#000"/></mask>
+ <clipPath id="${id}c"><circle cx="120" cy="98" r="72"/></clipPath></defs>
+ ${sh.has('u')?`<rect x="3" y="3" width="294" height="194" rx="14" fill="${F_SH}" mask="url(#${id}u)"/>`:''}
+ ${sh.has('a')?`<circle cx="120" cy="98" r="72" fill="${F_SH}" mask="url(#${id}a)"/>`:''}
+ ${sh.has('b')?`<circle cx="180" cy="98" r="72" fill="${F_SH}" mask="url(#${id}b)"/>`:''}
+ ${sh.has('ab')?`<circle cx="180" cy="98" r="72" fill="${F_SH}" clip-path="url(#${id}c)"/>`:''}
+ <rect x="3" y="3" width="294" height="194" rx="14" fill="none" stroke="currentColor" stroke-width="2.5"/>
+ <circle cx="120" cy="98" r="72" fill="none" stroke="#7b61ff" stroke-width="4"/><circle cx="180" cy="98" r="72" fill="none" stroke="#ff7a1a" stroke-width="4"/>
+ <text x="14" y="26" class="vl">U</text><text x="66" y="34" class="vl" fill="#7b61ff">${o.A||'A'}</text><text x="234" y="34" class="vl" fill="#ff7a1a">${o.B||'B'}</text>
+ ${row('a',80,103,2)}${row('ab',150,103,2)}${row('b',220,103,2)}${row('u',150,191,6)}</svg>`};
+/* B drawn inside A */
+const vennIn=(a,b)=>`<svg class="venn" viewBox="0 0 300 200" role="img" aria-label="B inside A"><rect x="3" y="3" width="294" height="194" rx="14" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="150" cy="100" r="86" fill="none" stroke="#7b61ff" stroke-width="4"/><circle cx="175" cy="105" r="44" fill="${F_SH}" stroke="#ff7a1a" stroke-width="4"/><text x="80" y="48" class="vl" fill="#7b61ff">A</text><text x="200" y="70" class="vl" fill="#ff7a1a">B</text>${a?`<text x="100" y="110" text-anchor="middle">${a}</text>`:''}${b?`<text x="175" y="112" text-anchor="middle">${b}</text>`:''}</svg>`;
+const bag=(n,arr,c)=>`<div class="bag" style="--bc:${c||'#7b61ff'}">${n?`<b>${n} =</b>`:''}<span class="br">{</span>${arr.length?arr.map(x=>`<i>${typeof x==='number'?neg(x):x}</i>`).join('<span class="cm">,</span>'):'<em>nothing</em>'}<span class="br">}</span></div>`;
+const setTxt=a=>a.length?'{'+a.map(x=>neg(x)).join(', ')+'}':'∅';
+const FAM=[['N','natural numbers','#ff7a1a','1, 2, 3, …'],['Z','integers','#3cb44a','… −2, −1, 0, 1, 2 …'],['Q','rationals (fractions)','#2f8fd8','½, −¾, 0.25'],['R','real numbers','#5b6b8c','√2, π, every point']];
+/* nested families; lv = 0 N … 3 R shows where a number lives */
+const nest=(num,lv)=>{const box=i=>`<div class="nb" style="--c:${FAM[i][2]}"><div class="nh"><b>${FAM[i][0]}</b> ${FAM[i][1]}${num!=null&&lv===i?` <span class="nnum">${num}</span>`:''}</div>${i>0?box(i-1):''}</div>`;return `<div class="nest">${box(3)}</div>`};
+/* interval / distance picture on a number line */
+const ivl=o=>{const W=320,y=52,X=x=>22+(x-o.min)/(o.max-o.min)*(W-44),st=o.step||1;let s='';
+ for(let v=o.min;v<=o.max+1e-9;v+=st){s+=`<line x1="${X(v)}" y1="${y-6}" x2="${X(v)}" y2="${y+6}" stroke="currentColor" stroke-width="2"/><text x="${X(v)}" y="${y+27}" text-anchor="middle" class="tk">${neg(String(+v.toFixed(2)))}</text>`}
+ if(o.a!==undefined){const xa=o.a===-Infinity?6:X(o.a),xb=o.b===Infinity?W-6:X(o.b);s+=`<line x1="${xa}" y1="${y}" x2="${xb}" y2="${y}" stroke="#7b61ff" stroke-width="9" stroke-linecap="round" opacity=".8"/>`;
+  if(o.a===-Infinity)s+=`<path d="M2 ${y} l12 -9 v18z" fill="#7b61ff"/>`;else s+=`<circle cx="${X(o.a)}" cy="${y}" r="8" style="fill:${o.ca?'#7b61ff':'var(--card)'}" stroke="#7b61ff" stroke-width="3.5"/>`;
+  if(o.b===Infinity)s+=`<path d="M${W-2} ${y} l-12 -9 v18z" fill="#7b61ff"/>`;else s+=`<circle cx="${X(o.b)}" cy="${y}" r="8" style="fill:${o.cb?'#7b61ff':'var(--card)'}" stroke="#7b61ff" stroke-width="3.5"/>`}
+ if(o.gap){const [p,q,l]=o.gap;s+=`<path d="M${X(p)} ${y-12} Q${(X(p)+X(q))/2} ${y-50} ${X(q)} ${y-12}" fill="none" stroke="#e0458f" stroke-width="3"/><text x="${(X(p)+X(q))/2}" y="${y-38}" text-anchor="middle" fill="#e0458f" class="tk b">${l}</text>`}
+ (o.pts||[]).forEach(([x,l,c],i)=>{s+=`<circle cx="${X(x)}" cy="${y}" r="7" fill="${c||'#2f8fd8'}"/>${l&&!o.gap?`<text x="${X(x)}" y="${y-16-(i%2)*16}" text-anchor="middle" fill="${c||'#2f8fd8'}" class="tk b">${l}</text>`:''}`});
+ return `<svg class="ivl" viewBox="0 0 ${W} 90" role="img" aria-label="number line">${`<line x1="4" y1="${y}" x2="${W-4}" y2="${y}" stroke="currentColor" stroke-width="2.5"/>`+s}</svg>`};
+const xma=a=>a===0?'x':'x '+sg(-a);
+const brk=(a,b,ca,cb)=>`${ca?'[':'('}${a===-Infinity?'−∞':neg(a)}, ${b===Infinity?'∞':neg(b)}${cb?']':')'}`;
+const ineq=(a,b,ca,cb)=>`${neg(a)} ${ca?'≤':'&lt;'} x ${cb?'≤':'&lt;'} ${neg(b)}`;
+const uniqR=(n,lo,hi)=>shuf(Array.from({length:hi-lo+1},(_,i)=>lo+i)).slice(0,n).sort((a,b)=>a-b);
+const RULES=[['x is even, 1 ≤ x ≤ 10',[2,4,6,8,10]],['x is odd, x &lt; 10',[1,3,5,7,9]],['x is a multiple of 3, x ≤ 15',[3,6,9,12,15]],['x is a square number, x &lt; 30',[1,4,9,16,25]],['x is a factor of 12',[1,2,3,4,6,12]],['x is prime, x &lt; 12',[2,3,5,7,11]],['x is a multiple of 4, x ≤ 20',[4,8,12,16,20]]];
+
+const SET=[
+{t:'Level 1',s:'What a set is',c:'#7b61ff',d:'A bag of things, ∈ and ∉, n(A).',
+ cards:[{h:'A set is a bag of things',steps:[
+   {say:'A <b>set</b> is a bag of things. Curly brackets are the bag.',pic:{html:bag('A',[2,4,6,8])}},
+   {say:'Each thing inside is an <b>element</b>. 4 is in A.',pic:{html:bag('A',[2,'<u>4</u>',6,8])+bigm('4 ∈ A','“4 belongs to A”')}},
+   {say:'5 is not in the bag.',pic:{html:bag('A',[2,4,6,8])+bigm('5 ∉ A','“5 does not belong to A”')}},
+   {say:'Order does not matter. A repeat counts once.',pic:{html:bigm('{3, 1, 2} = {1, 2, 3}')+bigm('{1, 1, 2} = {1, 2}')}},
+   {say:'n(A) counts the <b>different</b> elements.',pic:{html:bag('A',[2,4,6,8])+bigm('n(A) = 4')}}]},
+  {h:'Two ways to write a set',steps:[
+   {say:'<b>List</b> every element (roster form).',pic:{html:bigm('A = {1, 3, 5, 7, 9}')}},
+   {say:'Or give a <b>rule</b> (set-builder form).',pic:{html:bigm('A = {x : x is odd, x &lt; 10}')}},
+   {say:'Read “:” as <b>such that</b>.',pic:{html:flow([['{ x','all x','#7b61ff'],[':','such that','#7b61ff'],['x is odd, x &lt; 10 }','the test','#7b61ff']])}},
+   {say:'A bag with nothing inside is the <b>empty set</b> ∅.',pic:{html:bag('∅',[])+bigm('n(∅) = 0')}}]}],
+ g:[()=>{const A=uniqR(ri(4,5),1,15),inA=Math.random()<.5,k=inA?pick(A):pick(Array.from({length:15},(_,i)=>i+1).filter(v=>!A.includes(v)));return{type:'tf',k:'s1a',q:`${sp(k+' ∈ A')}`,pic:{html:bag('A',A)},ans:inA?0:1,why:inA?`${k} is in the bag.`:`${k} is not in the bag.`,
+     st:[T(`Look inside A for ${k}.`,'',{html:bag('A',A.map(v=>v===k?'<u>'+v+'</u>':v))}),T(inA?'Found it.':'It is not there.',inA?`${k} ∈ A`:`${k} ∉ A`),T('So the statement is:',inA?'TRUE':'FALSE')]}},
+    ()=>{const base=uniqR(ri(3,5),1,9),reps=base.concat(shuf(base).slice(0,ri(1,3))),A=shuf(reps);return{type:'num',k:'s1b',q:`How many elements? ${sp('n(A)')}`,pic:{html:bag('A',A)},ans:base.length,why:`Repeats count once: ${setTxt(base)}.`,
+     st:[T('Cross out repeats. Each element counts once.',`A = ${setTxt(A)}`),T('Rewrite without repeats.',`A = ${setTxt(base)}`),T('Count them.',`n(A) = ${base.length}`)]}},
+    ()=>{const r=pick(RULES),wrong=shuf(RULES.filter(x=>x!==r)).slice(0,2);const R=setTxt(r[1]);const ch=shuf([R].concat(wrong.map(w=>setTxt(w[1]))));return{type:'mc',k:'s1c',q:`Write as a list: ${sp('A = {x : '+r[0]+'}')}`,ch,ans:ch.indexOf(R),why:`Keep the numbers that pass the test: ${R}.`,
+     st:[T('Read it: “all x such that…”',`x : ${r[0]}`),T('Test numbers one by one. Keep the ones that pass.',r[1].map(v=>v+' ✓').join(' &nbsp;')),T('Write the bag.',`A = ${R}`)]}},
+    ()=>{const P=[['{3, 1, 2} = {1, 2, 3}',0,'Order does not matter.'],['{1, 1, 2} = {1, 2}',0,'Repeats count once.'],['{1, 2} = {1, 2, 3}',1,'3 is missing on the left.'],['{4, 5} = {5, 4}',0,'Same elements, different order.'],['{0} = ∅',1,'{0} has one element: 0. ∅ has none.'],['{a, b, c} = {c, b, a}',0,'Same three elements.']];const p=pick(P);return{type:'tf',k:'s1d',q:sp(p[0]),ans:p[1],why:p[2],
+     st:[T('Two sets are equal when they hold exactly the same elements.','same elements → equal'),T(p[2],p[0].replace(' = ',p[1]?' ≠ ':' = ')),T('So:',p[1]?'FALSE':'TRUE')]}},
+    ()=>{const r=pick(RULES),pool=Array.from({length:12},(_,i)=>i+1),chips=shuf(r[1].filter(v=>v<=12).concat(shuf(pool.filter(v=>!r[1].includes(v))).slice(0,4))).slice(0,8).sort((a,b)=>a-b);const ans=chips.map((v,i)=>r[1].includes(v)?i:-1).filter(i=>i>=0);return{type:'pick',k:'s1e',q:`Tap every element of ${sp('{x : '+r[0]+'}')}`,ch:chips.map(String),ans,why:`Elements: ${setTxt(ans.map(i=>chips[i]))}.`,
+     st:[T('Test each number against the rule.',chips.map(v=>v+(r[1].includes(v)?' ✓':' ✗')).join(' &nbsp;')),T('Keep the ticks.',setTxt(ans.map(i=>chips[i])))]}},
+    ()=>{const P=[['{x : x is a natural number, x &lt; 1}','Natural numbers start at 1. None is below 1.'],['{x : x is a whole number, x + 3 = 1}','x would be −2, which is not a whole number.'],['{x : x is an even prime bigger than 2}','2 is the only even prime.']];const p=pick(P);const others=shuf(['{0}','{x : x² = 4}','{∅}','{x : x is odd, x &lt; 3}']).slice(0,2);const ch=shuf([p[0]].concat(others));return{type:'mc',k:'s1f',q:'Which one is the empty set ∅?',ch,ans:ch.indexOf(p[0]),why:p[1],
+     st:[T('∅ means the bag has nothing in it. Test each rule.','find a rule nobody passes'),T(p[1],`${p[0]} = ∅`),T('Watch out: {0} and {∅} each hold one thing, so they are not empty.','n({0}) = 1')]}},
+    ()=>{const A=uniqR(4,1,12),k=pick(A),n=pick([...Array(12)].map((_,i)=>i+1).filter(v=>!A.includes(v)));const R=`${k} ∈ A and ${n} ∉ A`;const ch=shuf([R,`${k} ∉ A and ${n} ∈ A`,`${k} ∈ A and ${n} ∈ A`]);return{type:'mc',k:'s1g',q:'Which is right?',pic:{html:bag('A',A)},ch,ans:ch.indexOf(R),why:`${k} is inside, ${n} is not.`,
+     st:[T(`Is ${k} in the bag? Yes.`,`${k} ∈ A`),T(`Is ${n} in the bag? No.`,`${n} ∉ A`)]}}]},
+{t:'Level 2',s:'Subsets',c:'#6a4fd8',d:'A set inside a set, and counting subsets.',
+ cards:[{h:'A set inside a set',steps:[
+   {say:'Every element of B is also in A.',pic:{html:bag('A',[1,2,3,4,5])+bag('B',[2,4],'#ff7a1a')}},
+   {say:'Then B is a <b>subset</b> of A.',pic:{html:vennIn('1 3 5','2 4')+bigm('B ⊆ A')}},
+   {say:'One element outside A breaks it.',pic:{html:bag('A',[1,2,3])+bag('B',[2,'<u>9</u>'],'#ff7a1a')+bigm('9 ∉ A, so B ⊄ A')}},
+   {say:'∅ fits inside every set. Every set fits inside itself.',pic:{html:bigm('∅ ⊆ A &nbsp;&nbsp; A ⊆ A')}}]},
+  {h:'Counting subsets',steps:[
+   {say:'All subsets of {a, b}:',pic:{html:bigm('∅, {a}, {b}, {a, b}','4 subsets')}},
+   {say:'Each element has 2 choices: <b>in</b> or <b>out</b>.',pic:{html:flow([['a','in or out','#7b61ff'],['b','in or out','#ff7a1a']])}},
+   {say:'n elements → 2 × 2 × … × 2 = 2ⁿ subsets.',pic:{html:bigm('2<sup>n</sup>','n = 2 → 4 &nbsp; n = 3 → 8')}},
+   {say:'<b>Proper</b> subsets leave out the set itself.',pic:{html:bigm('2<sup>n</sup> − 1')}}]}],
+ g:[()=>{const A=uniqR(5,1,10),ok=Math.random()<.5,Bs=shuf(A).slice(0,ri(2,3)),out=pick([...Array(12)].map((_,i)=>i+1).filter(v=>!A.includes(v)));const B=(ok?Bs:Bs.slice(1).concat(out)).sort((a,b)=>a-b);return{type:'tf',k:'s2a',q:sp('B ⊆ A'),pic:{html:bag('A',A)+bag('B',B,'#ff7a1a')},ans:ok?0:1,why:ok?'Every element of B is in A.':`${out} is in B but not in A.`,
+     st:B.map(v=>T(`Is ${v} in A?`,`${v} ${A.includes(v)?'∈ A ✓':'∉ A ✗'}`)).concat([T(ok?'All ticks.':'One cross is enough to break it.',ok?'B ⊆ A: TRUE':'B ⊄ A: FALSE')])}},
+    ()=>{const n=ri(1,6);return{type:'num',k:'s2b',q:`A set has ${n} element${n>1?'s':''}. How many subsets?`,pic:{html:bigm(setTxt(['a','b','c','d','e','f'].slice(0,n)))},ans:2**n,why:`2<sup>${n}</sup> = ${2**n}.`,
+     st:[T('Each element: in or out. 2 choices each.','subsets = 2<sup>n</sup>'),T(`Here n = ${n}.`,`2<sup>${n}</sup> = ${Array(n).fill(2).join(' × ')}`),T('Multiply.',`= ${2**n}`)]}},
+    ()=>{const n=ri(2,5);return{type:'num',k:'s2c',q:`How many <b>proper</b> subsets does a set with ${n} elements have?`,ans:2**n-1,why:`2<sup>${n}</sup> − 1 = ${2**n-1}.`,
+     st:[T('All subsets first.',`2<sup>${n}</sup> = ${2**n}`),T('Proper: leave out the set itself.',`${2**n} − 1`),T('So:',`= ${2**n-1}`)]}},
+    ()=>{const A=uniqR(4,1,9),good=shuf(A).slice(0,2).sort((a,b)=>a-b),o1=pick([10,11,12]),R=setTxt(good);const b1=setTxt([good[0],o1]),b2=setTxt([o1-9>0&&!A.includes(o1-9)?o1-9:0,good[1]].sort((a,b)=>a-b));const ch=shuf([R,b1,b2]);return{type:'mc',k:'s2d',q:'Which is a subset of A?',pic:{html:bag('A',A)},ch,ans:ch.indexOf(R),why:`Only ${R} has every element inside A.`,
+     st:[T('Check each option element by element.',`A = ${setTxt(A)}`),T('This one has an outsider:',`${b1}: ${o1} ∉ A ✗`),T('All inside A:',`${R} ⊆ A ✓`)]}},
+    ()=>{const P=[['∅ ⊆ A for every set A',0,'∅ has no element that could be outside A.'],['A ⊆ A',0,'Every element of A is in A.'],['{1, 2} ⊆ {1, 2, 3}',0,'1 and 2 are both in the bigger set.'],['{1, 4} ⊆ {1, 2, 3}',1,'4 is not in {1, 2, 3}.'],['{1, 2, 3} ⊆ {1, 2}',1,'3 is not in {1, 2}.'],['N ⊆ Z',0,'Every natural number is an integer.']];const p=pick(P);return{type:'tf',k:'s2e',q:sp(p[0]),ans:p[1],why:p[2],
+     st:[T('⊆ asks: is everything on the left also on the right?','left ⊆ right ?'),T(p[2],p[1]?'✗':'✓'),T('So:',p[1]?'FALSE':'TRUE')]}},
+    ()=>{const A=uniqR(3,1,6),o=pick([7,8,9]);const all=['∅',setTxt([A[0]]),setTxt([A[1],A[2]]),setTxt(A),setTxt([A[0],o]),setTxt([o])];const good=[0,1,2,3];const order=shuf([0,1,2,3,4,5]);return{type:'pick',k:'s2f',q:`Tap every subset of ${sp('A = '+setTxt(A))}`,ch:order.map(i=>all[i]),ans:order.map((v,i)=>good.includes(v)?i:-1).filter(i=>i>=0),why:`Anything containing ${o} is not a subset.`,
+     st:[T('A subset may only use elements of A.',`A = ${setTxt(A)}`),T(`${o} is not in A, so these fail:`,`${setTxt([A[0],o])}, ${setTxt([o])} ✗`),T('∅ and A itself always count.',`∅ ⊆ A, A ⊆ A ✓`)]}}]},
+{t:'Level 3',s:'Union and intersection',c:'#e0458f',d:'∪, ∩, A − B, A′ and Venn diagrams.',
+ cards:[{h:'Join and overlap',steps:[
+   {say:'Two sets drawn as circles: a <b>Venn diagram</b>.',pic:{html:venn({e:{a:[1,2],ab:[3,4],b:[5,6]}})}},
+   {say:'<b>A ∪ B</b> (union): everything in A <b>or</b> B.',pic:{html:venn({sh:['a','ab','b'],e:{a:[1,2],ab:[3,4],b:[5,6]}})+bigm('A ∪ B = {1, 2, 3, 4, 5, 6}')}},
+   {say:'<b>A ∩ B</b> (intersection): only what is in <b>both</b>.',pic:{html:venn({sh:['ab'],e:{a:[1,2],ab:[3,4],b:[5,6]}})+bigm('A ∩ B = {3, 4}')}},
+   {say:'∪ is a cup: pour both in. ∩ is a cap: just the overlap.',pic:{html:flow([['∪ union','or: everything','#e0458f'],['∩ intersection','and: both','#7b61ff']])}}]},
+  {h:'Take away and outside',steps:[
+   {say:'<b>A − B</b>: in A but <b>not</b> in B.',pic:{html:venn({sh:['a'],e:{a:[1,2],ab:[3,4],b:[5,6]}})+bigm('A − B = {1, 2}')}},
+   {say:'<b>B − A</b>: in B but not in A.',pic:{html:venn({sh:['b'],e:{a:[1,2],ab:[3,4],b:[5,6]}})+bigm('B − A = {5, 6}')}},
+   {say:'<b>A′</b> (complement): everything in U <b>outside</b> A.',pic:{html:venn({sh:['b','u'],e:{a:[1,2],ab:[3,4],b:[5,6],u:[7,8]}})+bigm('A′ = {5, 6, 7, 8}')}},
+   {say:'Counting rule: add both, then remove the double count.',pic:{html:bigm('n(A ∪ B) = n(A) + n(B) − n(A ∩ B)')}}]}],
+ g:[()=>{const p=mkAB();return{type:'pick',k:'s3a',q:`Tap every element of ${sp('A ∩ B')}`,pic:{html:bag('A',p.A)+bag('B',p.B,'#ff7a1a')},ch:p.U.map(String),ans:p.U.map((v,i)=>p.ab.includes(v)?i:-1).filter(i=>i>=0),why:`In both: ${setTxt(p.ab)}.`,
+     st:[T('Write A.',`A = ${setTxt(p.A)}`),T('Write B.',`B = ${setTxt(p.B)}`),T('Keep only what is in both.',`A ∩ B = ${setTxt(p.ab)}`,{html:venn({sh:['ab'],e:p.e})})]}},
+    ()=>{const p=mkAB();const extra=uniqR(2,13,18),chips=p.U.concat(extra).sort((a,b)=>a-b);return{type:'pick',k:'s3b',q:`Tap every element of ${sp('A ∪ B')}`,pic:{html:bag('A',p.A)+bag('B',p.B,'#ff7a1a')},ch:chips.map(String),ans:chips.map((v,i)=>p.U.includes(v)?i:-1).filter(i=>i>=0),why:`Everything from A or B: ${setTxt(p.U)}.`,
+     st:[T('Start with all of A.',`${setTxt(p.A)}`),T('Add what B brings that is new.',`+ ${setTxt(p.b)}`),T('Each element once.',`A ∪ B = ${setTxt(p.U)}`,{html:venn({sh:['a','ab','b'],e:p.e})})]}},
+    ()=>{const p=mkAB(),bA=Math.random()<.5,R=bA?p.b:p.a,nm=bA?'B − A':'A − B';return{type:'pick',k:'s3c',q:`Tap every element of ${sp(nm)}`,pic:{html:bag('A',p.A)+bag('B',p.B,'#ff7a1a')},ch:p.U.map(String),ans:p.U.map((v,i)=>R.includes(v)?i:-1).filter(i=>i>=0),why:`${nm} = ${setTxt(R)}.`,
+     st:[T(`Start with ${bA?'B':'A'}.`,`${setTxt(bA?p.B:p.A)}`),T(`Remove anything also in ${bA?'A':'B'}.`,`− ${setTxt(p.ab)}`),T('What is left:',`${nm} = ${setTxt(R)}`,{html:venn({sh:[bA?'b':'a'],e:p.e})})]}},
+    ()=>{const O=[['a','ab','b'],['ab'],['a'],['b']],N=['A ∪ B','A ∩ B','A − B','B − A'],W=['in A or in B','in both A and B','in A but not in B','in B but not in A'];const i=ri(0,3);return{type:'mc',k:'s3d',q:'Which one is shaded?',pic:{html:venn({sh:O[i]})},ch:N,ans:i,why:`The shading is ${W[i]}.`,
+     st:[T('Look where the colour is.','',{html:venn({sh:O[i]})}),T('Say it in words.',W[i]),T('Write it in symbols.',N[i])]}},
+    ()=>{const t=ri(15,35),c=ri(12,30),b=ri(3,Math.min(t,c)-2);const S2=pick([['tea','coffee'],['cricket','football'],['Kannada','Hindi'],['maths','law']]);return{type:'num',k:'s3e',q:`${t} people like ${S2[0]}, ${c} like ${S2[1]}, ${b} like both. How many like ${S2[0]} or ${S2[1]}?`,pic:{html:venn({A:S2[0][0].toUpperCase(),B:S2[1][0].toUpperCase(),e:{a:[t-b],ab:[b],b:[c-b]}})},ans:t+c-b,why:`${t} + ${c} − ${b} = ${t+c-b}.`,
+     st:[T('Use the counting rule.','n(A ∪ B) = n(A) + n(B) − n(A ∩ B)'),T('Put the numbers in.',`= ${t} + ${c} − ${b}`),T(`The ${b} in the middle were counted twice. Remove them once.`,`= ${t+c-b}`)]}},
+    ()=>{const a=ri(10,25),b=ri(8,20),i=ri(2,Math.min(a,b)-1),u=a+b-i;return{type:'num',k:'s3f',q:`n(A) = ${a}, n(B) = ${b}, n(A ∪ B) = ${u}. Find ${sp('n(A ∩ B)')}.`,ans:i,why:`${a} + ${b} − ${u} = ${i}.`,
+     st:[T('Start from the counting rule.','n(A ∪ B) = n(A) + n(B) − n(A ∩ B)'),T('Put in what you know.',`${u} = ${a} + ${b} − n(A ∩ B)`),T('Move n(A ∩ B) to the left, the number to the right.',`n(A ∩ B) = ${a} + ${b} − ${u}`),T('Work it out.',`= ${i}`)]}},
+    ()=>{const U=[1,2,3,4,5,6,7,8,9,10],A=uniqR(4,1,10),C=U.filter(v=>!A.includes(v));return{type:'pick',k:'s3g',q:`U = {1, 2, …, 10}. Tap every element of ${sp("A′")}`,pic:{html:bag('A',A)},ch:U.map(String),ans:U.map((v,i)=>C.includes(v)?i:-1).filter(i=>i>=0),why:`Everything in U outside A: ${setTxt(C)}.`,
+     st:[T('A′ means: in U, but not in A.',"A′ = U − A"),T('Remove A from U.',`${setTxt(U)} − ${setTxt(A)}`),T('What is left:',`A′ = ${setTxt(C)}`)]}},
+    ()=>{const t=ri(15,35),c=ri(12,30),b=ri(3,Math.min(t,c)-2);return{type:'num',k:'s3h',q:`${t} students like tea, ${c} like coffee and ${b} like both. How many like <b>only</b> tea?`,pic:{html:venn({A:'T',B:'C',e:{a:['?'],ab:[b],b:[c-b]}})},ans:t-b,why:`${t} − ${b} = ${t-b}.`,
+     st:[T('“Only tea” is the left part of the T circle.','only T = n(T) − n(T ∩ C)'),T('Put the numbers in.',`= ${t} − ${b}`),T('So:',`= ${t-b}`,{html:venn({A:'T',B:'C',sh:['a'],e:{a:[t-b],ab:[b],b:[c-b]}})})]}}]},
+{t:'Level 4',s:'Number families',c:'#2f8fd8',d:'N, Z, Q, R and irrational numbers.',
+ cards:[{h:'Families of numbers',steps:[
+   {say:'<b>N</b> natural numbers: for counting.',pic:{html:bigm('N = {1, 2, 3, …}')+nest('5',0)}},
+   {say:'<b>Z</b> integers: add 0 and the negatives.',pic:{html:bigm('Z = {…, −2, −1, 0, 1, 2, …}')+nest('−3',1)}},
+   {say:'<b>Q</b> rationals: any fraction p/q with q ≠ 0.',pic:{html:bigm('½ &nbsp; −¾ &nbsp; 0.75 = ¾ &nbsp; 5 = 5/1')+nest('½',2)}},
+   {say:'<b>R</b> reals: every point on the number line.',pic:{html:bigm('√2 = 1.41421…','never ends, never repeats')+nest('√2',3)}},
+   {say:'Each family sits inside the next.',pic:{html:bigm('N ⊆ Z ⊆ Q ⊆ R')}}]},
+  {h:'Rational or irrational?',steps:[
+   {say:'A decimal that <b>stops</b> is rational.',pic:{html:bigm('0.25 = 1/4')}},
+   {say:'A decimal that <b>repeats</b> is rational too.',pic:{html:bigm('0.333… = 1/3')}},
+   {say:'Never stops and never repeats: <b>irrational</b>.',pic:{html:bigm('√2, √3, π')}},
+   {say:'Careful: the root of a perfect square is a whole number.',pic:{html:bigm('√9 = 3','rational')}}]}],
+ g:[()=>{const P=[['7',0],['12',0],['−5',1],['0',1],['3/4',2],['−2/7',2],['0.6',2],['0.333…',2],['√2',3],['π',3],['√5',3],['√16',0],['−√9',1]];const p=pick(P);const ch=['N (natural)','Z (integer)','Q (rational)','R only (irrational)'];const why=['It is a counting number.','It is a whole number, but 0 or negative.','It can be written as a fraction p/q.','Its decimal never ends and never repeats.'][p[1]];return{type:'mc',k:'s4a',q:`Smallest family that holds ${sp(p[0])}?`,ch,ans:p[1],why,
+     st:[T('Start small: is it a counting number? Then go outwards.','N → Z → Q → R'),T(why,`${p[0]} ∈ ${'NZQR'[p[1]]}`,{html:nest(p[0],p[1])}),T('It is also in every bigger family.',`${p[0]} ∈ ${'NZQR'.slice(p[1]).split('').join(', ')}`)]}},
+    ()=>{const P=[['Every integer is a rational number.',0,'5 = 5/1, −3 = −3/1.'],['Every rational number is an integer.',1,'½ is rational but not an integer.'],['0 is a natural number (N starts at 1).',1,'0 is an integer, not a natural number here.'],['√2 is irrational.',0,'1.41421… never ends or repeats.'],['√25 is irrational.',1,'√25 = 5.'],['Every natural number is a real number.',0,'N sits inside R.'],['π = 22/7 exactly.',1,'22/7 = 3.1428…, π = 3.1415…'],['0.5 is rational.',0,'0.5 = 1/2.']];const p=pick(P);return{type:'tf',k:'s4b',q:p[0],pic:{html:nest()},ans:p[1],why:p[2],
+     st:[T('Check with an example.',p[2]),T('So:',p[1]?'FALSE':'TRUE')]}},
+    ()=>{const P=[['−3',1],['2.5',0],['0',1],['7',1],['½',0],['−11',1],['√4',1],['π',0],['0.1',0],['−1',1],['√3',0],['10',1]];const c=shuf(P).slice(0,8);if(!c.some(x=>x[1]))c[0]=['5',1];return{type:'pick',k:'s4c',q:'Tap every <b>integer</b>.',ch:c.map(x=>x[0]),ans:c.map((x,i)=>x[1]?i:-1).filter(i=>i>=0),why:'Integers are whole numbers: positive, negative or 0.',
+     st:[T('An integer has no fraction or decimal part.','…, −2, −1, 0, 1, 2, …'),T('Check each one.',c.map(x=>x[0]+(x[1]?' ✓':' ✗')).join(' &nbsp;')),T('Watch: √4 = 2 is an integer.','√4 = 2 ✓')]}},
+    ()=>{const P=[['√2',1],['π',1],['√9',0],['0.75',0],['1/3',0],['√7',1],['−4',0],['0.101001000…',1],['2.5',0],['√10',1]];const c=shuf(P).slice(0,7);if(!c.some(x=>x[1]))c[0]=['√3',1];return{type:'pick',k:'s4d',q:'Tap every <b>irrational</b> number.',ch:c.map(x=>x[0]),ans:c.map((x,i)=>x[1]?i:-1).filter(i=>i>=0),why:'Irrational: never ends, never repeats.',
+     st:[T('Irrational: cannot be written as p/q.','decimal never ends and never repeats'),T('Check each one.',c.map(x=>x[0]+(x[1]?' ✓':' ✗')).join(' &nbsp;'))]}},
+    ()=>{const P=[['0.5','1/2'],['0.25','1/4'],['0.75','3/4'],['0.2','1/5'],['0.333…','1/3'],['0.666…','2/3'],['1.5','3/2']];const p=pick(P);const ch=shuf([p[1]].concat(shuf(P.filter(x=>x!==p).map(x=>x[1])).slice(0,3)));return{type:'mc',k:'s4e',q:`Write ${sp(p[0])} as a fraction.`,ch,ans:ch.indexOf(p[1]),why:`${p[0]} = ${p[1]}.`,
+     st:[T('Check by dividing the fraction.',`${p[1]} = ${p[1].split('/')[0]} ÷ ${p[1].split('/')[1]}`),T('It gives the decimal back.',`= ${p[0]}`),T('So it is rational.',`${p[0]} ∈ Q`)]}}]},
+{t:'Level 5',s:'Intervals',c:'#0f9e8f',d:'[a, b], (a, b) and pieces of the number line.',
+ cards:[{h:'A piece of the number line',steps:[
+   {say:'An <b>interval</b> is all the numbers between two ends.',pic:{html:ivl({min:0,max:6,a:2,b:5,ca:1,cb:1})}},
+   {say:'<b>[ ]</b> square brackets <b>include</b> the end. Filled dot.',pic:{html:ivl({min:0,max:6,a:2,b:5,ca:1,cb:1})+bigm('[2, 5]','2 ≤ x ≤ 5')}},
+   {say:'<b>( )</b> round brackets <b>leave out</b> the end. Empty dot.',pic:{html:ivl({min:0,max:6,a:2,b:5,ca:0,cb:0})+bigm('(2, 5)','2 &lt; x &lt; 5')}},
+   {say:'Mixed is fine: include one end, leave out the other.',pic:{html:ivl({min:0,max:6,a:2,b:5,ca:1,cb:0})+bigm('[2, 5)','2 ≤ x &lt; 5')}},
+   {say:'No end on one side? Use ∞. It always gets a round bracket.',pic:{html:ivl({min:0,max:6,a:2,b:Infinity,ca:0})+bigm('(2, ∞)','x &gt; 2')}}]}],
+ g:[()=>{const a=ri(-3,3),b=a+ri(2,5),ca=ri(0,1),cb=ri(0,1),w=ri(0,3),k=[a,b,a+1,b+1][w],inn=w===0?!!ca:w===1?!!cb:w===2;return{type:'tf',k:'s5a',q:`${sp(neg(k)+' ∈ '+brk(a,b,ca,cb))}`,pic:{html:ivl({min:a-1,max:b+1,a,b,ca,cb})},ans:inn?0:1,why:w===0?`${ca?'[ includes':'( leaves out'} ${neg(a)}.`:w===1?`${cb?'] includes':') leaves out'} ${neg(b)}.`:w===2?`${neg(k)} is inside.`:`${neg(k)} is past the end.`,
+     st:[T('Draw it on the line.','',{html:ivl({min:a-1,max:b+1,a,b,ca,cb,pts:[[k,neg(k),'#e0458f']]})}),T('Write it as an inequality.',ineq(a,b,ca,cb)),T(`Test x = ${neg(k)}.`,inn?`${neg(k)} passes ✓`:`${neg(k)} fails ✗`),T('So:',inn?'TRUE':'FALSE')]}},
+    ()=>{const a=ri(-3,3),b=a+ri(2,5),ca=ri(0,1),cb=ri(0,1);const R=brk(a,b,ca,cb),ch=[brk(a,b,1,1),brk(a,b,0,0),brk(a,b,1,0),brk(a,b,0,1)];return{type:'mc',k:'s5b',q:'Which interval is drawn?',pic:{html:ivl({min:a-1,max:b+1,a,b,ca,cb})},ch,ans:ch.indexOf(R),why:`Left dot ${ca?'filled → [':'empty → ('}, right dot ${cb?'filled → ]':'empty → )'}.`,
+     st:[T(`Left end at ${neg(a)}: ${ca?'filled dot → included':'empty dot → left out'}.`,ca?'[':'('),T(`Right end at ${neg(b)}: ${cb?'filled → included':'empty → left out'}.`,cb?']':')'),T('Put it together.',R)]}},
+    ()=>{const a=ri(-4,3),b=a+ri(2,6),ca=ri(0,1),cb=ri(0,1);const R=brk(a,b,ca,cb),ch=[brk(a,b,1,1),brk(a,b,0,0),brk(a,b,1,0),brk(a,b,0,1)];return{type:'mc',k:'s5c',q:`Write as an interval: ${sp('{x : '+ineq(a,b,ca,cb)+'}')}`,ch,ans:ch.indexOf(R),why:`≤ → square, &lt; → round.`,
+     st:[T('≤ includes the end → square bracket. &lt; leaves it out → round bracket.','≤ ↔ [ ] &nbsp; &lt; ↔ ( )'),T('Left side:',`${neg(a)} ${ca?'≤':'&lt;'} x → ${ca?'[':'('}${neg(a)}`),T('Right side:',`x ${cb?'≤':'&lt;'} ${neg(b)} → ${neg(b)}${cb?']':')'}`),T('Together:',R)]}},
+    ()=>{const a=ri(-3,4),b=a+ri(3,6),ca=ri(0,1),cb=ri(0,1),L=[];for(let v=a;v<=b;v++)if((v>a||ca)&&(v<b||cb))L.push(v);return{type:'num',k:'s5d',q:`How many <b>integers</b> are in ${sp(brk(a,b,ca,cb))}?`,pic:{html:ivl({min:a-1,max:b+1,a,b,ca,cb})},ans:L.length,why:`They are ${L.map(neg).join(', ')}.`,
+     st:[T('Ends:',`${neg(a)} ${ca?'in':'out'}, ${neg(b)} ${cb?'in':'out'}`),T('List the whole numbers.',L.map(neg).join(', '),{html:ivl({min:a-1,max:b+1,a,b,ca,cb,pts:L.map(v=>[v,'','#e0458f'])})}),T('Count them.',`${L.length} integers`)]}},
+    ()=>{const a=ri(-5,5),t=ri(0,3),R=[`[${neg(a)}, ∞)`,`(${neg(a)}, ∞)`,`(−∞, ${neg(a)}]`,`(−∞, ${neg(a)})`][t],S2=[`x ≥ ${neg(a)}`,`x &gt; ${neg(a)}`,`x ≤ ${neg(a)}`,`x &lt; ${neg(a)}`][t];const ch=[`[${neg(a)}, ∞)`,`(${neg(a)}, ∞)`,`(−∞, ${neg(a)}]`,`(−∞, ${neg(a)})`];return{type:'mc',k:'s5e',q:`Write ${sp(S2)} as an interval.`,ch,ans:t,why:`${t%2?'Strict: round bracket.':'Includes the end: square bracket.'} ∞ always round.`,
+     st:[T('Which way does it go?',t<2?'to the right → up to ∞':'to the left → from −∞'),T('The end at '+neg(a)+':',t%2?'&lt; or &gt; → ( )':'≤ or ≥ → [ ]'),T('∞ always gets a round bracket.',R,{html:ivl({min:a-3,max:a+3,a:t<2?a:-Infinity,b:t<2?Infinity:a,ca:t===0,cb:t===2})})]}},
+    ()=>{const P=[['[3, ∞] is correct notation.',1,'∞ is not a number you can reach, so it never gets [ ].'],['(−∞, 2) includes 2.',1,'Round bracket leaves 2 out.'],['[−1, 4] includes −1 and 4.',0,'Square brackets include both ends.'],['(0, 1) contains 0.5.',0,'0 &lt; 0.5 &lt; 1.'],['(2, 5) contains 5.',1,'Round bracket leaves 5 out.'],['[0, 0] is just the number 0.',0,'0 ≤ x ≤ 0 means x = 0.']];const p=pick(P);return{type:'tf',k:'s5f',q:p[0],ans:p[1],why:p[2],
+     st:[T('Bracket rule:','[ ] in &nbsp; ( ) out &nbsp; ∞ always ( )'),T(p[2],p[1]?'✗':'✓'),T('So:',p[1]?'FALSE':'TRUE')]}},
+    ()=>{const a=ri(-2,2),b=a+ri(3,5),ca=ri(0,1),cb=ri(0,1);const cand=shuf([a,b,a+.5,b-.5,a-1,b+1,(a+b)/2]).slice(0,6).sort((x,y)=>x-y);const inn=v=>(v>a||(ca&&v===a))&&(v<b||(cb&&v===b));return{type:'pick',k:'s5g',q:`Tap every number in ${sp(brk(a,b,ca,cb))}`,pic:{html:ivl({min:a-1,max:b+1,a,b,ca,cb})},ch:cand.map(v=>neg(String(v))),ans:cand.map((v,i)=>inn(v)?i:-1).filter(i=>i>=0),why:ineq(a,b,ca,cb),
+     st:[T('Write the test.',ineq(a,b,ca,cb)),T('Check each number.',cand.map(v=>neg(String(v))+(inn(v)?' ✓':' ✗')).join(' &nbsp;'),{html:ivl({min:a-1,max:b+1,a,b,ca,cb,pts:cand.map(v=>[v,'',inn(v)?'#3cb44a':'#ef4f4f'])})})]}}]},
+{t:'Level 6',s:'Distance and |x − a|',c:'#d9822b',d:'Absolute value: the language of limits.',
+ cards:[{h:'|x| is a distance',steps:[
+   {say:'|x| is how far x is from 0. Never negative.',pic:{html:ivl({min:-5,max:5,pts:[[-3,'','#e0458f'],[0,'','#2f8fd8']],gap:[-3,0,'3 steps']})+bigm('|−3| = 3 &nbsp; |3| = 3')}},
+   {say:'|a − b| is the distance between a and b.',pic:{html:ivl({min:0,max:8,pts:[[2,''],[7,'','#e0458f']],gap:[2,7,'5 steps']})+bigm('|7 − 2| = |2 − 7| = 5')}},
+   {say:'|x − 3| &lt; 1: x is <b>less than 1 step</b> from 3.',pic:{html:ivl({min:0,max:6,a:2,b:4,ca:0,cb:0,pts:[[3,'3','#e0458f']]})+bigm('|x − 3| &lt; 1 ⇔ 2 &lt; x &lt; 4')}},
+   {say:'Your turn: shrink the gap around 3.',v:'nbhd'},
+   {say:'Limits are written exactly like this.',pic:{html:flow([['|x − a| &lt; δ','x is near a','#d9822b'],['|f(x) − L| &lt; ε','f(x) is near L','#2f8fd8']])}}]}],
+ g:[()=>{const k=nz(-15,15);return{type:'num',k:'s6a',q:sp(`|${neg(k)}| = ?`),pic:{html:ivl({min:-Math.abs(k)-1,max:Math.abs(k)+1,step:Math.abs(k)>8?2:1,pts:[[k,'','#e0458f'],[0,'']],gap:[Math.min(0,k),Math.max(0,k),Math.abs(k)+' steps']})},ans:Math.abs(k),why:`${neg(k)} is ${Math.abs(k)} steps from 0.`,
+     st:[T('|x| = distance from 0.',`|${neg(k)}|`),T(k<0?'Drop the minus sign: distance is never negative.':'Already positive: stays the same.',`= ${Math.abs(k)}`)]}},
+    ()=>{const a=ri(-6,6);let b=ri(-6,6);while(b===a)b=ri(-6,6);return{type:'num',k:'s6b',q:`Distance between ${neg(a)} and ${neg(b)}? ${sp('|'+neg(a)+' − '+pr(b)+'|')}`,pic:{html:ivl({min:Math.min(a,b)-1,max:Math.max(a,b)+1,step:Math.abs(a-b)>8?2:1,pts:[[a,''],[b,'','#e0458f']],gap:[Math.min(a,b),Math.max(a,b),'?']})},ans:Math.abs(a-b),why:`|${neg(a-b)}| = ${Math.abs(a-b)}.`,
+     st:[T('Subtract.',`|${neg(a)} − ${pr(b)}|`),T('Work out the inside.',`= |${neg(a-b)}|`),T('Drop any minus sign.',`= ${Math.abs(a-b)}`)]}},
+    ()=>{const a=nz(-3,5),d=ri(1,4);const R=`(${neg(a-d)}, ${neg(a+d)})`;const ch=shuf([R,`[${neg(a-d)}, ${neg(a+d)}]`,`(${neg(-d)}, ${d})`,`(${neg(a)}, ${neg(a+d)})`]);return{type:'mc',k:'s6c',q:`${sp('|x '+sg(-a)+'| &lt; '+d)} as an interval?`,ch,ans:ch.indexOf(R),why:`${neg(a)} − ${d} &lt; x &lt; ${neg(a)} + ${d}.`,
+     st:[T('“Distance from '+neg(a)+' is less than '+d+'”. Split it.',`−${d} &lt; ${xma(a)} &lt; ${d}`),T(`${a>=0?'Add':'Subtract'} ${Math.abs(a)} everywhere.`,`${neg(a)} − ${d} &lt; x &lt; ${neg(a)} + ${d}`),T('Work it out.',`${neg(a-d)} &lt; x &lt; ${neg(a+d)}`),T('Strict &lt; → round brackets.',R,{html:ivl({min:a-d-1,max:a+d+1,a:a-d,b:a+d,ca:0,cb:0,pts:[[a,neg(a),'#e0458f']]})})]}},
+    ()=>{const a=ri(-4,6),d=pick([1,2,3,.5]),p=+(a+pick([-1,1])*pick([d/2,d,d*1.5,d+.5])).toFixed(1),inn=Math.abs(p-a)<d;return{type:'tf',k:'s6d',q:`${sp('|x '+sg(-a)+'| &lt; '+d)} is true for x = ${neg(p)}.`,pic:{html:ivl({min:a-3,max:a+3,a:a-d,b:a+d,ca:0,cb:0,pts:[[p,neg(p),'#e0458f']]})},ans:inn?0:1,why:`|${neg(p)} − ${pr(a)}| = ${+Math.abs(p-a).toFixed(1)}.`,
+     st:[T('Put x in.',`|${neg(p)} ${sg(-a)}|`),T('Work out the distance.',`= ${+Math.abs(p-a).toFixed(1)}`),T(`Is it less than ${d}?`,`${+Math.abs(p-a).toFixed(1)} ${inn?'&lt;':'≥'} ${d} → ${inn?'TRUE':'FALSE'}`)]}},
+    ()=>{const a=ri(-4,6),d=ri(1,7);return{type:'num',k:'s6e',q:`Solve ${sp('|x '+sg(-a)+'| = '+d)}. Give the <b>bigger</b> answer.`,ans:a+d,why:`x = ${neg(a)} ± ${d}.`,
+     st:[T(`x is exactly ${d} steps from ${neg(a)}. Two places.`,`${xma(a)} = ${d} &nbsp;or&nbsp; ${xma(a)} = −${d}`),T('Solve each.',`x = ${neg(a+d)} &nbsp;or&nbsp; x = ${neg(a-d)}`,{html:ivl({min:a-d-1,max:a+d+1,step:d>4?2:1,pts:[[a-d,''],[a+d,'','#3cb44a'],[a,'','#e0458f']]})}),T('The bigger one:',`x = ${neg(a+d)}`)]}},
+    ()=>{const a=ri(2,9),e=pick(['0.1','0.01','1','0.5']);const R=`|x − ${a}| &lt; ${e}`;const ch=shuf([R,`|x + ${a}| &lt; ${e}`,`|x| &lt; ${a} + ${e}`,`|x − ${e}| &lt; ${a}`]);return{type:'mc',k:'s6f',q:`“x is within ${e} of ${a}” in symbols?`,ch,ans:ch.indexOf(R),why:'Distance from a is |x − a|.',
+     st:[T('Distance between x and '+a+':',`|x − ${a}|`),T('Within '+e+' means less than '+e+'.',R)]}},
+    ()=>{const a=ri(-3,4),d=ri(1,4);return{type:'num',k:'s6g',q:`How many integers x satisfy ${sp('|x '+sg(-a)+'| ≤ '+d)}?`,pic:{html:ivl({min:a-d-1,max:a+d+1,a:a-d,b:a+d,ca:1,cb:1})},ans:2*d+1,why:`From ${neg(a-d)} to ${neg(a+d)}: ${2*d+1} integers.`,
+     st:[T('Unpack the distance.',`${neg(a-d)} ≤ x ≤ ${neg(a+d)}`),T('List them.',Array.from({length:2*d+1},(_,i)=>neg(a-d+i)).join(', ')),T('Count.',`${2*d+1}`)]}}]}
+];
+/* A and B for Venn questions: a = only A, ab = both, b = only B */
+function mkAB(){const all=uniqR(ri(6,8),1,12),na=ri(1,3),nab=ri(1,2);const a=all.slice(0,na),ab=all.slice(na,na+nab),b=all.slice(na+nab);const A=a.concat(ab).sort((x,y)=>x-y),B=ab.concat(b).sort((x,y)=>x-y),U=all.slice().sort((x,y)=>x-y);return{a:a.sort((x,y)=>x-y),ab:ab.sort((x,y)=>x-y),b:b.sort((x,y)=>x-y),A,B,U,e:{a,ab,b}}}
+
 const TRK={gra:{list:GRA,cp:'gc',name:'Graph School',head:'#0b4f3a',title:'Read graphs from zero',sub:'Start here if graphs feel hard. Pictures, one step at a time.',done:'Graph School cleared! Every graph in calculus will feel easier now.'},
+ set:{list:SET,cp:'sc',name:'Sets & Numbers',head:'#3b2a7a',title:'Sets and numbers',sub:'The language maths is written in: sets, number families, intervals, distance.',done:'Sets & Numbers cleared! You can read the language limits are written in.'},
  lab:{list:LAB,cp:'lc',name:'Limits Lab',head:'#123f6b',title:'Limits from zero',sub:'Picture first, one small step at a time. Start at Level 0.',done:'Limits Lab cleared! Unit 1 will feel easy now.'}};
 
 /* ---------- topic names (for the report) ---------- */
@@ -877,9 +1097,20 @@ Object.assign(KN,{g1a:'Graph School: x of a dot',g1b:'Graph School: y of a dot',
 Object.assign(NEED,{g1a:['neg'],g1b:['neg'],g1c:['neg'],g1d:['neg'],g1e:['neg'],g2a:['sub','neg'],g2b:['sub','pow'],g2c:['sub'],g2d:['sq','neg'],g2e:['lin'],g2f:['sub'],
  g3a:['pow'],g3b:['pow','trig'],g3c:['neg'],g3d:['slope2'],g3e:['frac'],g4a:['sub'],g4b:['lin','neg'],g4c:['neg'],g4d:['lin'],g4e:['lin'],
  g5a:['slope2'],g5b:['slope2'],g5c:['slope2','frac'],g5d:['sub'],g5e:['slope2'],gc0:['neg'],gc1:['sub'],gc2:['pow'],gc3:['lin'],gc4:['slope2']});
+Object.assign(KN,{s1a:'Sets: ∈ and ∉',s1b:'Sets: counting n(A)',s1c:'Sets: rule to list',s1d:'Sets: equal sets',s1e:'Sets: elements from a rule',s1f:'Sets: the empty set',s1g:'Sets: reading ∈ and ∉',
+ s2a:'Sets: is B a subset?',s2b:'Sets: number of subsets 2ⁿ',s2c:'Sets: proper subsets',s2d:'Sets: picking a subset',s2e:'Sets: subset facts',s2f:'Sets: all subsets',
+ s3a:'Sets: A ∩ B',s3b:'Sets: A ∪ B',s3c:'Sets: A − B',s3d:'Sets: reading a Venn diagram',s3e:'Sets: n(A ∪ B) word problem',s3f:'Sets: finding n(A ∩ B)',s3g:'Sets: complement A′',s3h:'Sets: “only” in a Venn diagram',
+ s4a:'Numbers: which family (N, Z, Q, R)',s4b:'Numbers: family facts',s4c:'Numbers: spotting integers',s4d:'Numbers: spotting irrationals',s4e:'Numbers: decimal to fraction',
+ s5a:'Intervals: is it inside?',s5b:'Intervals: reading a picture',s5c:'Intervals: inequality to interval',s5d:'Intervals: counting integers',s5e:'Intervals: to infinity',s5f:'Intervals: bracket rules',s5g:'Intervals: numbers inside',
+ s6a:'Distance: |x|',s6b:'Distance: |a − b|',s6c:'Distance: |x − a| &lt; d as an interval',s6d:'Distance: is x close enough?',s6e:'Distance: solving |x − a| = d',s6f:'Distance: words to symbols',s6g:'Distance: integers with |x − a| ≤ d',
+ sc0:'Sets idea: what a set is',sc1:'Sets idea: subsets',sc2:'Sets idea: union and intersection',sc3:'Sets idea: number families',sc4:'Sets idea: intervals',sc5:'Sets idea: distance and |x − a|'});
+Object.assign(NEED,{s1a:['neg'],s1b:['neg'],s1c:['sub'],s1d:['neg'],s1e:['sub'],s1f:['lin'],s1g:['neg'],s2a:['neg'],s2b:['pow'],s2c:['pow'],s2d:['neg'],s2e:['neg'],s2f:['neg'],
+ s3a:['neg'],s3b:['neg'],s3c:['neg'],s3d:['neg'],s3e:['neg'],s3f:['lin'],s3g:['neg'],s3h:['neg'],s4a:['frac','sq'],s4b:['frac','sq'],s4c:['sq'],s4d:['sq','frac'],s4e:['frac'],
+ s5a:['neg'],s5b:['neg'],s5c:['neg'],s5d:['neg'],s5e:['neg'],s5f:['neg'],s5g:['neg','frac'],s6a:['neg'],s6b:['neg'],s6c:['neg','lin'],s6d:['neg'],s6e:['lin','neg'],s6f:['neg'],s6g:['neg'],
+ sc0:['neg'],sc1:['pow'],sc2:['neg'],sc3:['frac','sq'],sc4:['neg'],sc5:['neg','lin']});
 const needOf=k=>k.startsWith('b_')?[k.slice(2)]:(NEED[k]||[]);
 const nameOf=k=>k.startsWith('b_')?'Basics: '+B[k.slice(2)].n:(KN[k]||k);
-const unitOf=k=>k.startsWith('b_')?'Basics':k.startsWith('l')?'Limits Lab':k.startsWith('g')?'Graph School':k.startsWith('c')?U[+k[1]].s:U[+k[1]].s;
+const unitOf=k=>k.startsWith('b_')?'Basics':k.startsWith('s')?'Sets & Numbers':k.startsWith('t')?'Trigonometry':k.startsWith('l')?'Limits Lab':k.startsWith('g')?'Graph School':k.startsWith('c')?U[+k[1]].s:U[+k[1]].s;
 /* which basics to teach, strongest need first */
 function basicsNeeded(){const w={};const add=(k,v)=>needOf(k).forEach(b=>w[b]=(w[b]||0)+v);
  Object.entries(S.hard).forEach(([k,h])=>add(k,3*h.n));Object.entries(S.miss).forEach(([k,n])=>{if(n>=2)add(k,n)});
@@ -897,6 +1128,14 @@ function plot(cv,o,draw){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio
   dot(x,y,col,hollow){g.beginPath();g.arc(X(x),Y(y),6,0,7);if(hollow){g.fillStyle=getComputedStyle(document.body).backgroundColor;g.fill();g.strokeStyle=col;g.lineWidth=2.5;g.stroke()}else{g.fillStyle=col;g.fill()}}};
  draw(P)}
 const VIS={
+ nbhd(fig,sl,out){sl.min=.05;sl.max=2;sl.step=.05;sl.value=1.5;const go=()=>{const d=+sl.value,r=fig.getBoundingClientRect(),dpr=devicePixelRatio||1;fig.width=r.width*dpr;fig.height=r.height*dpr;const g=fig.getContext('2d');g.scale(dpr,dpr);
+  const W=r.width,H=r.height,ink=getComputedStyle(document.body).color,X=x=>20+x/6*(W-40),y=H*.62;g.strokeStyle=ink;g.fillStyle=ink;g.lineWidth=2.5;g.beginPath();g.moveTo(6,y);g.lineTo(W-6,y);g.stroke();g.font='800 14px Nunito,system-ui,sans-serif';g.textAlign='center';
+  for(let v=0;v<=6;v++){g.beginPath();g.moveTo(X(v),y-7);g.lineTo(X(v),y+7);g.stroke();g.fillText(v,X(v),y+28)}
+  g.globalAlpha=.8;g.strokeStyle='#7b61ff';g.lineWidth=11;g.lineCap='round';g.beginPath();g.moveTo(X(3-d),y);g.lineTo(X(3+d),y);g.stroke();g.globalAlpha=1;g.lineCap='butt';
+  [3-d,3+d].forEach(v=>{g.beginPath();g.arc(X(v),y,8,0,7);g.fillStyle=getComputedStyle(document.body).backgroundColor;g.fill();g.strokeStyle='#7b61ff';g.lineWidth=3.5;g.stroke()});
+  g.fillStyle='#e0458f';g.beginPath();g.arc(X(3),y,7,0,7);g.fill();
+  g.strokeStyle='#e0458f';g.lineWidth=3;g.beginPath();g.moveTo(X(3),y-14);g.quadraticCurveTo((X(3)+X(3+d))/2,y-60,X(3+d),y-14);g.stroke();g.font='900 15px Nunito,system-ui,sans-serif';g.fillText('δ = '+d.toFixed(2),(X(3)+X(3+d))/2,y-50)};
+  out.innerHTML=`|x − 3| &lt; ${(+sl.value).toFixed(2)} &nbsp;⇔&nbsp; ${(3-sl.value).toFixed(2)} &lt; x &lt; ${(3+ +sl.value).toFixed(2)}`;sl.oninput=()=>{go();out.innerHTML=`|x − 3| &lt; ${(+sl.value).toFixed(2)} &nbsp;⇔&nbsp; ${(3-sl.value).toFixed(2)} &lt; x &lt; ${(3+ +sl.value).toFixed(2)}`};return go},
  line(fig,sl,out){sl.min=-3;sl.max=3;sl.step=.5;sl.value=1;const go=()=>{const m=+sl.value;plot(fig,{x0:-4,x1:4,y0:-4,y1:4},P=>{P.curve(x=>m*x+1,'#ff7a1a');P.line(0,1,1,1,'#2f8fd8',2);P.line(1,1,1,1+m,'#2f8fd8',2);P.dot(0,1,'#ff7a1a')});out.innerHTML=`y = ${m===0?'':m===1?'x + ':m===-1?'−x + ':neg(m)+'x + '}1 &nbsp;·&nbsp; slope ${neg(m)}`};sl.oninput=go;return go},
  limit(fig,sl,out){sl.min=0;sl.max=1;sl.step=.01;sl.value=0;const go=()=>{const t=+sl.value,x=1+t*.999;plot(fig,{x0:-1,x1:4,y0:-1,y1:6},P=>{P.curve(x=>Math.abs(x-2)<.03?NaN:(x*x-4)/(x-2),'#2f8fd8');P.dot(2,4,'#2f8fd8',true);P.dot(x,x+2,'#ff7a1a')});out.innerHTML=`x = ${x.toFixed(3)} &nbsp;→&nbsp; f(x) = ${(x+2).toFixed(3)} &nbsp;(heading to 4)`};sl.oninput=go;return go},
  walk(fig,sl,out){sl.min=0;sl.max=1;sl.step=.01;sl.value=0;const go=()=>{const d=Math.pow(10,-3*(+sl.value));plot(fig,{x0:-1.5,x1:3.5,y0:-1,y1:4.5},P=>{P.curve(x=>Math.abs(x-1)<.04?NaN:x+1,'#2f8fd8');P.dot(1,2,'#2f8fd8',true);P.line(1,-1,1,4.5,'rgba(47,143,216,.35)',1.5);P.dot(1-d,2-d,'#ff7a1a');P.dot(1+d,2+d,'#3cb44a')});out.innerHTML=`<span style="color:#ff7a1a">left x = ${(1-d).toFixed(3)} → f = ${(2-d).toFixed(3)}</span><br><span style="color:#3cb44a">right x = ${(1+d).toFixed(3)} → f = ${(2+d).toFixed(3)}</span><br>both heading to <b>2</b> · f(1) = 0/0, a hole`};sl.oninput=go;return go},
@@ -923,7 +1162,7 @@ const ICON=['<path d="M6 30 34 10" stroke="#fff" stroke-width="5" stroke-linecap
 const LOCK='<svg viewBox="0 0 40 40"><rect x="9" y="18" width="22" height="16" rx="4" fill="#b8a690"/><path d="M14 18v-5a6 6 0 0 1 12 0v5" stroke="#b8a690" stroke-width="4" fill="none"/></svg>';
 function map(){const open=i=>i===0||S.crowns[i-1]>0;const next=S.crowns.findIndex((c,i)=>open(i)&&c===0);
  $('#map').innerHTML=basicsBlock()+trackBlock('gra')+U.map((u,i)=>{const pos=[50,30,62,38,66,50][i];const lk=!open(i);return `<div class="unit" style="--uc:${lk?'#b8a690':u.c}"><small>${u.t}</small><h2>${u.s}</h2><p>${u.d}</p></div>
- <div class="path" style="--uc:${u.c}"><button class="node${lk?' lock':''}" data-u="${i}" style="left:calc(${pos}% - 42px)" aria-label="${u.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40">'+ICON[i]+'</svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${S.crowns[i]>k?'on':''}"></i>`).join('')}</span></button></div>`+(i===0?trackBlock('lab'):'')}).join('');
+ <div class="path" style="--uc:${u.c}"><button class="node${lk?' lock':''}" data-u="${i}" style="left:calc(${pos}% - 42px)" aria-label="${u.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40">'+ICON[i]+'</svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${S.crowns[i]>k?'on':''}"></i>`).join('')}</span></button></div>`+(i===0?trackBlock('set')+(TRK.trg?trackBlock('trg'):'')+trackBlock('lab'):'')}).join('');
  const done=S.crowns.filter(c=>c>0).length;$('#hi').textContent=done===0?'Tap the glowing stone to start. Five minutes is enough.':done===6?'All six units cleared! Earn more crowns or try the lightning round.':pick(['Keep going, one stone at a time.','Short and daily beats long and rare.','Next stone is waiting.'])}
 $('#map').addEventListener('click',e=>{const b=e.target.closest('.node');if(!b||b.classList.contains('lock'))return;b.dataset.tr?startTrack(b.dataset.tr,+b.dataset.i):b.dataset.u==='b'?startBasics():startLesson(+b.dataset.u)});
 function basicsBlock(){const need=basicsNeeded();if(!need.length)return'';return `<div class="unit" style="--uc:#5b6b8c"><small>Made for you</small><h2>Your Basics</h2><p>${need.slice(0,5).map(b=>B[b].n).join(' · ')}</p></div><div class="path" style="--uc:#5b6b8c"><button class="node" data-u="b" style="left:calc(50% - 42px)" aria-label="Your Basics level"><span class="start">FIX GAPS</span><svg viewBox="0 0 40 40"><rect x="6" y="22" width="12" height="10" rx="2" fill="#fff"/><rect x="22" y="22" width="12" height="10" rx="2" fill="#fff"/><rect x="14" y="9" width="12" height="10" rx="2" fill="#fff"/></svg></button></div>`}
@@ -945,10 +1184,10 @@ function close(){cancelAnimationFrame(PICRAF);$('#lesson').classList.add('hide')
 $('#quit').onclick=()=>close();
 function startLesson(u){const cards=S.seen[u]?[]:U[u].cards;const gens=[];let pool=shuf(U[u].g);while(gens.length<8){if(!pool.length)pool=shuf(U[u].g);gens.push(pool.pop())}
  L={mode:'unit',u,cards:cards.slice(),q:gens.map(g=>g()),done:0,total:8,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};open();cards.length?showCard():nextQ()}
-function weakPick(units){const list=[];units.forEach(u=>U[u].g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})}));LAB.forEach((l,i)=>{if(S.lab[i]>0&&i<LAB.length-1)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})});GRA.forEach((l,i)=>{if(S.gra[i]>0)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})});const tot=list.reduce((a,b)=>a+b.w,0);let r=Math.random()*tot;for(const it of list){r-=it.w;if(r<=0)return it.g()}return list[0].g()}
+function weakPick(units){const list=[];units.forEach(u=>U[u].g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})}));LAB.forEach((l,i)=>{if(S.lab[i]>0&&i<LAB.length-1)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})});GRA.forEach((l,i)=>{if(S.gra[i]>0)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})});['set','trg'].forEach(m=>{if(TRK[m])TRK[m].list.forEach((l,i)=>{if(S[m][i]>0)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})})});const tot=list.reduce((a,b)=>a+b.w,0);let r=Math.random()*tot;for(const it of list){r-=it.w;if(r<=0)return it.g()}return list[0].g()}
 function trOpen(m,i){return i===0||(S[m][i-1]||0)>0}
 function trackBlock(m){const t=TRK[m],A=S[m],next=t.list.findIndex((_,i)=>trOpen(m,i)&&!(A[i]>0)),done=A.filter(c=>c>0).length;
- return `<div class="unit lab-head" style="--uc:${t.head}"><small>${t.name} · ${done} of ${t.list.length} levels</small><h2>${t.title}</h2><p>${t.sub}</p></div>`+t.list.map((l,i)=>{const lk=!trOpen(m,i),pos=[56,22,56,22,56,22,56][i],left=pos<40;
+ return `<div class="unit lab-head" style="--uc:${t.head}"><small>${t.name} · ${done} of ${t.list.length} levels</small><h2>${t.title}</h2><p>${t.sub}</p></div>`+t.list.map((l,i)=>{const lk=!trOpen(m,i),pos=[56,22,56,22,56,22,56,22][i],left=pos<40;
  return `<div class="path lab" style="--uc:${l.c}"><button class="node${lk?' lock':''}" data-tr="${m}" data-i="${i}" style="left:calc(${pos}% - 42px)" aria-label="${t.name} ${l.t}: ${l.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40"><text x="20" y="28" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">'+l.t.replace('Level ','')+'</text></svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${A[i]>k?'on':''}"></i>`).join('')}</span></button><span class="lname" style="${left?'left:calc('+pos+'% + 56px)':'right:calc('+(100-pos)+'% + 56px);text-align:right'}"><small>${l.t}</small>${l.s}</span></div>`}).join('')}
 function startTrack(m,i){const lv=TRK[m].list[i],cards=S[m+'Seen'][i]?[]:lv.cards;const gens=[];let pool=shuf(lv.g);while(gens.length<8){if(!pool.length)pool=shuf(lv.g);gens.push(pool.pop())}
  L={mode:m,u:i,cards:cards.slice(),q:gens.map(g=>g()),done:0,total:8,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};open();cards.length?showCard():nextQ()}
@@ -981,18 +1220,24 @@ $('#hard').onclick=hardSkip;
  b.addEventListener('touchend',end);b.addEventListener('touchcancel',end)}
 
 /* ---------- explanation slides (after every answer) ---------- */
-function yoursText(){return cur.type==='num'?neg(answer):cur.type==='tiles'?answer.map(tl).join(''):cur.type==='tf'?['True','False'][answer]:cur.ch[answer]}
+/* written working: the maths lines so far, one under another like a notebook; the newest line is bold */
+const noteOf=t=>{const s=String(t).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();return s.length>48?s.slice(0,46).replace(/\s\S*$/,'')+'…':s};
+function paperHTML(d,upto,all){const rows=[];d.s.forEach((x,i)=>{if(!x.lab&&x.m&&(all?true:i<=upto))rows.push({m:x.m,n:noteOf(x.t),now:!all&&i===upto})});
+ const keep=all?rows:rows.slice(-4);
+ return `<div class="paper${all?' full':''}">${keep.map((r,j)=>`<div class="pl${r.now?' now':''}${all?' seq':''}" style="${all?'animation-delay:'+(j*.45)+'s':''}"><span class="pm">${r.m}</span>${all||!r.now?`<span class="pn">${r.n}</span>`:''}</div>`).join('')}</div>`}
+function yoursText(){return cur.type==='pick'?'{'+answer.map(i=>cur.ch[i]).join(', ')+'}':cur.type==='num'?neg(answer):cur.type==='tiles'?answer.map(tl).join(''):cur.type==='tf'?['True','False'][answer]:cur.ch[answer]}
 function explain(ok,right){const st=(cur.st&&cur.st.length?cur.st:[[cur.why,'']]);const s=[];
- if(!ok)s.push({lab:'Compare',t:'Your answer',m:`<s class="yours">${yoursText()}</s>`,t2:'Right answer',m2:right});
+ if(!ok)s.push({lab:'Compare',t:'Your answer',m:`<span class="yours">${yoursText()}</span>`,t2:'Right answer',m2:right});
  st.forEach(x=>s.push({t:x[0],m:x[1],pic:x[2]}));
+ if(st.filter(x=>x[1]).length>=2)s.push({lab:'On paper',t:'The whole solution, written out. Copy it into your notebook.',paper:1});
  const verdict=ok?`<h3>${pick(PRAISE)} ${right}</h3><p>Here is why, step by step.</p>`:`<h3>Not quite. Answer: ${right}</h3><p>Let's walk through it.${L.mode==='unit'||!!TRK[L.mode]?' You will see this one again.':''}</p>`;
  setFoot(ok?'good':'bad','…',null,verdict);
  setTimeout(()=>{if(!L||cur==null)return;L.deck={s,i:0,ok,verdict};drawSlide(1)},ok?350:650)}
 function drawSlide(dir){const d=L.deck,x=d.s[d.i],n=d.s.length;
  $('#lbody').innerHTML=`<div class="recap">${cur.q}${cur.pic&&cur.pic.html?'<div class="mini">'+cur.pic.html+'</div>':''}</div>
  <div class="slide ${dir>0?'in-r':'in-l'}" id="slide" role="button" tabindex="0" aria-label="Next step">
-  <div class="stepn">${x.lab||('Step '+(d.s[0].lab==='Compare'?d.i:d.i+1)+' of '+(n-(d.s[0].lab==='Compare'?1:0)-(d.s[n-1].lab==='Remember'?1:0)))}</div>
-  <p class="st">${x.t}</p>${x.pic?'<div id="sPic"></div>':''}${x.m?`<div class="sm">${x.m}</div>`:''}${x.t2?`<p class="st" style="margin-top:14px">${x.t2}</p><div class="sm ok">${x.m2}</div>`:''}
+  <div class="stepn">${x.lab||('Step '+d.s.slice(0,d.i+1).filter(y=>!y.lab).length+' of '+d.s.filter(y=>!y.lab).length)}</div>
+  <p class="st">${x.t}</p>${x.pic?'<div id="sPic"></div>':''}${x.paper?paperHTML(d,d.s.length,true):x.m&&!x.lab?paperHTML(d,d.i,false):x.m?`<div class="sm">${x.m}</div>`:''}${x.t2?`<p class="st" style="margin-top:14px">${x.t2}</p><div class="sm ok">${x.m2}</div>`:''}
  </div>
  <div class="dots">${d.s.map((_,i)=>`<i class="${i===d.i?'on':''}"></i>`).join('')}</div>
  <p class="more">${d.i<n-1?'Tap the card or swipe left for the next step':'That’s it. Tap Continue.'}</p>`;
@@ -1028,18 +1273,20 @@ function setFoot(state,label,fn,fbHtml){const f=$('#foot');f.className='foot'+(s
 let cur,answer;
 function nextQ(){if(L.mode!=='bolt'&&!L.q.length)return finish();if(L.mode==='bolt'&&!L.q.length)L.q.push(weakPick(L.us));cur=L.q.shift();answer=null;L.cardKey=null;L.deck=null;hardReset(true);
  if(L.mode!=='bolt'){$('#prog').style.width=(L.done/L.total*100)+'%';$('#combo').className='combo';$('#combo').textContent=L.combo>=3?L.combo+' in a row':''}
- const lab={mc:'Pick the right answer',tf:'True or false?',num:'Type the answer',tiles:'Tap the tiles in order'}[cur.type];
+ const lab={mc:'Pick the right answer',tf:'True or false?',num:'Type the answer',tiles:'Tap the tiles in order',pick:'Tap all that fit'}[cur.type];
  const hint=(S.hints||0)<6?'<span class="hint"> · swipe left if it feels hard</span>':'';S.hints=(S.hints||0)+1;
  let h=`<div class="kind">${lab}${hint}</div><p class="q pop">${cur.q}</p>${cur.pic?'<div id="qPic"></div>':''}`;
  if(cur.type==='mc')h+=`<div class="ch">${cur.ch.map((c,i)=>`<button class="opt" data-i="${i}">${c}</button>`).join('')}</div>`;
  if(cur.type==='tf')h+=`<div class="ch tf"><button class="opt" data-i="0">True</button><button class="opt" data-i="1">False</button></div>`;
  if(cur.type==='num')h+=`<div class="disp" id="disp" aria-live="polite"></div><div class="pad">${['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','',''].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'delete':k}">${k}</button>`:'<span></span>').join('')}</div>`;
+ if(cur.type==='pick')h+=`<div class="pickw">${cur.ch.map((c,i)=>`<button class="pk" data-i="${i}" aria-pressed="false">${c}</button>`).join('')}</div><p class="pkhint">Tap again to unselect. Then Check.</p>`;
  if(cur.type==='tiles')h+=`<div class="slot" id="slot"></div><div class="bank">${cur.bank.map((t,i)=>`<button class="tile" data-i="${i}">${tl(t)}</button>`).join('')}</div>`;
  $('#lbody').innerHTML=h;drawPic($('#qPic'),cur.pic);$('#lbody').scrollTop=0;setFoot('','Check',null)}
 const tl=t=>t.startsWith('^')?`<sup>${neg(t.slice(1))}</sup>`:neg(t);
 
 $('#lbody').addEventListener('click',e=>{if(!cur||$('#foot').classList.contains('good')||$('#foot').classList.contains('bad'))return;
  const o=e.target.closest('.opt');if(o){document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');answer=+o.dataset.i;setFoot('','Check',check);return}
+ const pk=e.target.closest('.pk');if(pk){pk.classList.toggle('on');pk.setAttribute('aria-pressed',pk.classList.contains('on'));answer=[...document.querySelectorAll('.pk.on')].map(x=>+x.dataset.i);setFoot('','Check',answer.length?check:null);return}
  const k=e.target.closest('.pad button');if(k){key(k.dataset.k);return}
  const t=e.target.closest('.bank .tile');if(t&&!t.classList.contains('used')){t.classList.add('used');const s=document.createElement('button');s.className='tile pop';s.dataset.from=t.dataset.i;s.innerHTML=t.innerHTML;$('#slot').appendChild(s);tilesAns();return}
  const st=e.target.closest('#slot .tile');if(st){document.querySelector(`.bank .tile[data-i="${st.dataset.from}"]`).classList.remove('used');st.remove();tilesAns()}});
@@ -1051,8 +1298,10 @@ function num(s){s=String(s).replace(/−/g,'-').trim();if(/^-?\d+(\.\d+)?\/-?\d+
 function check(){let ok;
  if(cur.type==='num')ok=Math.abs(num(answer)-cur.ans)<1e-6;
  else if(cur.type==='tiles')ok=answer.join('|')===cur.toks.join('|');
+ else if(cur.type==='pick')ok=answer.slice().sort((a,b)=>a-b).join(',')===cur.ans.slice().sort((a,b)=>a-b).join(',');
  else ok=answer===cur.ans;
- const right=cur.type==='num'?neg(cur.disp||cur.ans):cur.type==='tiles'?cur.toks.map(tl).join(''):cur.type==='tf'?['True','False'][cur.ans]:cur.ch[cur.ans];
+ const right=cur.type==='pick'?'{'+cur.ans.map(i=>cur.ch[i]).join(', ')+'}':cur.type==='num'?neg(cur.disp||cur.ans):cur.type==='tiles'?cur.toks.map(tl).join(''):cur.type==='tf'?['True','False'][cur.ans]:cur.ch[cur.ans];
+ if(cur.type==='pick')document.querySelectorAll('.pk').forEach(x=>{const i=+x.dataset.i,want=cur.ans.includes(i),on=x.classList.contains('on');x.classList.add(want&&on?'good':want?'miss':on?'bad':'off')});
  if(cur.type==='mc'||cur.type==='tf'){const os=document.querySelectorAll('.opt');os[cur.ans].classList.add('good');if(!ok)os[answer].classList.add('bad')}
  tone(ok);
  if(ok){L.right++;L.combo++;L.best=Math.max(L.best,L.combo);L.done++;L.xp+=L.mode==='bolt'?3:(L.combo>=3?3:2);if(S.weak[cur.k])S.weak[cur.k]--;
@@ -1076,7 +1325,10 @@ function finish(){clearInterval(L.tick);const acc=L.right+L.wrong?Math.round(L.r
  setFoot('','Continue',close);if(acc>=70)confetti()}
 
 /* ---------- practice sheet ---------- */
-function sheet(){const us=openUnits();let h='';us.forEach(u=>{h+=`<h3>${U[u].s}</h3><ol>`;shuf(U[u].g).slice(0,4).forEach(g=>{const q=g();const a=q.type==='num'?neg(q.disp||q.ans):q.type==='tiles'?q.toks.map(tl).join(''):q.type==='tf'?['True','False'][q.ans]:q.ch[q.ans];h+=`<li>${q.q.replace(/<br><small.*?<\/small>/,'')}${q.type==='mc'?'<br><span style="font-size:14px;color:var(--mute)">'+q.ch.join(' · ')+'</span>':''} <span class="a">→ ${a}</span></li>`});h+='</ol>'});$('#sheetBody').innerHTML=h}
+const ansOf=q=>q.type==='pick'?'{'+q.ans.map(i=>q.ch[i]).join(', ')+'}':q.type==='num'?neg(q.disp||q.ans):q.type==='tiles'?q.toks.map(tl).join(''):q.type==='tf'?['True','False'][q.ans]:q.ch[q.ans];
+function sheetTracks(){let h='';['set','trg','gra','lab'].forEach(m=>{const t=TRK[m];if(!t)return;t.list.forEach((l,i)=>{if(!(S[m][i]>0))return;const qs=[];for(let n=0;n<30&&qs.length<3;n++){const q=pick(l.g)();if((!q.pic||q.pic.html)&&!qs.some(x=>x.k===q.k))qs.push(q)}
+ h+=`<h3>${t.name}: ${l.s}</h3><ol>`+qs.map(q=>`<li>${q.q.replace(/<br><small.*?<\/small>/,'')}${q.pic&&q.pic.html?'<div class="shpic">'+q.pic.html+'</div>':''}${q.type==='mc'||q.type==='pick'?'<br><span style="font-size:14px;color:var(--mute)">'+q.ch.join(' · ')+'</span>':''} <span class="a">→ ${ansOf(q)}</span></li>`).join('')+'</ol>'})});return h}
+function sheet(){const us=openUnits();let h=sheetTracks();us.forEach(u=>{h+=`<h3>${U[u].s}</h3><ol>`;shuf(U[u].g).slice(0,4).forEach(g=>{const q=g();const a=q.type==='num'?neg(q.disp||q.ans):q.type==='tiles'?q.toks.map(tl).join(''):q.type==='tf'?['True','False'][q.ans]:q.ch[q.ans];h+=`<li>${q.q.replace(/<br><small.*?<\/small>/,'')}${q.type==='mc'?'<br><span style="font-size:14px;color:var(--mute)">'+q.ch.join(' · ')+'</span>':''} <span class="a">→ ${a}</span></li>`});h+='</ol>'});$('#sheetBody').innerHTML=h}
 $('#newSheet').onclick=()=>{sheet();$('#sheet').classList.add('noans');$('#showAns').textContent='Show answers'};
 $('#showAns').onclick=()=>{const s=$('#sheet');s.classList.toggle('noans');$('#showAns').textContent=s.classList.contains('noans')?'Show answers':'Hide answers'};
 
@@ -1085,7 +1337,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.que
 $('#snd').textContent='Sound: '+(S.sound?'on':'off');$('#snd').onclick=()=>{S.sound=S.sound?0:1;save();$('#snd').textContent='Sound: '+(S.sound?'on':'off')};
 header();map();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-window.__U=U;window.__LAB=LAB;window.__GRA=GRA;window.__PICS=PICS;window.__KN=KN;window.__NEED=NEED;
+window.__U=U;window.__SET=SET;window.__LAB=LAB;window.__GRA=GRA;window.__PICS=PICS;window.__KN=KN;window.__NEED=NEED;
 }
 </script>
 </body>

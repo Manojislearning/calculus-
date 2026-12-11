@@ -21,7 +21,26 @@ Graph School, Warm-up, Units 1–3 and the Limits Lab teach with pictures first:
 - **Warm-up:** slope as "1 step right, how far up" triangles on the graph; powers as counted x-boxes (x²·x³ = 5 x's, (x²)³ = 3 copies of x·x).
 - **Unit 1:** a one-minute limits recap with walkers and the three tools, pointing to the Limits Lab for the full path.
 
-## Graph School (new): read graphs from zero
+## Sets & Numbers (new): the language of limits
+
+Sits after the Warm-up, before the Limits Lab. Six levels, picture first:
+
+| Level | Topic |
+| --- | --- |
+| 1 | What a set is: a bag of things, ∈ and ∉, n(A), list vs rule, ∅ |
+| 2 | Subsets: B ⊆ A, 2ⁿ subsets, proper subsets |
+| 3 | Union and intersection: Venn diagrams, A ∪ B, A ∩ B, A − B, A′, n(A ∪ B) word problems |
+| 4 | Number families: N, Z, Q, R, rational vs irrational |
+| 5 | Intervals: [a, b], (a, b), mixed, ∞, counting integers |
+| 6 | Distance and \|x − a\|: absolute value, \|x − a\| < δ as an interval (how limits are written), with a slider |
+
+New question type: **Tap all that fit** (pick every element of A ∩ B, every integer, every subset…).
+
+## Written working
+
+Every explanation now builds the solution like a notebook: each step adds one line under the last (earlier lines stay, faded, with a short note beside them). The last slide, **On paper**, shows the whole written solution with notes so you can copy it into your notebook. The paper practice sheet in Notes now also includes levels you have played in the tracks.
+
+## Graph School: read graphs from zero
 
 Sits at the top of the path, before Warm-up. Five levels, one picture per step:
 
