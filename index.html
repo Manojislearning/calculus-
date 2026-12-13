@@ -332,6 +332,9 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .bossrep div{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:14px}
 .bossrep div span{flex:1;font-weight:800}.bossrep div.ok{border-color:var(--ok)}.bossrep div.no{border-color:var(--no)}
 .nextup{margin-top:12px;font-size:15px}
+.pw{display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap;max-width:100%;vertical-align:middle;margin:4px 0}
+.pwn{font-weight:900;white-space:nowrap}.pwb{font-size:2.6em;line-height:1;font-weight:300;color:#0b6e4f}
+.pwr{display:grid;gap:4px}.pwr span{display:flex;gap:10px;align-items:baseline;white-space:nowrap}.pwr b{font-weight:900}.pwr i{font-style:normal;font-size:.8em;color:var(--mute);font-weight:800}
 .paper{margin-top:14px;border-radius:14px;padding:6px 12px 10px 34px;background:#fffdf6 repeating-linear-gradient(transparent 0 41px,#c9dcef 41px 43px);background-position:0 6px;border:2px solid #eadfcd;position:relative;color:#1d2a4a;font-family:Kalam,'Comic Sans MS',cursive}
 .paper::before{content:"";position:absolute;left:22px;top:0;bottom:0;width:2px;background:#f2a3a3}
 .pl{min-height:43px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;padding-top:6px;opacity:.45;font-size:clamp(19px,5.2vw,23px)}
@@ -387,7 +390,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 
 /* ---------- saved progress ---------- */
 const KEY='delta-calc-v1';
-let S={xp:0,crowns:[0,0,0,0,0,0],seen:[0,0,0,0,0,0],streak:0,last:'',day:'',dayXp:0,weak:{},best:0,sound:1,hard:{},miss:{},basicsRuns:0,lab:[0,0,0,0,0,0,0],labSeen:[0,0,0,0,0,0,0],gra:[0,0,0,0,0],graSeen:[0,0,0,0,0],set:[0,0,0,0,0,0],setSeen:[0,0,0,0,0,0],trg:[0,0,0,0,0,0,0],trgSeen:[0,0,0,0,0,0,0],fn:[0,0,0,0,0,0],fnSeen:[0,0,0,0,0,0],boss:{},pre:{}};
+let S={xp:0,crowns:[0,0,0,0,0,0],seen:[0,0,0,0,0,0],streak:0,last:'',day:'',dayXp:0,weak:{},best:0,sound:1,hard:{},miss:{},basicsRuns:0,lab:[0,0,0,0,0,0,0],labSeen:[0,0,0,0,0,0,0],gra:[0,0,0,0,0],graSeen:[0,0,0,0,0],set:[0,0,0,0,0,0],setSeen:[0,0,0,0,0,0],trg:[0,0,0,0,0,0,0],trgSeen:[0,0,0,0,0,0,0],fn:[0,0,0,0,0,0],fnSeen:[0,0,0,0,0,0],cd:[0,0,0,0,0,0],cdSeen:[0,0,0,0,0,0],boss:{},pre:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 if(S.lab.length===6){S.lab=[S.lab.some(c=>c>0)?1:0].concat(S.lab);S.labSeen=[0,0,0,0,0,0,0];save()}
@@ -1358,10 +1361,143 @@ const FN=[
      st:[T('sgn only keeps the sign.','+ → 1 &nbsp; 0 → 0 &nbsp; − → −1'),T(`${neg(v)} is ${v>0?'positive':v<0?'negative':'zero'}.`,`sgn(${neg(v)}) = ${neg(Math.sign(v))}`)]}}]}
 ];
 
+/* ---------- Continuity & Differentiability (Dec 2026): the topic in every BMTC131 paper ---------- */
+/* piecewise graph: fl left of a, fr right of a; fa = f(a) (default: the side named by inc) */
+const pwG=(a,fl,fr,o={})=>{const L=fl(a),R=fr(a),fa=o.fa!==undefined?o.fa:o.inc==='r'?R:L;const xs=[a-2.4,a-1.2,a,a+1.2,a+2.4];let ys=xs.map(fl).concat(xs.map(fr)).concat([fa]).filter(isFinite);
+ let lo=Math.min(...ys),hi=Math.max(...ys);if(hi-lo>14){const m=(L+R)/2;lo=m-7;hi=m+7}
+ const holes=[];if(Math.abs(L-fa)>1e-9)holes.push([a,L,'#1f7fbf']);if(Math.abs(R-fa)>1e-9)holes.push([a,R,'#e0458f']);
+ return G([a-2.6,a+2.6,lo-1,hi+1],Object.assign({curves:[{f:x=>x<a?fl(x):NaN,c:'#1f7fbf'},{f:x=>x>a?fr(x):NaN,c:'#e0458f'}],holes,dots:o.nodot?[]:[[a,fa,'#2b2118']],v:a},o.g||{}))};
+/* piecewise formula: rows = [[rule, condition]] */
+const pwH=(name,rows)=>`<span class="pw"><span class="pwn">${name} =</span><span class="pwb">{</span><span class="pwr">${rows.map(([e,c])=>`<span><b>${e}</b><i>${c}</i></span>`).join('')}</span></span>`;
+const BREAKS=a=>[['a hole',G([a-2.6,a+2.6,-1,6],{curves:[{f:x=>x-a+2.5,c:'#0b6e4f'}],holes:[[a,2.5,'#0b6e4f']],dots:[[a,4.5,'#2b2118']],v:a})],
+ ['a jump',pwG(a,x=>x-a+1,x=>x-a+4,{inc:'l'})],
+ ['a blow-up (asymptote)',G([a-2.6,a+2.6,-6,6],{curves:[{f:x=>Math.abs(x-a)<.08?NaN:1/(x-a),c:'#0b6e4f'}],v:a})],
+ ['no break: continuous',G([a-2.6,a+2.6,-1,7],{curves:[{f:x=>(x-a)*(x-a)/2+1,c:'#0b6e4f'}],dots:[[a,1,'#2b2118']],v:a})]];
+const linS=(m,c)=>poly([[m,1],[c,0]]);
+const CD=[
+{t:'Level 1',s:'What continuous means',c:'#0b6e4f',d:'Draw it without lifting your pen.',
+ cards:[{h:'No lifting the pen',steps:[
+   {say:'A function is <b>continuous</b> at x = a if you can draw through a without lifting your pen.',pic:BREAKS(1)[3][1]},
+   {say:'Three ways to break it. A <b>hole</b>:',pic:BREAKS(1)[0][1]},
+   {say:'A <b>jump</b>: the two sides land at different heights.',pic:BREAKS(1)[1][1]},
+   {say:'A <b>blow-up</b>: the graph shoots off to ±∞.',pic:BREAKS(1)[2][1]}]},
+  {h:'The three-check test',steps:[
+   {say:'In symbols, f is continuous at a when all three checks pass.',pic:{html:flow([['1. f(a) exists','there is a dot','#0b6e4f'],['2. left limit = right limit','the limit exists','#0b6e4f'],['3. limit = f(a)','the dot is where the roads meet','#0b6e4f']])}},
+   {say:'Left limit: walk in from the left. Right limit: from the right.',pic:Object.assign(pwG(1,x=>x+1,x=>x+1,{inc:'l'}),{walk:{a:1,f:x=>x+1}})},
+   {say:'Short form:',pic:{html:bigm('lim<sub>x→a⁻</sub> f = lim<sub>x→a⁺</sub> f = f(a)')}},
+   {say:'Good news: polynomials, sin, cos and eˣ never break.',pic:{html:bigm('continuous everywhere')}}]}],
+ g:[()=>{const a=ri(-1,2),B=BREAKS(a),i=ri(0,3);return{type:'mc',k:'d1a',q:`What happens at x = ${neg(a)}?`,pic:B[i][1],ch:B.map(x=>x[0]),ans:i,why:['The road has a gap; the dot sits elsewhere.','Left and right land at different heights.','The graph shoots off to infinity.','One smooth stroke.'][i],
+     st:[T('Trace the graph through x = '+neg(a)+' with your finger.','',B[i][1]),T(['There is a gap in the road.','The road suddenly jumps.','The road flies off the page.','No lifting needed.'][i],B[i][0])]}},
+    ()=>{const a=ri(-1,2),B=BREAKS(a),i=ri(0,3),ok=i===3;return{type:'tf',k:'d1b',q:`f is continuous at x = ${neg(a)}.`,pic:B[i][1],ans:ok?0:1,why:ok?'No lifting the pen.':`There is ${B[i][0]}.`,
+     st:[T('Can you draw through x = '+neg(a)+' in one stroke?',ok?'yes':'no: '+B[i][0]),T('So:',ok?'TRUE':'FALSE')]}},
+    ()=>{const a=ri(-1,2),t=ri(0,2);const pics=[G([a-2.6,a+2.6,-1,6],{curves:[{f:x=>x-a+2.5,c:'#0b6e4f'}],holes:[[a,2.5,'#0b6e4f']],v:a}),G([a-2.6,a+2.6,-1,6],{curves:[{f:x=>x-a+2.5,c:'#0b6e4f'}],holes:[[a,2.5,'#0b6e4f']],dots:[[a,4.5,'#2b2118']],v:a}),pwG(a,x=>x-a+1,x=>x-a+4,{inc:'l'})];const ch=['1. f(a) does not exist','3. the limit ≠ f(a)','2. left and right limits differ'];return{type:'mc',k:'d1c',q:`Which check fails at x = ${neg(a)}?`,pic:pics[t],ch,ans:t,why:['There is no dot at x = a.','The roads meet at the hole, but the dot is somewhere else.','The two sides arrive at different heights.'][t],
+     st:[T('Check 1: is there a dot at x = '+neg(a)+'?',t===0?'no dot ✗':'dot ✓'),T('Check 2: do both sides head to the same height?',t===2?'different ✗':'same ✓'),T('Check 3: is the dot where they meet?',t===1?'no ✗':t===0?'—':'—'),T('So the failing check is:',ch[t])]}},
+    ()=>{const a=ri(-1,2),m1=nz(-2,2),c1=ri(-2,3),m2=nz(-2,2),c2=ri(-2,4),side=Math.random()<.5,L=m1*a+c1,R=m2*a+c2;return{type:'num',k:'d1d',q:`Read the <b>${side?'left':'right'}</b> limit at x = ${neg(a)}.`,pic:pwG(a,x=>m1*x+c1,x=>m2*x+c2,{inc:'l'}),ans:side?L:R,why:`The ${side?'blue (left)':'pink (right)'} road arrives at height ${neg(side?L:R)}.`,
+     st:[T(`Walk in from the ${side?'left on the blue':'right on the pink'} road.`,'',Object.assign(pwG(a,x=>m1*x+c1,x=>m2*x+c2,{inc:'l'}),{h:side?L:R})),T('Read the height where it arrives.',`lim<sub>x→${neg(a)}${side?'⁻':'⁺'}</sub> f(x) = ${neg(side?L:R)}`)]}},
+    ()=>{const P=[['Every polynomial is continuous everywhere.',0,'No division, no roots: nothing can break.'],['1/x is continuous at x = 0.',1,'1/0 is not defined: f(0) does not exist.'],['sin x is continuous everywhere.',0,'Its wave never breaks.'],['A graph with a jump can be continuous there.',1,'A jump means lifting the pen.'],['If left limit = right limit, f must be continuous.',1,'f(a) must also equal that limit (check 3).']];const p=pick(P);return{type:'tf',k:'d1e',q:p[0],ans:p[1],why:p[2],
+     st:[T('Use the three checks.','f(a) exists · limit exists · limit = f(a)'),T(p[2],p[1]?'FALSE':'TRUE')]}}]},
+{t:'Level 2',s:'Piecewise: check the joint',c:'#127a5a',d:'Left rule, right rule, and the value.',
+ cards:[{h:'Two rules, one switch',steps:[
+   {say:'A piecewise function uses one rule on the left, another on the right.',pic:{html:pwH('f(x)',[['x + 1','x &lt; 2'],['5 − x','x ≥ 2']])}},
+   {say:'Only the joint x = 2 can break. Use the <b>left</b> rule for the left limit.',pic:{html:bigm('lim<sub>x→2⁻</sub> (x + 1) = 3')}},
+   {say:'Use the <b>right</b> rule for the right limit.',pic:{html:bigm('lim<sub>x→2⁺</sub> (5 − x) = 3')}},
+   {say:'f(2) comes from the rule with the “=” sign (≥ here).',pic:{html:bigm('f(2) = 5 − 2 = 3')}},
+   {say:'All three are 3, so f is continuous at 2.',pic:pwG(2,x=>x+1,x=>5-x,{inc:'r'})}]}],
+ g:[()=>{const a=ri(-1,3),p=ri(-3,4),m=nz(-3,3),q=ri(-4,5);const rows=[[poly([[1,2],[p,0]]),'x &lt; '+neg(a)],[linS(m,q),'x ≥ '+neg(a)]];return{type:'num',k:'d2a',q:`${pwH('f(x)',rows)}<br>Left limit at x = ${neg(a)}?`,ans:a*a+p,why:`Left rule: ${pr(a)}² ${sg(p)} = ${neg(a*a+p)}.`,
+     st:[T('Left of '+neg(a)+' the first rule is in charge.',`lim<sub>x→${neg(a)}⁻</sub> (x² ${sg(p)})`),T('Plug in.',`${pr(a)}² ${sg(p)}`),T('So:',`= ${neg(a*a+p)}`)]}},
+    ()=>{const a=ri(-1,3),p=ri(-3,4),m=nz(-3,3),q=ri(-4,5);const rows=[[poly([[1,2],[p,0]]),'x &lt; '+neg(a)],[linS(m,q),'x ≥ '+neg(a)]];return{type:'num',k:'d2b',q:`${pwH('f(x)',rows)}<br>Right limit at x = ${neg(a)}?`,ans:m*a+q,why:`Right rule: ${neg(m)}·${pr(a)} ${sg(q)} = ${neg(m*a+q)}.`,
+     st:[T('Right of '+neg(a)+' the second rule is in charge.',`lim<sub>x→${neg(a)}⁺</sub> (${linS(m,q)})`),T('Plug in.',`${neg(m)}·${pr(a)} ${sg(q)}`),T('So:',`= ${neg(m*a+q)}`)]}},
+    ()=>{const a=ri(-1,3),m1=nz(-3,3),c1=ri(-4,4),m2=nz(-3,3),c2=ri(-4,4),le=Math.random()<.5;const rows=[[linS(m1,c1),'x '+(le?'≤':'&lt;')+' '+neg(a)],[linS(m2,c2),'x '+(le?'&gt;':'≥')+' '+neg(a)]];const v=le?m1*a+c1:m2*a+c2;return{type:'num',k:'d2c',q:`${pwH('f(x)',rows)}<br>Find f(${neg(a)}).`,ans:v,why:`The ${le?'first':'second'} rule has the “=”.`,
+     st:[T('Which rule owns x = '+neg(a)+'? The one with ≤ or ≥.',le?'first rule (≤)':'second rule (≥)'),T('Plug in.',`f(${neg(a)}) = ${le?neg(m1)+'·'+pr(a)+' '+sg(c1):neg(m2)+'·'+pr(a)+' '+sg(c2)}`),T('So:',`= ${neg(v)}`)]}},
+    ()=>{const a=ri(-1,3),p=ri(-3,4),m=nz(-3,3),L=a*a+p,same=Math.random()<.5,q=same?L-m*a:L-m*a+nz(-3,3),R=m*a+q;const rows=[[poly([[1,2],[p,0]]),'x &lt; '+neg(a)],[linS(m,q),'x ≥ '+neg(a)]];return{type:'tf',k:'d2d',q:`${pwH('f(x)',rows)}<br>f is continuous at x = ${neg(a)}.`,ans:same?0:1,why:same?`Both sides give ${neg(L)}.`:`Left gives ${neg(L)}, right gives ${neg(R)}.`,
+     st:[T('Left limit (first rule).',`${pr(a)}² ${sg(p)} = ${neg(L)}`),T('Right limit and f(a) (second rule).',`${neg(m)}·${pr(a)} ${sg(q)} = ${neg(R)}`),T(same?'They match.':'They do not match: a jump.',same?`${neg(L)} = ${neg(R)} → TRUE`:`${neg(L)} ≠ ${neg(R)} → FALSE`,pwG(a,x=>x*x+p,x=>m*x+q,{inc:'r'}))]}},
+    ()=>{const a=ri(0,3),t=ri(0,2),L=a+2,c=t===1?L+nz(-3,3):L,R=t===2?L+nz(1,3):L;const rows=[[linS(1,2),'x &lt; '+a],[String(c),'x = '+a],[linS(1,R-a),'x &gt; '+a]];const ch=['continuous','not continuous: the limits differ','not continuous: limit ≠ f(a)'];const ans=t===0?0:t===2?1:2;return{type:'mc',k:'d2e',q:`${pwH('f(x)',rows)}<br>At x = ${a}, f is…`,ch,ans,why:t===0?'All three are equal.':t===2?'Left and right arrive at different heights.':'The roads meet, but f(a) is elsewhere.',
+     st:[T('Left limit.',`${a} + 2 = ${L}`),T('Right limit.',`${a} ${sg(R-a)} = ${R}`),T('Value.',`f(${a}) = ${c}`),T('Compare all three.',ch[ans],pwG(a,x=>x+2,x=>x+R-a,{fa:c}))]}}]},
+{t:'Level 3',s:'Find k',c:'#1b998b',d:'Choose the number that closes the gap.',
+ cards:[{h:'Make the pieces meet',steps:[
+   {say:'One piece has an unknown k. Choose k so the pieces meet.',pic:{html:pwH('f(x)',[['kx + 1','x ≤ 2'],['x² − 1','x &gt; 2']])}},
+   {say:'Left value at 2 (k side):',pic:{html:bigm('2k + 1')}},
+   {say:'Right value at 2:',pic:{html:bigm('2² − 1 = 3')}},
+   {say:'Set them equal and solve.',pic:{html:bigm('2k + 1 = 3 → k = 1')}},
+   {say:'Now the jump closes.',pic:pwG(2,x=>x+1,x=>x*x-1,{inc:'l'})}]},
+  {h:'The 0/0 kind',steps:[
+   {say:'Here the formula breaks at a, so f(a) = k is given separately.',pic:{html:pwH('f(x)',[['(x² − 9)/(x − 3)','x ≠ 3'],['k','x = 3']])}},
+   {say:'Find the limit by factoring.',pic:{html:bigm('(x − 3)(x + 3)/(x − 3) = x + 3 → 6')}},
+   {say:'k must equal the limit.',pic:{html:bigm('k = 6')}}]}],
+ g:[()=>{const a=pick([1,2,3,-1,-2]),k=nz(-4,4),c=nz(-4,4),d=k*a+c-a*a;const rows=[[`kx ${sg(c)}`,'x ≤ '+neg(a)],[poly([[1,2],[d,0]]),'x &gt; '+neg(a)]];return{type:'num',k:'d3a',q:`${pwH('f(x)',rows)}<br>Find k so f is continuous.`,ans:k,why:`${neg(a)}k ${sg(c)} = ${neg(a*a+d)}.`,
+     st:[T('Left value at '+neg(a)+' (k side).',`k·${pr(a)} ${sg(c)}`),T('Right value at '+neg(a)+'.',`${pr(a)}² ${sg(d)} = ${neg(a*a+d)}`),T('Set them equal.',`${neg(a)}k ${sg(c)} = ${neg(a*a+d)}`),T(`Move ${neg(c)}, divide by ${neg(a)}.`,`k = ${neg(a*a+d-c)} ÷ ${pr(a)} = ${neg(k)}`)]}},
+    ()=>{const a=nz(-5,6);return{type:'num',k:'d3b',q:`${pwH('f(x)',[[`(x² − ${a*a})/(${xma(a)})`,'x ≠ '+neg(a)],['k','x = '+neg(a)]])}<br>Find k so f is continuous.`,ans:2*a,why:`Limit = ${neg(a)} + ${neg(a)} = ${neg(2*a)}.`,
+     st:[T('Factor the top.',`x² − ${a*a} = (${xma(a)})(${xma(-a)})`),T('Cancel.',`f(x) = ${xma(-a)} for x ≠ ${neg(a)}`),T('Limit at '+neg(a)+'.',`${neg(a)} ${sg(a)} = ${neg(2*a)}`),T('k must match.',`k = ${neg(2*a)}`)]}},
+    ()=>{const m=ri(2,9);return{type:'num',k:'d3c',q:`${pwH('f(x)',[[`sin(${m}x)/x`,'x ≠ 0'],['k','x = 0']])}<br>Find k so f is continuous.`,ans:m,why:`sin(${m}x)/x → ${m}.`,
+     st:[T('Near 0, sin(stuff) ≈ stuff.',`sin(${m}x) ≈ ${m}x`),T('So the limit is',`${m}x / x = ${m}`),T('k must match.',`k = ${m}`)]}},
+    ()=>{const a=ri(-2,3),m=nz(-3,4),c=ri(-4,5),k=m*a+c-a*a;const rows=[[`x² + k`,'x &lt; '+neg(a)],[linS(m,c),'x ≥ '+neg(a)]];return{type:'num',k:'d3d',q:`${pwH('f(x)',rows)}<br>Find k so f is continuous at ${neg(a)}.`,ans:k,why:`${a*a} + k = ${neg(m*a+c)}.`,
+     st:[T('Left value (k side).',`${pr(a)}² + k = ${a*a} + k`),T('Right value.',`${neg(m)}·${pr(a)} ${sg(c)} = ${neg(m*a+c)}`),T('Set equal.',`${a*a} + k = ${neg(m*a+c)}`),T('Solve.',`k = ${neg(k)}`)]}},
+    ()=>{const a=ri(1,4);return{type:'num',k:'d3e',q:`${pwH('f(x)',[[`(x³ − ${a**3})/(x − ${a})`,'x ≠ '+a],['k','x = '+a]])}<br>Find k.`,ans:3*a*a,why:`x³ − a³ = (x − a)(x² + ax + a²); at x = ${a}: 3·${a*a}.`,
+     st:[T('Cube pattern:','x³ − a³ = (x − a)(x² + ax + a²)'),T('Cancel (x − '+a+').',`f(x) = x² + ${a}x + ${a*a}`),T('Plug in '+a+'.',`${a*a} + ${a*a} + ${a*a} = ${3*a*a}`),T('So:',`k = ${3*a*a}`)]}},
+    ()=>{const a=ri(1,3),c=ri(1,4),R=`k = ${c}`;const ch=shuf([R,`k = ${c+1}`,`k = ${c+2}`,`k = ${c-1}`]);return{type:'mc',k:'d3f',q:`${pwH('f(x)',[['x + k','x ≤ '+a],[linS(2,c-a),'x &gt; '+a]])}<br>Which k closes the gap?`,pic:pwG(a,x=>x+c+1,x=>2*x+c-a,{inc:'l',g:{h:a+c}}),ch,ans:ch.indexOf(R),why:`${a} + k = ${a+c}.`,
+     st:[T('Right side arrives at:',c===a?`2·${a} = ${a+c}`:`2·${a} ${sg(c-a)} = ${a+c}`),T('Left side at '+a+':',`${a} + k`),T('Make them equal.',`${a} + k = ${a+c} → k = ${c}`,pwG(a,x=>x+c,x=>2*x+c-a,{inc:'l',g:{h:a+c}}))]}}]},
+{t:'Level 4',s:'|x|, [x] and jumps',c:'#2b8a3e',d:'Which special functions break, and where.',
+ cards:[{h:'Three special graphs',steps:[
+   {say:'|x| has a sharp corner at 0, but <b>no gap</b>. It is continuous.',pic:G([-3,3,-1,4],{curves:[{f:Math.abs,c:'#2b8a3e'}],v:0})},
+   {say:'[x] jumps up at every whole number. Discontinuous there.',pic:G([-3,3,-3.5,3],{curves:[{f:flr,c:'#2b8a3e'}],holes:[[1,0,'#2b8a3e'],[2,1,'#2b8a3e']],dots:[[1,1,'#2b2118'],[2,2,'#2b2118']]})},
+   {say:'At n: from the left [x] is n − 1, from the right it is n.',pic:{html:bigm('lim<sub>x→2⁻</sub> [x] = 1 &nbsp; lim<sub>x→2⁺</sub> [x] = 2')}},
+   {say:'|x − a|/(x − a) is −1 on the left and 1 on the right: a jump at a.',pic:G([-3,3,-2,2],{curves:[{f:x=>x<-.04?-1:NaN,c:'#2b8a3e'},{f:x=>x>.04?1:NaN,c:'#2b8a3e'}],holes:[[0,-1,'#2b8a3e'],[0,1,'#2b8a3e']],v:0})}]}],
+ g:[()=>{const n=nz(-3,4);return{type:'num',k:'d4a',q:`${sp('lim<sub>x→'+neg(n)+'⁻</sub> [x]')} = ?`,pic:G([n-2,n+2,n-3,n+2],{curves:[{f:flr,c:'#2b8a3e'}],v:n}),ans:n-1,why:`Just left of ${neg(n)}, [x] = ${neg(n-1)}.`,
+     st:[T('Pick a number just left of '+neg(n)+'.',`x = ${neg(n-1)}.99`),T('Greatest integer ≤ it:',`[${neg(n-1)}.99] = ${neg(n-1)}`),T('So the left limit is',`${neg(n-1)}`)]}},
+    ()=>{const n=nz(-3,4);return{type:'num',k:'d4b',q:`${sp('lim<sub>x→'+neg(n)+'⁺</sub> [x]')} = ?`,pic:G([n-2,n+2,n-3,n+2],{curves:[{f:flr,c:'#2b8a3e'}],v:n}),ans:n,why:`Just right of ${neg(n)}, [x] = ${neg(n)}.`,
+     st:[T('Pick a number just right of '+neg(n)+'.',`x = ${neg(n)}.01`),T('Greatest integer ≤ it:',`[${neg(n)}.01] = ${neg(n)}`),T('So the right limit is',neg(n))]}},
+    ()=>{const P=[['|x| is continuous at 0.',0,'A corner, but no gap.'],['[x] is continuous at x = 2.',1,'It jumps from 1 to 2.'],['[x] is continuous at x = 2.5.',0,'Between whole numbers it is flat.'],['sgn x is continuous at 0.',1,'It jumps from −1 to 1.'],['|x − 3| is continuous at 3.',0,'A V-shape: no gap.']];const p=pick(P);return{type:'tf',k:'d4c',q:p[0],ans:p[1],why:p[2],
+     st:[T('Picture the graph at that point.',p[2]),T('So:',p[1]?'FALSE':'TRUE')]}},
+    ()=>{const c=shuf([1,1.5,2,-1,0.3,3,2.7,-2]).slice(0,6).sort((x,y)=>x-y);if(!c.some(v=>Number.isInteger(v)))c[0]=1;return{type:'pick',k:'d4d',q:'Tap every x where [x] is <b>not</b> continuous.',ch:c.map(v=>neg(String(v))),ans:c.map((v,i)=>Number.isInteger(v)?i:-1).filter(i=>i>=0),why:'[x] only jumps at whole numbers.',
+     st:[T('[x] jumps exactly at whole numbers.','…, −2, −1, 0, 1, 2, …'),T('Check each.',c.map(v=>neg(String(v))+(Number.isInteger(v)?' ✗ jump':' ✓')).join(' &nbsp;'))]}},
+    ()=>{const a=nz(-4,5),left=Math.random()<.5;return{type:'num',k:'d4e',q:sp(`lim<sub>x→${neg(a)}${left?'⁻':'⁺'}</sub> |${xma(a)}| / (${xma(a)})`),ans:left?-1:1,why:left?'Left: the bottom is negative, so the fraction is −1.':'Right: the bottom is positive, so the fraction is 1.',
+     st:[T(`${left?'Left':'Right'} of ${neg(a)}, ${xma(a)} is ${left?'negative':'positive'}.`,left?`|${xma(a)}| = −(${xma(a)})`:`|${xma(a)}| = ${xma(a)}`),T('Divide.',left?'−(stuff)/(stuff) = −1':'stuff/stuff = 1'),T('So:',left?'−1':'1')]}}]},
+{t:'Level 5',s:'Differentiable = smooth',c:'#40916c',d:'Left and right slopes must match.',
+ cards:[{h:'Slopes from both sides',steps:[
+   {say:'Differentiable at a: the curve has <b>one clear slope</b> there.',pic:G([-1,3,-1,5],{curves:[{f:x=>x*x/2+1,c:'#40916c'},{f:x=>1.5+(x-1),c:'#ff7a1a'}],dots:[[1,1.5,'#2b2118']]})},
+   {say:'<b>Left derivative</b>: the slope just to the left. <b>Right</b>: just to the right.',pic:{html:bigm("f′(a⁻) &nbsp; f′(a⁺)")}},
+   {say:'|x| at 0: slope −1 on the left, +1 on the right. A corner.',pic:G([-3,3,-1,4],{curves:[{f:Math.abs,c:'#40916c'}],dots:[[0,0,'#2b2118']]})},
+   {say:'They differ, so |x| is <b>not differentiable</b> at 0, even though it is continuous.',pic:{html:bigm('−1 ≠ 1')}}]},
+  {h:'The chain of facts',steps:[
+   {say:'Differentiable always means continuous.',pic:{html:bigm('differentiable ⇒ continuous')}},
+   {say:'Continuous does <b>not</b> always mean differentiable (corners!).',pic:{html:bigm('continuous ⇏ differentiable')}},
+   {say:'A jump is not even continuous, so it is not differentiable.',pic:pwG(1,x=>x,x=>x+2,{inc:'l'})}]}],
+ g:[()=>{const a=ri(-1,2),m1=nz(-3,3),c1=ri(-3,3),m2=nz(-3,3),c2=m1*a+c1-m2*a,left=Math.random()<.5;const rows=[[linS(m1,c1),'x ≤ '+neg(a)],[linS(m2,c2),'x &gt; '+neg(a)]];return{type:'num',k:'d5a',q:`${pwH('f(x)',rows)}<br>${left?'Left':'Right'} derivative at x = ${neg(a)}?`,pic:pwG(a,x=>m1*x+c1,x=>m2*x+c2,{inc:'l'}),ans:left?m1:m2,why:`${left?'Left':'Right'} piece is a line with slope ${neg(left?m1:m2)}.`,
+     st:[T(`${left?'Left':'Right'} of ${neg(a)} use the ${left?'first':'second'} rule.`,left?linS(m1,c1):linS(m2,c2)),T('Its derivative is its slope.',`f′(${neg(a)}${left?'⁻':'⁺'}) = ${neg(left?m1:m2)}`)]}},
+    ()=>{const a=ri(-2,3),p=ri(-3,3);return{type:'num',k:'d5b',q:`${pwH('f(x)',[[poly([[1,2],[p,0]]),'x ≤ '+neg(a)],['…','x &gt; '+neg(a)]])}<br>Left derivative at x = ${neg(a)}?`,ans:2*a,why:`d/dx(x² ${sg(p)}) = 2x = ${neg(2*a)}.`,
+     st:[T('Differentiate the left rule.',`d/dx (x² ${sg(p)}) = 2x`),T('Put x = '+neg(a)+'.',`2·${pr(a)} = ${neg(2*a)}`)]}},
+    ()=>{const a=ri(-1,2),same=Math.random()<.5,m=same?2*a:pick([-2,-1,0,1,2,3,4].filter(v=>v!==2*a)),c=a*a-m*a;const rows=[['x²','x ≤ '+neg(a)],[linS(m,c),'x &gt; '+neg(a)]];return{type:'tf',k:'d5c',q:`${pwH('f(x)',rows)}<br>f is differentiable at x = ${neg(a)}.`,pic:pwG(a,x=>x*x,x=>m*x+c,{inc:'l'}),ans:same?0:1,why:same?`Both slopes are ${neg(2*a)}.`:`Left slope ${neg(2*a)}, right slope ${neg(m)}: a corner.`,
+     st:[T('Do the pieces meet at '+neg(a)+'?',`${pr(a)}² = ${a*a} &nbsp; ${neg(m)}·${pr(a)} ${sg(c)} = ${a*a} ✓`),T('Left slope: differentiate x².',`2x → 2·${pr(a)} = ${neg(2*a)}`),T('Right slope: the line.',`${neg(m)}`),T(same?'Equal: smooth.':'Different: a corner.',same?'TRUE':'FALSE')]}},
+    ()=>{const t=ri(0,2);const pics=[G([-1,3,-1,5],{curves:[{f:x=>x*x/2+1,c:'#40916c'}],dots:[[1,1.5,'#2b2118']],v:1}),G([-2,4,-1,4],{curves:[{f:x=>Math.abs(x-1)+.5,c:'#40916c'}],dots:[[1,.5,'#2b2118']],v:1}),pwG(1,x=>x,x=>x+2,{inc:'l'})];const ch=['differentiable at 1','a corner: continuous, not differentiable','a jump: not continuous, not differentiable'];return{type:'mc',k:'d5d',q:'What happens at x = 1?',pic:pics[t],ch,ans:t,why:['Smooth: one slope.','Sharp point: two slopes.','The pen lifts.'][t],
+     st:[T('First: can you draw it without lifting?',t===2?'no → not continuous':'yes → continuous'),T('Second: is it smooth or pointed?',t===0?'smooth':t===1?'pointed':'—'),T('So:',ch[t])]}},
+    ()=>{const P=[['Differentiable at a ⇒ continuous at a.',0,'Every differentiable function is continuous.'],['Continuous at a ⇒ differentiable at a.',1,'|x| at 0 is continuous with a corner.'],['|x| is differentiable at 0.',1,'Slopes −1 and 1 differ.'],['|x| is continuous at 0.',0,'No gap at the corner.'],['x² is differentiable everywhere.',0,'Polynomials are smooth.']];const p=pick(P);return{type:'tf',k:'d5e',q:p[0],ans:p[1],why:p[2],
+     st:[T('Remember the one-way arrow.','differentiable ⇒ continuous, not back'),T(p[2],p[1]?'FALSE':'TRUE')]}},
+    ()=>{const left=Math.random()<.5;return{type:'num',k:'d5f',q:`${left?'Left':'Right'} derivative of ${sp('|x|')} at 0?`,pic:G([-3,3,-1,4],{curves:[{f:Math.abs,c:'#40916c'}],dots:[[0,0,'#2b2118']]}),ans:left?-1:1,why:left?'Left of 0, |x| = −x.':'Right of 0, |x| = x.',
+     st:[T(left?'Left of 0:':'Right of 0:',left?'|x| = −x':'|x| = x'),T('Its slope:',left?'−1':'1')]}}]},
+{t:'Level 6',s:'Exam style: find a and b',c:'#52b788',d:'Two conditions: meet, and match slopes.',
+ cards:[{h:'Make it differentiable',steps:[
+   {say:'A typical exam question.',pic:{html:pwH('f(x)',[['x²','x ≤ 1'],['ax + b','x &gt; 1']])+bigm('differentiable at 1: find a, b')}},
+   {say:'Step 1, continuity: the pieces must meet at 1.',pic:{html:bigm('1² = a + b')}},
+   {say:'Step 2, slopes must match at 1.',pic:{html:bigm('2·1 = a → a = 2')}},
+   {say:'Back into step 1.',pic:{html:bigm('1 = 2 + b → b = −1')}},
+   {say:'Check: the line y = 2x − 1 touches x² smoothly at 1.',pic:pwG(1,x=>x*x,x=>2*x-1,{inc:'l'})}]}],
+ g:[()=>{const c=nz(-2,3),p=ri(-3,3),a=2*c,b=c*c+p-a*c;return{type:'num',k:'d6a',q:`${pwH('f(x)',[[poly([[1,2],[p,0]]),'x ≤ '+neg(c)],['ax + b','x &gt; '+neg(c)]])}<br>f is differentiable at ${neg(c)}. Find <b>a</b>.`,ans:a,why:`Slopes match: 2·${pr(c)} = a.`,
+     st:[T('Slope of the left rule.',`d/dx(x² ${sg(p)}) = 2x`),T('At x = '+neg(c)+'.',`2·${pr(c)} = ${neg(2*c)}`),T('Slope of ax + b is a. Match them.',`a = ${neg(a)}`)]}},
+    ()=>{const c=nz(-2,3),p=ri(-3,3),a=2*c,b=c*c+p-a*c;return{type:'num',k:'d6b',q:`${pwH('f(x)',[[poly([[1,2],[p,0]]),'x ≤ '+neg(c)],['ax + b','x &gt; '+neg(c)]])}<br>f is differentiable at ${neg(c)}, and a = ${neg(a)}. Find <b>b</b>.`,ans:b,why:`${c*c+p} = ${neg(a)}·${pr(c)} + b.`,
+     st:[T('Continuity: the pieces meet at '+neg(c)+'.',`${pr(c)}² ${sg(p)} = a·${pr(c)} + b`),T('Put in a = '+neg(a)+'.',`${neg(c*c+p)} = ${neg(a*c)} + b`),T('Solve.',`b = ${neg(b)}`)]}},
+    ()=>{const a=nz(-6,7);return{type:'num',k:'d6c',q:`Where is ${sp('|'+xma(a)+'|')} not differentiable?`,ans:a,why:`The corner is where ${xma(a)} = 0.`,
+     st:[T('|stuff| has a corner where the stuff is 0.',`${xma(a)} = 0`),T('Solve.',`x = ${neg(a)}`)]}},
+    ()=>{const p=ri(-3,0),q=ri(1,4),c=shuf([p,q,p-1,q+1,(p+q)/2,0===p||0===q?5:0]).filter((v,i,ar)=>ar.indexOf(v)===i).slice(0,6).sort((x,y)=>x-y);return{type:'pick',k:'d6d',q:`Tap every x where ${sp('|'+xma(p)+'| + |'+xma(q)+'|')} is <b>not</b> differentiable.`,pic:G([p-2,q+2,-1,(q-p)+5],{curves:[{f:x=>Math.abs(x-p)+Math.abs(x-q),c:'#52b788'}]}),ch:c.map(v=>neg(String(v))),ans:c.map((v,i)=>v===p||v===q?i:-1).filter(i=>i>=0),why:`Corners at ${neg(p)} and ${neg(q)}.`,
+     st:[T('Each |…| makes a corner where it is 0.',`${xma(p)} = 0 → x = ${neg(p)} &nbsp; ${xma(q)} = 0 → x = ${neg(q)}`),T('Everywhere else it is a straight line.',`corners: ${neg(p)}, ${neg(q)}`)]}},
+    ()=>{const ch=['Make the pieces meet (continuity)','Differentiate both pieces at random points','Set a = 0','Square both sides'];return{type:'mc',k:'d6e',q:'Find a, b so f is differentiable at the joint. What do you do first?',ch,ans:0,why:'Differentiable needs continuous first.',
+     st:[T('Step 1: continuity at the joint.','left value = right value'),T('Step 2: slopes match.','left slope = right slope'),T('Two equations → a and b.','solve together')]}}]}
+];
+
 const TRK={gra:{list:GRA,cp:'gc',name:'Graph School',head:'#0b4f3a',title:'Read graphs from zero',sub:'Start here if graphs feel hard. Pictures, one step at a time.',done:'Graph School cleared! Every graph in calculus will feel easier now.'},
  set:{list:SET,cp:'sc',name:'Sets & Numbers',head:'#3b2a7a',title:'Sets and numbers',sub:'The language maths is written in: sets, number families, intervals, distance.',done:'Sets & Numbers cleared! You can read the language limits are written in.'},
  fn:{list:FN,cp:'fc',name:'Functions',head:'#7a1f05',title:'Functions',sub:'Domain and range, one-one and onto, f(g(x)), inverses, |x| and [x]. BMTC131 Block 2.',done:'Functions cleared! You are ready for limits and continuity.'},
  trg:{list:TRG,cp:'tc',name:'Trigonometry',head:'#14505c',title:'Trigonometry from zero',sub:'Angles, SOH CAH TOA, the unit circle, and the small-angle idea behind limits.',done:'Trigonometry cleared! sin x / x will make sense now.'},
+ cd:{list:CD,cp:'dc',name:'Continuity',head:'#0b4f3a',title:'Continuity & differentiability',sub:'No gaps, no corners: piecewise functions, find k, |x| and [x], find a and b. In every BMTC131 paper.',done:'Continuity cleared! This topic is in every BMTC131 paper; you are ready for it.'},
  lab:{list:LAB,cp:'lc',name:'Limits Lab',head:'#123f6b',title:'Limits from zero',sub:'Picture first, one small step at a time. New to this? Do Sets and Trigonometry first.',done:'Limits Lab cleared! Unit 1 will feel easy now.'}};
 
 /* ---------- topic names (for the report) ---------- */
@@ -1467,15 +1603,26 @@ Object.assign(NEED,{f1a:['neg'],f1b:['sub','pow'],f1c:['neg'],f1d:['neg'],f1e:['
  f3a:['neg'],f3b:['pow'],f3c:['sq','neg'],f3d:['pow','neg'],f3e:['lin'],f4a:['sub','pow'],f4b:['sub','pow'],f4c:['sub'],f4d:['sub'],f4e:['sub','neg'],
  f5a:['lin'],f5b:['lin'],f5c:['sub'],f5d:['lin'],f5e:['e','pow'],f6a:['neg','pow'],f6b:['neg'],f6c:['neg'],f6d:['neg'],f6e:['neg'],f6f:['neg'],
  fc0:['sub'],fc1:['lin','sq'],fc2:['neg'],fc3:['sub'],fc4:['lin'],fc5:['neg']});
+Object.assign(KN,{d1a:'Continuity: spotting the break',d1b:'Continuity: continuous or not (graph)',d1c:'Continuity: which check fails',d1d:'Continuity: reading left/right limits',d1e:'Continuity: facts',
+ d2a:'Continuity: left limit of a piecewise',d2b:'Continuity: right limit of a piecewise',d2c:'Continuity: f(a) from the right rule',d2d:'Continuity: piecewise continuous?',d2e:'Continuity: three-part check',
+ d3a:'Continuity: find k (line and curve)',d3b:'Continuity: find k (0/0, factor)',d3c:'Continuity: find k (sin)',d3d:'Continuity: find k (x² + k)',d3e:'Continuity: find k (cube pattern)',d3f:'Continuity: k that closes the gap',
+ d4a:'Continuity: left limit of [x]',d4b:'Continuity: right limit of [x]',d4c:'Continuity: |x|, [x], sgn facts',d4d:'Continuity: where [x] breaks',d4e:'Continuity: |x − a|/(x − a)',
+ d5a:'Differentiability: left/right derivative of lines',d5b:'Differentiability: left derivative of x²',d5c:'Differentiability: corner or smooth?',d5d:'Differentiability: smooth, corner or jump',d5e:'Differentiability: facts',d5f:'Differentiability: |x| at 0',
+ d6a:'Differentiability: find a',d6b:'Differentiability: find b',d6c:'Differentiability: corner of |x − a|',d6d:'Differentiability: corners of |x − p| + |x − q|',d6e:'Differentiability: first step',
+ dc0:'Continuity idea: no lifting the pen',dc1:'Continuity idea: piecewise joints',dc2:'Continuity idea: find k',dc3:'Continuity idea: |x| and [x]',dc4:'Differentiability idea: slopes both sides',dc5:'Differentiability idea: find a and b'});
+Object.assign(NEED,{d1a:['neg'],d1b:['neg'],d1c:['neg'],d1d:['sub','neg'],d1e:['neg'],d2a:['sub','pow'],d2b:['sub','neg'],d2c:['sub','neg'],d2d:['sub','pow'],d2e:['sub'],
+ d3a:['lin','sub'],d3b:['fact'],d3c:['trig'],d3d:['lin','pow'],d3e:['expand','pow'],d3f:['lin'],d4a:['neg'],d4b:['neg'],d4c:['neg'],d4d:['neg'],d4e:['neg'],
+ d5a:['slope2'],d5b:['pow'],d5c:['slope2'],d5d:['slope2'],d5e:['neg'],d5f:['slope2','neg'],d6a:['pow','lin'],d6b:['lin','sub'],d6c:['lin'],d6d:['lin','neg'],d6e:['lin'],
+ dc0:['neg'],dc1:['sub'],dc2:['lin'],dc3:['neg'],dc4:['slope2'],dc5:['lin']});
 const needOf=k=>k.startsWith('b_')?[k.slice(2)]:(NEED[k]||[]);
 const nameOf=k=>k.startsWith('b_')?'Basics: '+B[k.slice(2)].n:(KN[k]||k);
-const unitOf=k=>k.startsWith('b_')?'Basics':k.startsWith('f')?'Functions':k.startsWith('s')?'Sets & Numbers':k.startsWith('t')?'Trigonometry':k.startsWith('l')?'Limits Lab':k.startsWith('g')?'Graph School':k.startsWith('c')?U[+k[1]].s:U[+k[1]].s;
+const unitOf=k=>k.startsWith('b_')?'Basics':k.startsWith('d')?'Continuity':k.startsWith('f')?'Functions':k.startsWith('s')?'Sets & Numbers':k.startsWith('t')?'Trigonometry':k.startsWith('l')?'Limits Lab':k.startsWith('g')?'Graph School':k.startsWith('c')?U[+k[1]].s:U[+k[1]].s;
 /* which basics to teach, strongest need first */
 function basicsNeeded(){const w={};const add=(k,v)=>needOf(k).forEach(b=>w[b]=(w[b]||0)+v);
  Object.entries(S.hard).forEach(([k,h])=>add(k,3*h.n));Object.entries(S.miss).forEach(([k,n])=>{if(n>=2)add(k,n)});
  return Object.entries(w).sort((a,b)=>b[1]-a[1]).map(e=>e[0])}
 /* ---------- Stage 3: links from a mistake to the basics level that explains it ---------- */
-const PRE={u0a:['fn',0],l0a:['fn',0],l0e:['fn',0],l3d:['fn',1],l0c:['set',5],l0d:['set',5],l1a:['set',5],l1f:['set',5],l1d:['set',5],l2a:['set',4],l2b:['set',4],l2c:['set',4],l2e:['set',4],l2f:['set',4],l2d:['set',5],l5d:['set',3],
+const PRE={d3b:['lab',4],d3c:['trg',6],d4a:['fn',5],d4b:['fn',5],d4e:['set',5],d1d:['lab',2],d2a:['lab',2],d2b:['lab',2],d5f:['set',5],d6c:['set',5],u0a:['fn',0],l0a:['fn',0],l0e:['fn',0],l3d:['fn',1],l0c:['set',5],l0d:['set',5],l1a:['set',5],l1f:['set',5],l1d:['set',5],l2a:['set',4],l2b:['set',4],l2c:['set',4],l2e:['set',4],l2f:['set',4],l2d:['set',5],l5d:['set',3],
  l6a:['trg',6],l6b:['trg',6],l6c:['trg',6],lc5:['trg',6],lc6:['trg',6],u1d:['trg',6],u1e:['set',5],u1f:['set',3],c1:['set',5],u3c:['trg',5],u5f:['trg',5],g3b:['trg',5],u0e:['set',3],u0d:['set',3]};
 const preName=p=>`${TRK[p[0]].name} · ${TRK[p[0]].list[p[1]].s}`;
 function gapsBlock(){const seen={};Object.entries(S.pre||{}).sort((a,b)=>b[1]-a[1]).forEach(([k])=>{const p=PRE[k];if(p&&TRK[p[0]]){const id=p.join(':');if(!seen[id])seen[id]=p}});const G2=Object.values(seen).slice(0,3);if(!G2.length)return'';
@@ -1545,7 +1692,7 @@ const ICON=['<path d="M6 30 34 10" stroke="#fff" stroke-width="5" stroke-linecap
 const LOCK='<svg viewBox="0 0 40 40"><rect x="9" y="18" width="22" height="16" rx="4" fill="#b8a690"/><path d="M14 18v-5a6 6 0 0 1 12 0v5" stroke="#b8a690" stroke-width="4" fill="none"/></svg>';
 function map(){const open=i=>i===0||S.crowns[i-1]>0;const next=S.crowns.findIndex((c,i)=>open(i)&&c===0);
  $('#map').innerHTML=basicsBlock()+gapsBlock()+trackBlock('gra')+U.map((u,i)=>{const pos=[50,30,62,38,66,50][i];const lk=!open(i);return `<div class="unit" style="--uc:${lk?'#b8a690':u.c}"><small>${u.t}</small><h2>${u.s}</h2><p>${u.d}</p></div>
- <div class="path" style="--uc:${u.c}"><button class="node${lk?' lock':''}" data-u="${i}" style="left:calc(${pos}% - 42px)" aria-label="${u.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40">'+ICON[i]+'</svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${S.crowns[i]>k?'on':''}"></i>`).join('')}</span></button></div>`+(i===0?trackBlock('set')+trackBlock('fn')+trackBlock('trg')+trackBlock('lab'):'')}).join('');
+ <div class="path" style="--uc:${u.c}"><button class="node${lk?' lock':''}" data-u="${i}" style="left:calc(${pos}% - 42px)" aria-label="${u.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40">'+ICON[i]+'</svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${S.crowns[i]>k?'on':''}"></i>`).join('')}</span></button></div>`+(i===0?trackBlock('set')+trackBlock('fn')+trackBlock('trg')+trackBlock('lab'):'')+(i===1?trackBlock('cd'):'')}).join('');
  const done=S.crowns.filter(c=>c>0).length;$('#hi').textContent=done===0?'Tap the glowing stone to start. Five minutes is enough.':done===6?'All six units cleared! Earn more crowns or try the lightning round.':pick(['Keep going, one stone at a time.','Short and daily beats long and rare.','Next stone is waiting.'])}
 $('#map').addEventListener('click',e=>{const gb=e.target.closest('.gapbtn');if(gb){startTrack(gb.dataset.tr,+gb.dataset.i);return}const b=e.target.closest('.node');if(!b||b.classList.contains('lock'))return;b.dataset.boss?startBoss(b.dataset.boss):b.dataset.tr?startTrack(b.dataset.tr,+b.dataset.i):b.dataset.u==='b'?startBasics():startLesson(+b.dataset.u)});
 function basicsBlock(){const need=basicsNeeded();if(!need.length)return'';return `<div class="unit" style="--uc:#5b6b8c"><small>Made for you</small><h2>Your Basics</h2><p>${need.slice(0,5).map(b=>B[b].n).join(' · ')}</p></div><div class="path" style="--uc:#5b6b8c"><button class="node" data-u="b" style="left:calc(50% - 42px)" aria-label="Your Basics level"><span class="start">FIX GAPS</span><svg viewBox="0 0 40 40"><rect x="6" y="22" width="12" height="10" rx="2" fill="#fff"/><rect x="22" y="22" width="12" height="10" rx="2" fill="#fff"/><rect x="14" y="9" width="12" height="10" rx="2" fill="#fff"/></svg></button></div>`}
@@ -1567,7 +1714,7 @@ function close(){cancelAnimationFrame(PICRAF);$('#lesson').classList.add('hide')
 $('#quit').onclick=()=>close();
 function startLesson(u){const cards=S.seen[u]?[]:U[u].cards;const gens=[];let pool=shuf(U[u].g);while(gens.length<8){if(!pool.length)pool=shuf(U[u].g);gens.push(pool.pop())}
  L={mode:'unit',u,cards:cards.slice(),q:gens.map(g=>g()),done:0,total:8,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};open();cards.length?showCard():nextQ()}
-function weakPick(units){const list=[];units.forEach(u=>U[u].g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})}));LAB.forEach((l,i)=>{if(S.lab[i]>0&&i<LAB.length-1)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})});GRA.forEach((l,i)=>{if(S.gra[i]>0)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})});['set','fn','trg'].forEach(m=>{if(TRK[m])TRK[m].list.forEach((l,i)=>{if(S[m][i]>0)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})})});const tot=list.reduce((a,b)=>a+b.w,0);let r=Math.random()*tot;for(const it of list){r-=it.w;if(r<=0)return it.g()}return list[0].g()}
+function weakPick(units){const list=[];units.forEach(u=>U[u].g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})}));LAB.forEach((l,i)=>{if(S.lab[i]>0&&i<LAB.length-1)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})});GRA.forEach((l,i)=>{if(S.gra[i]>0)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})});['set','fn','trg','cd'].forEach(m=>{if(TRK[m])TRK[m].list.forEach((l,i)=>{if(S[m][i]>0)l.g.forEach(g=>{const k=g().k;list.push({g,w:1+2*(S.weak[k]||0)})})})});const tot=list.reduce((a,b)=>a+b.w,0);let r=Math.random()*tot;for(const it of list){r-=it.w;if(r<=0)return it.g()}return list[0].g()}
 function trOpen(m,i){return i===0||(S[m][i-1]||0)>0}
 function trackBlock(m){const t=TRK[m],A=S[m],next=t.list.findIndex((_,i)=>trOpen(m,i)&&!(A[i]>0)),done=A.filter(c=>c>0).length;
  return `<div class="unit lab-head" style="--uc:${t.head}"><small>${t.name} · ${done} of ${t.list.length} levels</small><h2>${t.title}</h2><p>${t.sub}</p></div>`+t.list.map((l,i)=>{const lk=!trOpen(m,i),pos=[56,22,56,22,56,22,56,22][i],left=pos<40;
@@ -1719,7 +1866,7 @@ function finish(){clearInterval(L.tick);const acc=L.right+L.wrong?Math.round(L.r
 
 /* ---------- practice sheet ---------- */
 const ansOf=q=>q.type==='pick'?pickTxt(q,q.ans):q.type==='num'?neg(q.disp||q.ans):q.type==='tiles'?q.toks.map(tl).join(''):q.type==='tf'?['True','False'][q.ans]:q.ch[q.ans];
-function sheetTracks(){let h='';['set','fn','trg','gra','lab'].forEach(m=>{const t=TRK[m];if(!t)return;t.list.forEach((l,i)=>{if(!(S[m][i]>0))return;const qs=[];for(let n=0;n<30&&qs.length<3;n++){const q=pick(l.g)();if((!q.pic||q.pic.html)&&!qs.some(x=>x.k===q.k))qs.push(q)}
+function sheetTracks(){let h='';['set','fn','trg','gra','lab','cd'].forEach(m=>{const t=TRK[m];if(!t)return;t.list.forEach((l,i)=>{if(!(S[m][i]>0))return;const qs=[];for(let n=0;n<30&&qs.length<3;n++){const q=pick(l.g)();if((!q.pic||q.pic.html)&&!qs.some(x=>x.k===q.k))qs.push(q)}
  h+=`<h3>${t.name}: ${l.s}</h3><ol>`+qs.map(q=>`<li>${q.q.replace(/<br><small.*?<\/small>/,'')}${q.pic&&q.pic.html?'<div class="shpic">'+q.pic.html+'</div>':''}${q.type==='mc'||q.type==='pick'?'<br><span style="font-size:14px;color:var(--mute)">'+q.ch.join(' · ')+'</span>':''} <span class="a">→ ${ansOf(q)}</span></li>`).join('')+'</ol>'})});return h}
 function sheet(){const us=openUnits();let h=sheetTracks();us.forEach(u=>{h+=`<h3>${U[u].s}</h3><ol>`;shuf(U[u].g).slice(0,4).forEach(g=>{const q=g();const a=q.type==='num'?neg(q.disp||q.ans):q.type==='tiles'?q.toks.map(tl).join(''):q.type==='tf'?['True','False'][q.ans]:q.ch[q.ans];h+=`<li>${q.q.replace(/<br><small.*?<\/small>/,'')}${q.type==='mc'?'<br><span style="font-size:14px;color:var(--mute)">'+q.ch.join(' · ')+'</span>':''} <span class="a">→ ${a}</span></li>`});h+='</ol>'});$('#sheetBody').innerHTML=h}
 $('#newSheet').onclick=()=>{sheet();$('#sheet').classList.add('noans');$('#showAns').textContent='Show answers'};
@@ -1730,7 +1877,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.que
 $('#snd').textContent='Sound: '+(S.sound?'on':'off');$('#snd').onclick=()=>{S.sound=S.sound?0:1;save();$('#snd').textContent='Sound: '+(S.sound?'on':'off')};
 header();map();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-window.__U=U;window.__SET=SET;window.__FN=FN;window.__TRG=TRG;window.__LAB=LAB;window.__GRA=GRA;window.__PICS=PICS;window.__KN=KN;window.__NEED=NEED;
+window.__U=U;window.__SET=SET;window.__FN=FN;window.__CD=CD;window.__TRG=TRG;window.__LAB=LAB;window.__GRA=GRA;window.__PICS=PICS;window.__KN=KN;window.__NEED=NEED;
 }
 </script>
 </body>

@@ -36,7 +36,20 @@ Sits after the Warm-up, before the Limits Lab. Six levels, picture first:
 
 New question type: **Tap all that fit** (pick every element of A ∩ B, every integer, every subset…).
 
-## Functions (new, Stage 4): BMTC131 Block 2
+## Continuity & Differentiability (new, Stage 5): in every BMTC131 paper
+
+Sits right after Unit 1 (Limits). Six levels plus a boss:
+
+| Level | Topic |
+| --- | --- |
+| 1 | What continuous means: hole, jump, blow-up; the three-check test |
+| 2 | Piecewise functions: left rule, right rule, which rule owns x = a |
+| 3 | Find k: line and curve, 0/0 by factoring, sin(mx)/x, cube pattern |
+| 4 | \|x\|, [x] and jumps: left/right limits of [x], where [x] breaks, \|x − a\|/(x − a) |
+| 5 | Differentiable = smooth: left and right derivatives, corners, differentiable ⇒ continuous |
+| 6 | Exam style: find a and b so f is differentiable; corners of \|x − p\| + \|x − q\| |
+
+## Functions (Stage 4): BMTC131 Block 2
 
 Sits between Sets & Numbers and Trigonometry. Six levels plus a boss:
 
