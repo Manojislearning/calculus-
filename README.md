@@ -142,3 +142,16 @@ Progress (XP, streak, crowns) is saved on the phone.
 
 - `index.html`: the whole game
 - `manifest.webmanifest`, `sw.js`, `icon-*.png`: install and offline support
+
+## Limit Solver (Solve tab) — Stage A
+
+Real limit problems, solved the way you think in an exam:
+
+1. **First look:** plug in and read the form (a number, 0/0, number ÷ 0, ∞/∞).
+2. **Ways to think:** pick a strategy. Every option, right or wrong, says why.
+3. **Step by step:** you choose each line of the working; it goes onto the notebook paper.
+4. Every step shows the theorem or method it uses. Tap **Learn / revise** to open it (picture slides + 2 quick checks), then jump back to the same step.
+
+12 problem types (new numbers each time): plug in, quotient, difference of squares, factor a quadratic, conjugate, ∞/∞ same degree, degree rule, sin(ax)/(bx), (xⁿ − aⁿ)/(x − a), number ÷ 0 (one-sided), |x − a|/(x − a), algebra of limits.
+
+Toolbox (9): read the form, algebra of limits, polynomials are continuous, factor and cancel, conjugate, limits at infinity, sin x / x → 1, sandwich theorem, (xⁿ − aⁿ)/(x − a), left and right limits.

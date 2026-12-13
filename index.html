@@ -148,6 +148,14 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
   <div class="panel"><h2>Sound</h2><p>Little sounds and a buzz for right and wrong answers.</p><button class="btn ghost" id="snd">Sound: on</button></div>
 </section>
 
+<section id="vSolve" class="hide">
+  <div class="panel solvehead"><h2>Limit Solver</h2><p>Real limit problems, solved the way a mathematician thinks.</p>
+    <ol class="how"><li><b>First look:</b> plug in and read the form.</li><li><b>Ways to think:</b> pick a strategy. Every choice is explained.</li><li><b>Step by step:</b> you choose each line. Tap a theorem to learn it, then come back to the same step.</li></ol>
+    <button class="btn" id="svRand">Random problem</button></div>
+  <div class="panel"><h2>Problems</h2><p>New numbers every time you play one.</p><div id="svList" class="svlist"></div></div>
+  <div class="panel"><h2>Toolbox</h2><p>Every theorem and method the problems use. Learn one, check it, then practise it.</p><div id="svTools" class="svtools grid"></div></div>
+</section>
+
 <section id="vNotes" class="hide notes">
   <div class="panel">
     <h2>Your rule book</h2>
@@ -207,6 +215,7 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 <nav id="tabs">
   <button data-v="vLearn" aria-current="true"><svg viewBox="0 0 24 24"><path d="M4 20c4-1 4-5 8-6s4-5 8-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="4" cy="20" r="2" fill="currentColor"/><circle cx="12" cy="14" r="2" fill="currentColor"/><circle cx="20" cy="8" r="2" fill="currentColor"/></svg>Path</button>
   <button data-v="vPractice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7Z" fill="currentColor"/></svg>Practice</button>
+  <button data-v="vSolve"><svg viewBox="0 0 24 24"><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="currentColor" font-family="Nunito,sans-serif">lim</text><path d="M4 20h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Solve</button>
   <button data-v="vNotes"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 10h8M8 14h8M8 18h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Notes</button>
 </nav>
 
@@ -335,6 +344,36 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .pw{display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap;max-width:100%;vertical-align:middle;margin:4px 0}
 .pwn{font-weight:900;white-space:nowrap}.pwb{font-size:2.6em;line-height:1;font-weight:300;color:#0b6e4f}
 .pwr{display:grid;gap:4px}.pwr span{display:flex;gap:10px;align-items:baseline;white-space:nowrap}.pwr b{font-weight:900}.pwr i{font-style:normal;font-size:.8em;color:var(--mute);font-weight:800}
+.probq{font-size:clamp(24px,7vw,32px);font-weight:900;text-align:center;padding:18px 10px;margin:6px 0 10px;border-radius:20px;background:var(--card);border:2px solid var(--line);line-height:1.5;overflow-x:auto}
+.probq .frc,.svans .frc{font-size:.9em}
+.svp{font-size:clamp(19px,5.4vw,22px);font-weight:800;line-height:1.3;margin:8px 0 12px}
+.ways{display:grid;gap:10px}.way{border-radius:16px}
+.way.ok .wopt{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}.way.no .wopt{border-color:var(--no);background:color-mix(in srgb,var(--no) 10%,var(--card));opacity:.85}
+.wfb{font-size:15px;padding:8px 12px 2px;line-height:1.35}.way.ok .wfb b{color:var(--ok2)}.way.no .wfb b{color:var(--no2)}
+:root[data-theme=dark] .way.ok .wfb b{color:#7bd987}
+.wtool{padding:2px 4px 0}.wtool .tchip{margin-top:4px;padding:4px 10px;min-height:34px;font-size:12px}
+.svtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tchip{all:unset;cursor:pointer;box-sizing:border-box;display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--tc);background:color-mix(in srgb,var(--tc) 10%,var(--card));font-size:14px;font-weight:700}
+.tchip b{font-weight:900}.tchip i{font-style:normal;font-weight:900;color:var(--tc);font-size:13px}
+.tchip:focus-visible,.svitem:focus-visible,.svtool:focus-visible,.solvebanner:focus-visible{outline:3px solid var(--sky)}
+.card.tool{border-color:var(--tc)}.tstate{margin:8px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--tc,#5b6b8c) 12%,var(--card));font-size:16px;font-weight:800;line-height:1.4}
+.svans{font-size:clamp(22px,6.4vw,30px);font-weight:900;text-align:center;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--ok) 14%,var(--card));line-height:1.5}
+.svans b{white-space:nowrap}
+.rem{margin-top:12px;padding:12px 14px;border-radius:14px;border:2px dashed var(--or);font-size:16px}.rem b{display:block;color:var(--or);font-size:13px;margin-bottom:2px}
+.svstat{text-align:center;color:var(--mute);font-size:14px;margin:12px 0 0}
+.paper.mini{margin-top:6px;padding-top:2px;padding-bottom:4px}.paper.mini .pl{min-height:36px}
+.pm{max-width:100%;overflow-x:auto}.paper .frc{white-space:nowrap}.paper.mini .pl{font-size:clamp(15px,4.4vw,19px)}.paper.mini .frc{font-size:.85em}
+.solvehead .how{margin:0 0 14px;padding-left:20px}.solvehead .how li{margin:6px 0}
+.svlist{display:grid;gap:8px}
+.svitem{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);min-height:56px}
+.svn{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#1f7fbf;color:#fff;font-weight:900}
+.svt{flex:1}.svt b{display:block}.svt small{color:var(--mute);font-size:13px}
+.svd{font-size:13px;font-weight:900;color:var(--ok2)}.svd.new{color:var(--mute)}
+.svtools.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.svtool{all:unset;cursor:pointer;box-sizing:border-box;padding:10px;border-radius:14px;border:2px solid var(--tc);background:color-mix(in srgb,var(--tc) 8%,var(--card));min-height:72px}
+.svtool small{display:block;font-size:11px;font-weight:900;color:var(--tc)}.svtool b{display:block;font-size:15px;line-height:1.2}.svtool i{font-style:normal;font-size:12px;color:var(--ok2);font-weight:900}
+.solvebanner{all:unset;cursor:pointer;box-sizing:border-box;display:block;width:100%;margin:22px 0 4px;padding:14px 16px;border-radius:18px;background:#1f2a44;color:#fff;box-shadow:0 5px 0 #0d1426}
+.solvebanner b{display:block;font-size:19px}.solvebanner span{font-size:14px;opacity:.9}
 .paper{margin-top:14px;border-radius:14px;padding:6px 12px 10px 34px;background:#fffdf6 repeating-linear-gradient(transparent 0 41px,#c9dcef 41px 43px);background-position:0 6px;border:2px solid #eadfcd;position:relative;color:#1d2a4a;font-family:Kalam,'Comic Sans MS',cursive}
 .paper::before{content:"";position:absolute;left:22px;top:0;bottom:0;width:2px;background:#f2a3a3}
 .pl{min-height:43px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;padding-top:6px;opacity:.45;font-size:clamp(19px,5.2vw,23px)}
@@ -1493,6 +1532,246 @@ const CD=[
      st:[T('Step 1: continuity at the joint.','left value = right value'),T('Step 2: slopes match.','left slope = right slope'),T('Two equations → a and b.','solve together')]}}]}
 ];
 
+/* ---------- Limit Solver (Stage A, Dec 2026): think first, then solve step by step ---------- */
+const FORMS=['a number','0/0','a number ÷ 0','∞/∞'];
+const FORMWHY=['A real number came out. That is the limit. Done.','0/0 is a signal, not an answer. Something cancels: simplify first.','A number over 0 blows up. Look at the left and right sides.','Top and bottom both grow without end. Divide by the highest power.'];
+const LIMH=(a,e)=>`<span class="m">lim<sub>x→${a}</sub></span> ${e}`;
+const W=(t,ok,why,tool)=>({t,ok,why,tool});
+const SS=(say,ask,line,tool,note)=>({say,ask,line,tool,note});
+const MC=(right,wrong)=>{const ch=shuf([...new Set([right].concat(wrong))]);return{type:'mc',ch,ans:ch.indexOf(right)}};
+const NUM=(v,disp)=>({type:'num',ans:v,disp:disp===undefined?neg(String(v)):disp});
+
+/* ---- the toolbox: theorems and methods, each with a short picture lesson and a quick check ---- */
+const TOOLS={
+ forms:{n:'Read the form first',kind:'Method',c:'#5b6b8c',st:'Plug in first. The form tells you the next move.',
+  learn:[{say:'Always start by putting the number in.',pic:{html:bigm(`${frc('2² − 4','2 − 2')} = ${frc('0','0')}`,'lim x→2 of (x² − 4)/(x − 2)')}},
+   {say:'What comes out tells you what to do.',pic:{html:flow([['a number','that is the limit','#5b6b8c'],['0/0','simplify: factor, conjugate, standard limit','#5b6b8c'],['number ÷ 0','check left and right sides','#5b6b8c'],['∞/∞','divide by the highest power','#5b6b8c']])}},
+   {say:'0/0 is called <b>indeterminate</b>: it could end up as anything.',pic:{html:bigm('2x/x → 2 &nbsp; x²/x → 0 &nbsp; x/x² → ∞','all three are 0/0 at x = 0')}}],
+  check:[()=>{const P=[['(x² − 9)/(x − 3) at x = 3',1],['(x + 1)/(x − 2) at x = 2',2],['x² + 1 at x = 2',0],['(2x² + 1)/(x² + 5) as x → ∞',3],['sin x / x at x = 0',1],['(x + 3)/(x + 1) at x = 1',0]];const p=pick(P);return{type:'mc',q:`Plug in: ${p[0]}. What form?`,ch:FORMS,ans:p[1],why:FORMWHY[p[1]]}},
+   ()=>{const t=Math.random()<.5;return{type:'tf',q:t?'0/0 means: simplify first.':'0/0 means the limit is 0.',ans:t?0:1,why:'0/0 is indeterminate. It tells you to simplify, not what the answer is.'}}]},
+ alg:{n:'Algebra of limits',kind:'Theorem',c:'#2f8fd8',st:'If f → L and g → M, then f ± g → L ± M, f·g → L·M, c·f → c·L, and f/g → L/M when M ≠ 0.',
+  learn:[{say:'If f heads to L and g heads to M, you can combine them.',pic:{html:flow([['f + g','→ L + M','#2f8fd8'],['f − g','→ L − M','#2f8fd8'],['f · g','→ L · M','#2f8fd8'],['c · f','→ c · L','#2f8fd8'],['f / g','→ L / M, only if M ≠ 0','#2f8fd8']])}},
+   {say:'Example: f → 3 and g → 2.',pic:{html:bigm('lim (2f − g²) = 2·3 − 2² = 2')}},
+   {say:'The quotient rule needs a bottom that is <b>not 0</b>. If it is 0, you need another tool.',pic:{html:bigm('L / 0 → read the form again')}}],
+  check:[()=>{const p=nz(-5,6),q=nz(-5,6),m=ri(2,4),n=ri(1,3);return{type:'num',q:`lim f = ${neg(p)}, lim g = ${neg(q)}. Find lim (${m}f ${sg(-n)}g).`,ans:m*p-n*q,why:`${m}·${pr(p)} − ${n}·${pr(q)} = ${neg(m*p-n*q)}.`}},
+   ()=>({type:'tf',q:'lim (f / g) = lim f ÷ lim g, always.',ans:1,why:'Only when lim g ≠ 0.'})]},
+ poly:{n:'Polynomials: just plug in',kind:'Theorem',c:'#2a9d8f',st:'Polynomials (and fractions of them, where the bottom ≠ 0) are continuous: the limit is the value.',
+  learn:[{say:'A polynomial graph has no holes, jumps or blow-ups.',pic:G([-1,4,-1,7],{curves:[{f:x=>x*x/2-x+2,c:'#2a9d8f'}],dots:[[2,2,'#2b2118']],v:2})},
+   {say:'So the limit is simply the value at that point.',pic:{html:bigm('lim<sub>x→a</sub> p(x) = p(a)')}},
+   {say:'Same for a fraction of polynomials, as long as the bottom is not 0 there.',pic:{html:bigm(`lim<sub>x→1</sub> ${frc('x + 3','x + 1')} = ${frc('4','2')} = 2`)}}],
+  check:[()=>{const k=nz(-3,3),a=nz(-3,3),c=ri(-5,5);return{type:'num',q:`lim<sub>x→${neg(k)}</sub> (${poly([[a,2],[c,0]])})`,ans:a*k*k+c,why:`Plug in: ${neg(a*k*k+c)}.`}},
+   ()=>({type:'tf',q:'Every polynomial is continuous everywhere.',ans:0,why:'No division, no roots: nothing can break.'})]},
+ fact:{n:'Factor and cancel',kind:'Method',c:'#e0458f',st:'0/0 with polynomials: factor, cancel the bracket that is 0, then plug in.',
+  learn:[{say:'(x² − 4)/(x − 2) has a <b>hole</b> at x = 2. Around it, the road is y = x + 2.',pic:G([-1,4,-1,7],{curves:[{f:x=>x+2,c:'#e0458f'}],holes:[[2,4,'#e0458f']],v:2,h:4})},
+   {say:'Factor the top.',pic:{html:bigm(frc('(x − 2)(x + 2)','x − 2'))}},
+   {say:'x only gets <b>close</b> to 2, never equal. So x − 2 ≠ 0, and cancelling is allowed.',pic:{html:bigm('= x + 2 &nbsp; (x ≠ 2)')}},
+   {say:'Now plug in.',pic:{html:bigm('→ 2 + 2 = 4')}},
+   {say:'<b>Factor theorem</b>: if x = a makes a polynomial 0, then (x − a) is a factor.',pic:{html:bigm('p(a) = 0 ⇒ (x − a) divides p(x)')}}],
+  check:[()=>{const a=ri(2,7);const R=`(x − ${a})(x + ${a})`;const ch=shuf([R,`(x − ${a})²`,`(x + ${a})²`]);return{type:'mc',q:`Factor x² − ${a*a}.`,ch,ans:ch.indexOf(R),why:'Difference of squares.'}},
+   ()=>{const a=nz(-5,5);return{type:'num',q:`lim<sub>x→${neg(a)}</sub> (x² − ${a*a}) / (${xma(a)})`,ans:2*a,why:`Factor, cancel: x ${sg(a)} → ${neg(2*a)}.`}}]},
+ conj:{n:'Multiply by the conjugate',kind:'Method',c:'#7b61ff',st:'A root minus a number gives 0/0? Multiply top and bottom by the conjugate: (A − B)(A + B) = A² − B².',
+  learn:[{say:'A square root next to a minus sign often gives 0/0.',pic:{html:bigm(`lim<sub>x→9</sub> ${frc('√x − 3','x − 9')}`)}},
+   {say:'The <b>conjugate</b>: the same two terms, middle sign flipped.',pic:{html:bigm('√x − 3 → √x + 3')}},
+   {say:'Multiplying them kills the root.',pic:{html:bigm('(√x − 3)(√x + 3) = x − 9')}},
+   {say:'Then cancel and plug in.',pic:{html:bigm(`${frc('x − 9','(x − 9)(√x + 3)')} = ${frc('1','√x + 3')} → ${frc('1','6')}`)}}],
+  check:[()=>{const c=ri(2,6);const R=`√(x + ${c*c}) + ${c}`;const ch=shuf([R,`√(x + ${c*c}) − ${c}`,`√x + ${c}`]);return{type:'mc',q:`Conjugate of √(x + ${c*c}) − ${c}?`,ch,ans:ch.indexOf(R),why:'Same terms, sign flipped.'}},
+   ()=>{const c=ri(2,6);const ch=[`x − ${c*c}`,`x + ${c*c}`,`x − ${c}`];return{type:'mc',q:`(√x − ${c})(√x + ${c}) = ?`,ch,ans:0,why:'A² − B².'}}]},
+ inf:{n:'Limits at infinity',kind:'Method',c:'#118ab2',st:'1/xⁿ → 0 as x → ∞. Divide by the highest power; or compare degrees.',
+  learn:[{say:'As x grows, 1/x shrinks towards 0.',pic:{html:bigm('1/10 = 0.1 &nbsp; 1/1000 = 0.001 → 0')}},
+   {say:'For a fraction, divide every term by the highest power on the bottom.',pic:{html:bigm(`${frc('2x² + 1','x² + 3')} = ${frc('2 + 1/x²','1 + 3/x²')} → ${frc('2','1')}`)}},
+   {say:'The graph settles at height 2.',pic:G([0,12,0,3],{curves:[{f:x=>(2*x*x+1)/(x*x+3),c:'#118ab2'}],h:2})},
+   {say:'Shortcut: compare the highest powers.',pic:{html:flow([['top smaller','→ 0','#118ab2'],['same power','→ ratio of front numbers','#118ab2'],['top bigger','→ ±∞','#118ab2']])}}],
+  check:[()=>{const a=nz(-6,6),c=ri(1,6);return{type:'num',q:`lim<sub>x→∞</sub> (${a}x² + 1)/(${c}x² − 4)<br><small style="font-size:15px;color:var(--mute)">fractions are fine</small>`,ans:a/c,disp:frac(a,c),why:`Front numbers: ${neg(a)}/${c}.`}},
+   ()=>({type:'mc',q:'lim<sub>x→∞</sub> (3x + 1)/(x² + 2) = ?',ch:['0','3','∞'],ans:0,why:'Bottom has the higher power.'})]},
+ sinx:{n:'Standard limit: sin x / x → 1',kind:'Theorem',c:'#c0392b',st:'lim<sub>x→0</sub> sin x / x = 1 (x in radians). So sin(ax)/(ax) → 1 too.',
+  learn:[{say:'For small x (radians), sin x is almost exactly x.',pic:{html:vtab([['x','sin x','sin x / x'],['0.1','0.0998','0.998'],['0.01','0.0099998','0.99998']])}},
+   {say:'So sin x / x heads to 1.',pic:{html:bigm('lim<sub>x→0</sub> sin x / x = 1')}},
+   {say:'Why: on the unit circle, for small x, it is trapped between cos x and 1. Both → 1 (sandwich theorem).',pic:{html:bigm('cos x &lt; sin x / x &lt; 1')}},
+   {say:'Any matching inside works: sin(ax)/(ax) → 1. So sin(ax)/x → a.',pic:{html:bigm(`${frc('sin 5x','x')} = 5 · ${frc('sin 5x','5x')} → 5`)}}],
+  check:[()=>{const k=ri(2,9);return{type:'num',q:`lim<sub>x→0</sub> sin(${k}x) / x`,ans:k,why:`${k} · sin(${k}x)/(${k}x) → ${k}.`}},
+   ()=>({type:'tf',q:'sin x / x → 1 also works with x in degrees.',ans:1,why:'Only radians. In degrees it heads to π/180.'})]},
+ squeeze:{n:'Sandwich (squeeze) theorem',kind:'Theorem',c:'#8a5cd6',st:'If g ≤ f ≤ h near a, and g → L and h → L, then f → L.',
+  learn:[{say:'f is trapped between two other functions.',pic:{html:bigm('g(x) ≤ f(x) ≤ h(x)')}},
+   {say:'If the two outside ones meet at the same height L…',pic:{html:bigm('g → L &nbsp; and &nbsp; h → L')}},
+   {say:'…f has nowhere else to go: f → L.',pic:G([-1,1,-1,1],{curves:[{f:x=>Math.abs(x)<.004?NaN:x*Math.sin(1/x),c:'#8a5cd6'},{f:x=>Math.abs(x),c:'#2f8fd8'},{f:x=>-Math.abs(x),c:'#2f8fd8'}],dots:[[0,0,'#2b2118']]})},
+   {say:'Classic: x·sin(1/x) wobbles, but stays between −|x| and |x|. Both → 0.',pic:{html:bigm('−|x| ≤ x sin(1/x) ≤ |x| ⇒ → 0')}}],
+  check:[()=>({type:'mc',q:'lim<sub>x→0</sub> x² sin(1/x) = ?',ch:['0','1','does not exist'],ans:0,why:'−x² ≤ x² sin(1/x) ≤ x², both → 0.'}),
+   ()=>({type:'tf',q:'If 1 − x² ≤ f(x) ≤ 1 + x², then f(x) → 1 as x → 0.',ans:0,why:'Both outside functions → 1.'})]},
+ xn:{n:'Standard limit: (xⁿ − aⁿ)/(x − a)',kind:'Theorem',c:'#d9822b',st:'lim<sub>x→a</sub> (xⁿ − aⁿ)/(x − a) = n·aⁿ⁻¹.',
+  learn:[{say:'This shape comes up all the time.',pic:{html:bigm(`lim<sub>x→a</sub> ${frc('xⁿ − aⁿ','x − a')} = n·aⁿ⁻¹`)}},
+   {say:'Why: xⁿ − aⁿ always has (x − a) as a factor.',pic:{html:bigm('xⁿ − aⁿ = (x − a)(xⁿ⁻¹ + xⁿ⁻²a + … + aⁿ⁻¹)')}},
+   {say:'After cancelling there are n terms, and each → aⁿ⁻¹.',pic:{html:bigm('n terms × aⁿ⁻¹ = n·aⁿ⁻¹')}},
+   {say:'Example.',pic:{html:bigm(`${frc('x³ − 8','x − 2')} → 3·2² = 12`)}}],
+  check:[()=>{const n=ri(2,4),a=ri(2,3);return{type:'num',q:`lim<sub>x→${a}</sub> (x<sup>${n}</sup> − ${a**n})/(x − ${a})`,ans:n*a**(n-1),why:`${n}·${a}<sup>${n-1}</sup> = ${n*a**(n-1)}.`}},
+   ()=>({type:'mc',q:'(x⁵ − 1)/(x − 1) as x → 1?',ch:['5','1','0'],ans:0,why:'5·1⁴ = 5.'})]},
+ lr:{n:'Left and right limits',kind:'Theorem',c:'#0b6e4f',st:'The limit exists exactly when the left limit and the right limit are equal.',
+  learn:[{say:'Walk in from the left: x → a⁻. From the right: x → a⁺.',pic:pwG(1,x=>x,x=>x+2,{inc:'l'})},
+   {say:'The limit exists only if both sides arrive at the same height.',pic:{html:bigm('lim exists ⇔ LHL = RHL')}},
+   {say:'Number ÷ 0: one side often shoots to +∞, the other to −∞.',pic:G([-3,3,-5,5],{curves:[{f:x=>Math.abs(x)<.06?NaN:1/x,c:'#0b6e4f'}],v:0})},
+   {say:'|x|/x is −1 on the left and 1 on the right. No limit at 0.',pic:G([-3,3,-2,2],{curves:[{f:x=>x<-.04?-1:NaN,c:'#0b6e4f'},{f:x=>x>.04?1:NaN,c:'#0b6e4f'}],holes:[[0,-1,'#0b6e4f'],[0,1,'#0b6e4f']],v:0})}],
+  check:[()=>{const l=Math.random()<.5;return{type:'num',q:`lim<sub>x→0${l?'⁻':'⁺'}</sub> |x| / x`,ans:l?-1:1,why:l?'Left: |x| = −x.':'Right: |x| = x.'}},
+   ()=>({type:'tf',q:'If the left limit is 2 and the right limit is 2, the limit is 2.',ans:0,why:'Both sides agree.'})]}
+};
+
+/* ---- the problems: each mk() returns a fresh version with new numbers ---- */
+const PROBS=[
+ {id:'p1',n:'Plug straight in',set:'A',ex:'lim x→2 (3x² − x + 1)',mk:()=>{const k=nz(-3,4),a=nz(-3,3),b=ri(-5,5),c=ri(-6,6),v=a*k*k+b*k+c,e=poly([[a,2],[b,1],[c,0]]);const sub=`${neg(a)}·${pr(k)}² ${sg(b)}·${pr(k)} ${sg(c)}`;
+  return{q:LIMH(neg(k),`(${e})`),at:neg(k),look:0,plug:`${sub} = ${neg(v)}`,
+   ways:[W(`Plug in x = ${neg(k)}`,1,'A polynomial has no holes or jumps, so its limit is just its value.','poly'),W('Factor and cancel',0,'There is no 0/0, so there is nothing to cancel.','fact'),W('Divide by the highest power',0,'That trick is for x → ∞. Here x heads to a number.','inf')],
+   steps:[SS(`Swap every x for ${neg(k)}.`,MC(sub,[`${neg(a)}·${pr(k)} ${sg(b)}·${pr(k)} ${sg(c)}`,`${neg(a)}·${pr(2*k)} ${sg(b)}·${pr(k)} ${sg(c)}`]),`= ${sub}`,'poly','swap x for '+neg(k)),
+    SS('Work it out: powers first, then multiply, then add.',NUM(v),`= ${neg(v)}`,null,'work it out')],
+   ans:neg(v),rem:'Polynomial? Just plug in. Polynomials are continuous.'}}},
+ {id:'p2',n:'Fraction, bottom not 0',set:'A',ex:'lim x→1 (x + 3)/(x + 1)',mk:()=>{const k=ri(-3,4),p=ri(-5,5);let q=nz(-5,5);while(k+q===0)q=nz(-5,5);const top=k+p,bot=k+q;
+  return{q:LIMH(neg(k),frc(xma(-p),xma(-q))),at:neg(k),look:0,plug:`${frc(neg(top),neg(bot))} = ${neg(frac(top,bot))}`,
+   ways:[W(`Plug in x = ${neg(k)}`,1,`The bottom becomes ${neg(bot)}, not 0. The quotient rule says: top's limit ÷ bottom's limit.`,'alg'),W('Factor and cancel',0,'No 0/0 here, so nothing needs cancelling.','fact'),W('Check left and right sides',0,'Only needed when the bottom becomes 0.','lr')],
+   steps:[SS('Limit of the top: put x in.',NUM(top),`top → ${neg(top)}`,'alg','limit of the top'),SS('Limit of the bottom.',NUM(bot),`bottom → ${neg(bot)} ≠ 0`,'alg','not 0, so we may divide'),
+    SS('Divide. Fractions like 3/4 are fine.',NUM(top/bot,frac(top,bot)),`= ${frc(neg(top),neg(bot))} = ${neg(frac(top,bot))}`,'alg','quotient rule')],
+   ans:neg(frac(top,bot)),rem:'Bottom not 0? Plug in. That is the quotient rule.'}}},
+ {id:'p3',n:'0/0: difference of squares',set:'A',ex:'lim x→3 (x² − 9)/(x − 3)',mk:()=>{const a=nz(-6,7);
+  return{q:LIMH(neg(a),frc(`x² − ${a*a}`,xma(a))),at:neg(a),look:1,plug:`${frc(`${pr(a)}² − ${a*a}`,`${pr(a)} ${sg(-a)}`)} = ${frc('0','0')}`,
+   ways:[W(`Plug in x = ${neg(a)}`,0,'You just saw: it gives 0/0. That is not an answer yet.','forms'),W('Factor the top and cancel',1,`x² − ${a*a} is a difference of squares. It factors, and the 0 piece cancels.`,'fact'),W('Multiply by a conjugate',0,'That is for square roots. There are none here.','conj'),W('Divide by the highest power',0,'That is for x → ∞.','inf')],
+   steps:[SS('Factor the top. Difference of squares: x² − a² = (x − a)(x + a).',MC(`(${xma(a)})(${xma(-a)})`,[`(${xma(a)})²`,`(${xma(-a)})²`]),`= ${frc(`(${xma(a)})(${xma(-a)})`,xma(a))}`,'fact','factor the top'),
+    SS(`Cancel (${xma(a)}). Why is that allowed?`,MC(`x only gets close to ${neg(a)}, never equal, so ${xma(a)} ≠ 0`,['because 0/0 = 1','because limits ignore brackets']),`= ${xma(-a)} &nbsp;(x ≠ ${neg(a)})`,'fact','cancel: x ≠ '+neg(a)),
+    SS(`Now plug in x = ${neg(a)}.`,NUM(2*a),`→ ${neg(a)} ${sg(a)} = ${neg(2*a)}`,'poly','plug in')],
+   ans:neg(2*a),rem:'0/0 → factor, cancel, then plug in.'}}},
+ {id:'p4',n:'0/0: factor a quadratic',set:'A',ex:'lim x→2 (x² − 5x + 6)/(x − 2)',mk:()=>{const a=nz(-4,4);let b=nz(-4,4);while(b===a)b=nz(-4,4);const top=poly([[1,2],[-(a+b),1],[a*b,0]]);
+  return{q:LIMH(neg(a),frc(top,xma(a))),at:neg(a),look:1,plug:`top: ${a*a} ${sg(-(a+b)*a)} ${sg(a*b)} = 0, bottom: 0 → ${frc('0','0')}`,
+   ways:[W(`Plug in x = ${neg(a)}`,0,'It gives 0/0. Keep going.','forms'),W('Factor the top and cancel',1,`x = ${neg(a)} makes the top 0, so (${xma(a)}) is a factor (factor theorem).`,'fact'),W('Multiply by a conjugate',0,'No square roots here.','conj')],
+   steps:[SS(`x = ${neg(a)} makes the top 0, so (${xma(a)}) is a factor. Which factorisation is right?`,MC(`(${xma(a)})(${xma(b)})`,[`(${xma(-a)})(${xma(-b)})`,`(${xma(a)})(${xma(-b)})`]),`= ${frc(`(${xma(a)})(${xma(b)})`,xma(a))}`,'fact','factor theorem'),
+    SS(`Cancel (${xma(a)}). What is left?`,MC(xma(b),[xma(-b),`x ${sg(-(a+b))}`]),`= ${xma(b)} &nbsp;(x ≠ ${neg(a)})`,'fact','cancel'),
+    SS(`Plug in x = ${neg(a)}.`,NUM(a-b),`→ ${neg(a)} ${sg(-b)} = ${neg(a-b)}`,'poly','plug in')],
+   ans:neg(a-b),rem:'If x = a makes the top 0, then (x − a) is a factor. Factor, cancel, plug in.'}}},
+ {id:'p5',n:'0/0 with a square root',set:'A',ex:'lim x→0 (√(x + 4) − 2)/x',mk:()=>{const c=ri(1,5),A=`√(x + ${c*c})`;
+  return{q:LIMH('0',frc(`${A} − ${c}`,'x')),at:'0',look:1,plug:`${frc(`√${c*c} − ${c}`,'0')} = ${frc('0','0')}`,
+   ways:[W('Plug in x = 0',0,'It gives 0/0.','forms'),W('Factor and cancel',0,'The square root blocks normal factoring.','fact'),W('Multiply by the conjugate',1,'A root minus a number: the conjugate removes the root.','conj'),W('Divide by the highest power',0,'That is for x → ∞.','inf')],
+   steps:[SS('Multiply top and bottom by the conjugate: same terms, middle sign flipped.',MC(`${A} + ${c}`,[`${A} − ${c}`,`√x + ${c}`]),`= ${frc(`(${A} − ${c})(${A} + ${c})`,`x(${A} + ${c})`)}`,'conj','× conjugate'),
+    SS('Multiply out the top: (A − B)(A + B) = A² − B².',MC('x',[`x + ${2*c*c}`,`x − ${c}`]),`= ${frc('x',`x(${A} + ${c})`)}`,'conj',`(x + ${c*c}) − ${c*c} = x`),
+    SS('Cancel x (allowed: x ≠ 0).',MC(frc('1',`${A} + ${c}`),[`${A} + ${c}`,frc('1',`${A} − ${c}`)]),`= ${frc('1',`${A} + ${c}`)}`,'fact','cancel x'),
+    SS('Plug in x = 0. A fraction is fine.',NUM(1/(2*c),`1/${2*c}`),`→ ${frc('1',`${c} + ${c}`)} = ${frc('1',2*c)}`,'poly','plug in')],
+   ans:`1/${2*c}`,rem:'Root minus number, and 0/0? Multiply by the conjugate.'}}},
+ {id:'p6',n:'∞/∞: same highest power',set:'A',ex:'lim x→∞ (2x² + x)/(x² + 3)',mk:()=>{const a=nz(-6,6),c=ri(1,6),b=nz(-5,5),d=nz(-5,5),top=poly([[a,2],[b,1]]),bot=poly([[c,2],[d,0]]);
+  return{q:LIMH('∞',frc(top,bot)),at:'∞',look:3,plug:'Top and bottom both grow without end: ∞/∞.',
+   ways:[W('Plug in ∞',0,'∞ is not a number. It cannot go in.','forms'),W('Divide every term by x²',1,'x² is the highest power. Dividing makes the extra terms shrink to 0.','inf'),W('Factor and cancel',0,'No 0/0 here.','fact')],
+   steps:[SS('Divide every term, top and bottom, by x².',MC(frc(`${neg(a)} ${sg(b)}/x`,`${c} ${sg(d)}/x²`),[frc(`${neg(a)} ${sg(b)}x`,`${c} ${sg(d)}`),frc(`${neg(a)}x ${sg(b)}`,`${c}x ${sg(d)}/x`)]),`= ${frc(`${neg(a)} ${sg(b)}/x`,`${c} ${sg(d)}/x²`)}`,'inf','÷ x² everywhere'),
+    SS(`As x → ∞, what happens to ${neg(b)}/x and ${neg(d)}/x²?`,MC('both → 0',['both → ∞','both → 1']),`→ ${frc(`${neg(a)} + 0`,`${c} + 0`)}`,'inf','1/xⁿ → 0'),
+    SS('So the limit is (a fraction is fine):',NUM(a/c,frac(a,c)),`= ${neg(frac(a,c))}`,null,'ratio of the front numbers')],
+   ans:neg(frac(a,c)),rem:'∞/∞ with polynomials: divide by the highest power. Same power → ratio of the front numbers.'}}},
+ {id:'p7',n:'∞/∞: different powers',set:'A',ex:'lim x→∞ (3x + 1)/(x² + 2)',mk:()=>{const t=Math.random()<.5,a=nz(-5,5),c=ri(1,5),b=nz(-5,5),d=nz(-5,5),top=t?poly([[a,3],[b,0]]):poly([[a,1],[b,0]]),bot=poly([[c,2],[d,0]]),ans=t?(a>0?'∞':'−∞'):'0';
+  return{q:LIMH('∞',frc(top,bot)),at:'∞',look:3,plug:'Both top and bottom grow without end: ∞/∞.',
+   ways:[W('Compare the highest powers',1,'For x → ∞ only the biggest power on top and bottom matters.','inf'),W('Plug in ∞',0,'∞ is not a number.','forms'),W('Factor and cancel',0,'No 0/0 here.','fact')],
+   steps:[SS('Highest power on top, and on the bottom?',MC(t?'top x³, bottom x²: top is bigger':'top x, bottom x²: bottom is bigger',[t?'top x, bottom x²: bottom is bigger':'top x³, bottom x²: top is bigger','both x²: the same']),`top ${t?'x³':'x'} &nbsp; vs &nbsp; bottom x²`,'inf','compare degrees'),
+    SS(t?'The top grows faster. So the fraction…':'The bottom grows faster. So the fraction…',MC('→ '+ans,[t?'→ 0':'→ ∞',`→ ${neg(frac(a,c))}`]),`→ ${ans}`,'inf','degree rule')],
+   ans,rem:'Top power smaller → 0. Same → ratio of front numbers. Top bigger → ±∞.'}}},
+ {id:'p8',n:'Standard limit: sin',set:'A',ex:'lim x→0 sin(5x)/(3x)',mk:()=>{const a=ri(2,9);let b=ri(2,9);while(b===a)b=ri(2,9);const S=frc(`sin(${a}x)`,`${a}x`);
+  return{q:LIMH('0',frc(`sin(${a}x)`,`${b}x`)),at:'0',look:1,plug:`${frc('sin 0','0')} = ${frc('0','0')}`,
+   ways:[W('Use the standard limit sin x / x → 1',1,'Make the bottom look like the inside of sin, then use it.','sinx'),W('Factor and cancel',0,'sin cannot be factored like a polynomial.','fact'),W('Plug in x = 0',0,'It gives 0/0.','forms'),W('Sandwich theorem',0,'It is what proves sin x / x → 1, but here the standard limit is the quick tool.','squeeze')],
+   steps:[SS(`Make the bottom match the inside of sin: multiply and divide by ${a}.`,MC(`${frc(a,b)} · ${S}`,[`${frc(b,a)} · ${S}`,`${a*b} · ${S}`]),`= ${frc(a,b)} · ${S}`,'sinx','match the inside'),
+    SS(`As x → 0, ${a}x → 0 too. So ${S} → ?`,MC('1',['0',String(a)]),`→ ${frc(a,b)} · 1`,'sinx','sin u / u → 1'),
+    SS('Answer (a fraction is fine):',NUM(a/b,frac(a,b)),`= ${frac(a,b)}`,null,'done')],
+   ans:frac(a,b),rem:'sin(stuff)/(same stuff) → 1 when stuff → 0. Make the bottom match.'}}},
+ {id:'p9',n:'Standard limit: xⁿ − aⁿ',set:'A',ex:'lim x→2 (x³ − 8)/(x − 2)',mk:()=>{const n=ri(2,4),a=ri(2,3),A=a**n;
+  return{q:LIMH(a,frc(`x<sup>${n}</sup> − ${A}`,`x − ${a}`)),at:String(a),look:1,plug:`${frc(`${A} − ${A}`,`${a} − ${a}`)} = ${frc('0','0')}`,
+   ways:[W('Standard limit (xⁿ − aⁿ)/(x − a) → n·aⁿ⁻¹',1,`Fastest: the top is xⁿ − aⁿ with a = ${a}.`,'xn'),W('Factor and cancel',1,'Works too, but long for big powers. We will use the one-line standard limit.','fact'),W('Divide by the highest power',0,'That is for x → ∞.','inf')],
+   steps:[SS(`Match the pattern xⁿ − aⁿ. Which n and a?`,MC(`n = ${n}, a = ${a} (${a}<sup>${n}</sup> = ${A})`,[`n = ${n+1}, a = ${a}`,`n = ${n}, a = ${A}`]),`${A} = ${a}<sup>${n}</sup>: &nbsp;n = ${n}, a = ${a}`,'xn','match the pattern'),
+    SS('Apply n·aⁿ⁻¹.',NUM(n*a**(n-1)),`→ ${n} · ${a}<sup>${n-1}</sup> = ${n*a**(n-1)}`,'xn','standard limit')],
+   ans:String(n*a**(n-1)),rem:'(xⁿ − aⁿ)/(x − a) → n·aⁿ⁻¹. (It is the derivative of xⁿ at a.)'}}},
+ {id:'p10',n:'Number ÷ 0: check both sides',set:'A',ex:'lim x→1 2/(x − 1)',mk:()=>{const a=ri(-3,4),k=nz(-5,5),R=k>0?'+∞':'−∞',Lf=k>0?'−∞':'+∞';
+  return{q:LIMH(neg(a),frc(k,xma(a))),at:neg(a),look:2,plug:`${frc(neg(k),'0')}: a number over 0.`,
+   ways:[W('Check the left and right sides',1,'A number over 0 blows up, and the sign can differ on each side.','lr'),W('Factor and cancel',0,'There is no 0/0: nothing cancels.','fact'),W('Plug in',0,`You get ${neg(k)}/0, which is not a number.`,'forms')],
+   steps:[SS(`Right side: x a little bigger than ${neg(a)}. Then ${xma(a)} is…`,MC('tiny and positive',['tiny and negative','exactly 0']),`x → ${neg(a)}⁺: &nbsp;${xma(a)} → 0⁺`,'lr','right side'),
+    SS(`So ${neg(k)} ÷ (tiny positive) →`,MC(R,[Lf,'0']),`right limit = ${R}`,'lr','right limit'),
+    SS(`Left side: ${xma(a)} is tiny and negative. So ${neg(k)} ÷ (tiny negative) →`,MC(Lf,[R,'0']),`left limit = ${Lf}`,'lr','left limit'),
+    SS('Do the two sides agree?',MC('No: the limit does not exist',['Yes: the limit is ∞','Yes: the limit is 0']),'LHL ≠ RHL → no limit','lr','compare the sides')],
+   ans:'does not exist',rem:'Number ÷ 0: check each side. Different → no limit.'}}},
+ {id:'p11',n:'|x − a| / (x − a)',set:'A',ex:'lim x→2 |x − 2|/(x − 2)',mk:()=>{const a=nz(-4,4);
+  return{q:LIMH(neg(a),frc(`|${xma(a)}|`,xma(a))),at:neg(a),look:1,plug:`${frc('|0|','0')} = ${frc('0','0')}`,
+   ways:[W('Split into left and right sides',1,`|stuff| changes its formula when the stuff changes sign, exactly at x = ${neg(a)}.`,'lr'),W('Factor and cancel',0,'|…| is not a bracket you can cancel straight away.','fact'),W('Plug in',0,'It gives 0/0.','forms')],
+   steps:[SS(`Right side (x > ${neg(a)}): ${xma(a)} is positive, so |${xma(a)}| = ?`,MC(xma(a),[`−(${xma(a)})`,'0']),`x → ${neg(a)}⁺: &nbsp;${frc(xma(a),xma(a))} = 1`,'lr','right: |u| = u'),
+    SS('So the right limit is',NUM(1),'right limit = 1','lr','right limit'),
+    SS(`Left side (x < ${neg(a)}): |${xma(a)}| = −(${xma(a)}). The left limit is`,NUM(-1),`x → ${neg(a)}⁻: &nbsp;${frc(`−(${xma(a)})`,xma(a))} = −1`,'lr','left: |u| = −u'),
+    SS('Compare.',MC('−1 ≠ 1: the limit does not exist',['the limit is 0','the limit is 1']),'LHL ≠ RHL → no limit','lr','compare')],
+   ans:'does not exist',rem:'|x − a| near a: split into sides. |u| = u on the right, −u on the left.'}}},
+ {id:'p12',n:'Algebra of limits',set:'A',ex:'lim f = 3, lim g = 2: lim (2f − 3g)',mk:()=>{const p=nz(-5,6),q=nz(-5,6),t=ri(0,2),m=ri(2,4),n=ri(2,4),c=ri(1,9);
+  const tgt=[`(${m}f ${sg(-n)}g)`,`(f·g − ${c})`,'(f / g)'][t],v=[m*p-n*q,p*q-c,p/q][t];
+  const right=[`${m}·lim f − ${n}·lim g`,`lim f · lim g − ${c}`,'lim f ÷ lim g (allowed: lim g ≠ 0)'][t],wrong=[[`lim f · lim g`,`${m+n}·lim (f + g)`],[`lim f + lim g − ${c}`,`lim (f·g) is unknown`],['lim g ÷ lim f','not allowed: f / g has no rule']][t];
+  return{q:`${LIMH('a','f(x)')} = ${neg(p)}, &nbsp;${LIMH('a','g(x)')} = ${neg(q)}.<br>Find ${LIMH('a',tgt)}`,at:'a',look:null,
+   ways:[W('Use the limit rules (algebra of limits)',1,'Limits of sums, products and quotients can be built from the separate limits.','alg'),W('First find formulas for f and g',0,'Not needed. The rules work with the limits alone.','alg'),W('Plug in x = a',0,'We do not know f or g, only their limits.','forms')],
+   steps:[SS('Split it with the rules.',MC(right,wrong),`= ${right.replace(' (allowed: lim g ≠ 0)','')}`,'alg','split with the rules'),
+    SS('Swap in the limits and work it out.'+(t===2?' A fraction is fine.':''),NUM(v,t===2?frac(p,q):undefined),`= ${[`${m}·${pr(p)} − ${n}·${pr(q)}`,`${pr(p)}·${pr(q)} − ${c}`,`${neg(p)} ÷ ${pr(q)}`][t]} = ${neg(t===2?frac(p,q):v)}`,'alg','swap in')],
+   ans:neg(t===2?frac(p,q):String(v)),rem:'Know the limits of f and g? The rules let you combine them without the formulas.'}}}
+];
+PROBS.forEach(p=>{const i=p.mk();p.tools=[...new Set(i.ways.filter(w=>w.ok).map(w=>w.tool).concat(i.steps.map(s=>s.tool).filter(Boolean)))]});
+
+/* ---- solver engine ---- */
+let SV=null;
+const svNote=t=>noteOf(t);
+function svStart(pid){const pr0=PROBS.find(p=>p.id===pid),P=pr0.mk();SV={pid,P,ph:P.look==null?'ways':'look',i:0,lines:[],miss:0,help:0,tried:{},tool:null,ans:null};
+ L={mode:'solve',u:-1,cards:[],q:[],done:0,total:1,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};cur=null;open();svRender()}
+function svToolOpen(id,standalone){if(standalone){SV={standalone:1,tool:null};L={mode:'solve',u:-1,cards:[],q:[],done:0,total:1,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};cur=null;open()}
+ SV.tool={id,i:0,ph:'learn'};svRender()}
+function svProg(){const P=SV.P,tot=(P.look==null?0:1)+1+P.steps.length;let at=SV.ph==='look'?0:SV.ph==='ways'?(P.look==null?0:1):SV.ph==='step'?(P.look==null?1:2)+SV.i:tot;$('#prog').style.width=(at/tot*100)+'%'}
+const tChip=(id,pre)=>id&&TOOLS[id]?`<button class="tchip" data-t="${id}" style="--tc:${TOOLS[id].c}"><span>${pre||'Uses'}: <b>${TOOLS[id].n}</b></span><i>Learn / revise</i></button>`:'';
+const svPaper=(all)=>SV.lines.length?`<div class="paper${all?' full':''}">${SV.lines.map((r,j)=>`<div class="pl${!all&&j===SV.lines.length-1&&SV.fresh?' now':''}${all?' seq':''}" style="${all?'animation-delay:'+(j*.4)+'s':''}"><span class="pm">${r.m}</span><span class="pn">${r.n}</span></div>`).join('')}</div>`:'';
+const svPad=()=>`<div class="disp" id="sdisp" aria-live="polite"></div><div class="pad spad">${['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','',''].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'delete':k}">${k}</button>`:'<span></span>').join('')}</div>`;
+function svRender(){cancelAnimationFrame(PICRAF);hardReset(false);$('#combo').textContent='';$('#lbody').scrollTop=0;if(SV.tool)return tvRender();const P=SV.P;svProg();
+ if(SV.ph==='look'){$('#lbody').innerHTML=`<div class="kind">FIRST LOOK · PLUG IN</div><div class="probq">${P.q}</div><p class="svp">Before any trick, put x = ${P.at} in. What do you get?</p><div class="ch">${FORMS.map((f,i)=>`<button class="opt" data-f="${i}">${f}</button>`).join('')}</div><div class="svtools">${tChip('forms','Help')}</div>`;setFoot('','Tap an answer',null);return}
+ if(SV.ph==='ways'){$('#lbody').innerHTML=`<div class="kind">WAYS TO THINK</div><div class="probq">${P.q}</div><p class="svp">Which way would you try? Tap one to see if it works.</p><div class="ways">${P.ways.map((w,i)=>{const t=SV.tried[i];return `<div class="way${t?(w.ok?' ok':' no'):''}"><button class="opt wopt" data-w="${i}">${w.t}</button>${t?`<div class="wfb"><b>${w.ok?'This works.':'Not this time.'}</b> ${w.why}</div>`:''}<div class="wtool">${tChip(w.tool,'What is this')}</div></div>`}).join('')}</div>`;
+  const good=P.ways.some((w,i)=>w.ok&&SV.tried[i]);setFoot(good?'good':'',good?'Let’s solve it →':'Pick a way',good?()=>{SV.ph='step';SV.i=0;svRender()}:null);return}
+ if(SV.ph==='step'){const s=P.steps[SV.i],n=P.steps.length;SV.ans=null;
+  $('#lbody').innerHTML=`<div class="kind">STEP ${SV.i+1} OF ${n}</div><div class="recap">${P.q}</div>${svPaper(false)}<p class="svp">${s.say}</p>${s.ask.type==='mc'?`<div class="ch">${s.ask.ch.map((c,i)=>`<button class="opt" data-s="${i}">${c}</button>`).join('')}</div>`:svPad()}<div class="svtools">${tChip(s.tool)}</div>`;SV.fresh=0;
+  setFoot('',s.ask.type==='mc'?'Tap the next line':'Check',null);return}
+ if(SV.ph==='done'){const xp=SV.miss?4:6;if(!SV.paid){SV.paid=1;S.xp+=xp;S.dayXp+=xp;const t=today();if(S.last!==t){S.streak=S.last===yesterday()?S.streak+1:1;S.last=t}S.solve=S.solve||{done:{},tools:{}};S.solve.done[SV.pid]=(S.solve.done[SV.pid]||0)+1;save()}
+  $('#lbody').innerHTML=`<div class="kind">SOLVED</div><div class="svans">${P.q} <b>= ${P.ans}</b></div>${svPaper(true)}<div class="rem"><b>Remember</b>${P.rem}</div><div class="svtools">${PROBS.find(p=>p.id===SV.pid).tools.map(t=>tChip(t,'Used')).join('')}</div><p class="svstat">+${xp} XP · ${SV.miss?SV.miss+' slip'+(SV.miss>1?'s':'')+' on the way':'no slips'}${SV.help?' · '+SV.help+' shown':''}</p>`;
+  setFoot('good','Try a similar one →',()=>svStart(SV.pid),'<button class="flagbtn" id="svBack">Back to problems</button>');$('#svBack').onclick=()=>{close();showTab('vSolve')};if(!SV.miss)confetti()}}
+function svStepDone(shown){const s=SV.P.steps[SV.i];SV.lines.push({m:s.line,n:s.note||svNote(s.say)});SV.fresh=1;if(shown)SV.help++;
+ const last=SV.i===SV.P.steps.length-1;
+ setFoot('good',last?'See the answer →':'Next step →',()=>{if(last)SV.ph='done';else SV.i++;svRender()},`<h3>${shown?'Here it is.':pick(['Yes.','Right.','That’s the line.','Exactly.'])}</h3><div class="paper mini"><div class="pl now"><span class="pm">${s.line}</span></div></div>`)}
+function svWrong(why){SV.miss++;tone(false);const s=SV.P.steps[SV.i];setFoot('bad','Show me',()=>{if(s.ask.type==='mc')document.querySelectorAll('#lbody .opt').forEach((o,i)=>{o.classList.toggle('good',i===s.ask.ans);o.disabled=true});svStepDone(true)},`<h3>Not this one.</h3><p>${why||'Read the step again, then try another.'}${s.tool?' Stuck? Tap the tool below.':''}</p>`)}
+document.addEventListener('click',e=>{if(!L||L.mode!=='solve'||!SV||!e.target.closest('#lesson'))return;
+ const tc=e.target.closest('.tchip');if(tc&&!SV.tool){SV.tool={id:tc.dataset.t,i:0,ph:'learn'};svRender();return}
+ if(SV.tool)return tvClick(e);
+ const P=SV.P;
+ const f=e.target.closest('.opt[data-f]');if(f&&SV.ph==='look'&&!SV.lookDone){const i=+f.dataset.f,ok=i===P.look;SV.lookDone=1;document.querySelectorAll('.opt[data-f]').forEach((o,j)=>{o.classList.toggle('good',j===P.look);if(j===i&&!ok)o.classList.add('bad');o.disabled=true});tone(ok);if(!ok)SV.miss++;
+  setFoot(ok?'good':'bad','Ways to think →',()=>{SV.ph='ways';svRender()},`<h3>${ok?'Right':'Not quite'}: ${FORMS[P.look]}</h3><p>${P.plug}<br>${FORMWHY[P.look]}</p>`);return}
+ const w=e.target.closest('.wopt');if(w&&SV.ph==='ways'){const i=+w.dataset.w;if(!SV.tried[i]){SV.tried[i]=1;const ok=P.ways[i].ok;tone(ok);if(!ok)SV.miss++}svRender();return}
+ const o=e.target.closest('.opt[data-s]');if(o&&SV.ph==='step'&&!o.disabled&&!/good/.test($('#foot').className)){const s=P.steps[SV.i],i=+o.dataset.s;if(i===s.ask.ans){o.classList.add('good');document.querySelectorAll('#lbody .opt').forEach(x=>x.disabled=true);tone(true);svStepDone(false)}else{o.classList.add('bad');o.disabled=true;svWrong()}return}
+ const k=e.target.closest('.spad button');if(k&&SV.ph==='step'&&!/good/.test($('#foot').className))svKey(k.dataset.k)});
+function svKey(k){const d=$('#sdisp');if(!d)return;let v=d.textContent;if(k==='⌫')v=v.slice(0,-1);else if(v.length<9)v+=k;d.textContent=v;
+ if(SV.tool)return tvNumReady(v);
+ setFoot('','Check',v&&v!=='−'?svCheckNum:null)}
+function svCheckNum(){const s=SV.P.steps[SV.i],v=num($('#sdisp').textContent);if(Math.abs(v-s.ask.ans)<1e-6){tone(true);svStepDone(false)}else{svWrong(`You typed ${neg($('#sdisp').textContent)}.`);$('#sdisp').textContent=''}}
+addEventListener('keydown',e=>{if(!L||L.mode!=='solve'||!$('#sdisp'))return;if(/^[0-9./]$/.test(e.key))svKey(e.key);else if(e.key==='-')svKey('−');else if(e.key==='Backspace')svKey('⌫')});
+
+/* ---- tool viewer: learn → quick check → back to the problem ---- */
+function tvRender(){const tv=SV.tool,T0=TOOLS[tv.id];$('#prog').style.width='0%';
+ const back=SV.standalone?'':'<button class="flagbtn" id="tvBack">← Back to my problem</button>';
+ if(tv.ph==='learn'){const s=T0.learn[tv.i],last=tv.i===T0.learn.length-1;
+  $('#lbody').innerHTML=`<div class="kind" style="color:${T0.c}">${T0.kind.toUpperCase()} · LEARN / REVISE</div><div class="card pop walk tool" style="--tc:${T0.c}"><h2>${T0.n}</h2>${tv.i===0?`<div class="tstate">${T0.st}</div>`:''}<div id="tPic"></div><p class="say">${s.say}</p><div class="dots">${T0.learn.map((_,j)=>`<i class="${j===tv.i?'on':''}"></i>`).join('')}</div></div>`;
+  drawPic($('#tPic'),s.pic);
+  setFoot('',last?'Quick check →':'Next →',()=>{if(last){tv.ph='check';tv.ci=0;tv.qs=T0.check.map(g=>g());tv.ok=0}else tv.i++;svRender()},(tv.i?'<button class="flagbtn" id="tvPrev">← Back</button> ':'')+back);
+  const pv=$('#tvPrev');if(pv)pv.onclick=()=>{tv.i--;svRender()};const bk=$('#tvBack');if(bk)bk.onclick=()=>{SV.tool=null;svRender()};return}
+ if(tv.ph==='check'){const q=tv.qs[tv.ci];tv.done=0;
+  $('#lbody').innerHTML=`<div class="kind" style="color:${T0.c}">QUICK CHECK ${tv.ci+1} OF ${tv.qs.length} · ${T0.n.toUpperCase()}</div><p class="q pop">${q.q}</p>${q.type==='num'?svPad():`<div class="ch${q.type==='tf'?' tf':''}">${(q.type==='tf'?['True','False']:q.ch).map((c,i)=>`<button class="opt" data-c="${i}">${c}</button>`).join('')}</div>`}`;
+  setFoot('',q.type==='num'?'Check':'Tap an answer',null,back);const bk=$('#tvBack');if(bk)bk.onclick=()=>{SV.tool=null;svRender()};return}
+ const all=tv.ok===tv.qs.length;S.solve=S.solve||{done:{},tools:{}};S.solve.tools[tv.id]=Math.max(S.solve.tools[tv.id]||0,all?2:1);save();
+ const prob=PROBS.find(p=>p.tools.includes(tv.id));
+ $('#lbody').innerHTML=`<div class="done">${delta(all?'happy':'wow',96)}<h2>${all?'You have it.':'Almost there.'}</h2><p>${tv.ok} of ${tv.qs.length} right on <b>${T0.n}</b>.</p><div class="tstate">${T0.st}</div></div>`;
+ if(SV.standalone)setFoot('good',prob?'Practise a problem with it →':'Done',prob?()=>svStart(prob.id):close,'<button class="flagbtn" id="tvAgain">Read it again</button>');
+ else setFoot('good','Back to my problem →',()=>{SV.tool=null;svRender()},'<button class="flagbtn" id="tvAgain">Read it again</button>');
+ $('#tvAgain').onclick=()=>{tv.ph='learn';tv.i=0;svRender()}}
+function tvAnswer(ok,q){const tv=SV.tool;if(tv.done)return;tv.done=1;if(ok)tv.ok++;tone(ok);
+ setFoot(ok?'good':'bad',tv.ci===tv.qs.length-1?'Finish':'Next',()=>{tv.ci++;if(tv.ci>=tv.qs.length)tv.ph='end';svRender()},`<h3>${ok?'Right.':'Not quite.'}</h3><p>${q.why}</p>`)}
+function tvClick(e){const tv=SV.tool;if(tv.ph!=='check')return;const q=tv.qs[tv.ci];
+ const o=e.target.closest('.opt[data-c]');if(o&&!tv.done){const i=+o.dataset.c,ok=i===q.ans;document.querySelectorAll('.opt[data-c]').forEach((x,j)=>{x.classList.toggle('good',j===q.ans);if(j===i&&!ok)x.classList.add('bad');x.disabled=true});tvAnswer(ok,q);return}
+ const k=e.target.closest('.spad button');if(k&&!tv.done)svKey(k.dataset.k)}
+function tvNumReady(v){const tv=SV.tool,q=tv.qs[tv.ci];setFoot('','Check',v&&v!=='−'?()=>tvAnswer(Math.abs(num(v)-q.ans)<1e-6,q):null,SV.standalone?'':'<button class="flagbtn" id="tvBack">← Back to my problem</button>');const bk=$('#tvBack');if(bk)bk.onclick=()=>{SV.tool=null;svRender()}}
+
+/* ---- Solve tab ---- */
+function renderSolve(){const D=(S.solve&&S.solve.done)||{},TT=(S.solve&&S.solve.tools)||{};
+ $('#svList').innerHTML=PROBS.map((p,i)=>`<button class="svitem" data-p="${p.id}"><span class="svn">${i+1}</span><span class="svt"><b>${p.n}</b><small>${p.ex}</small></span>${D[p.id]?`<span class="svd">✓ ${D[p.id]}</span>`:'<span class="svd new">new</span>'}</button>`).join('');
+ $('#svTools').innerHTML=Object.entries(TOOLS).map(([id,t])=>`<button class="svtool" data-t="${id}" style="--tc:${t.c}"><small>${t.kind}</small><b>${t.n}</b>${TT[id]===2?'<i>✓ checked</i>':TT[id]?'<i>revise</i>':''}</button>`).join('')}
+function showTab(v){const b=document.querySelector(`#tabs button[data-v="${v}"]`);if(b)b.click()}
+
 const TRK={gra:{list:GRA,cp:'gc',name:'Graph School',head:'#0b4f3a',title:'Read graphs from zero',sub:'Start here if graphs feel hard. Pictures, one step at a time.',done:'Graph School cleared! Every graph in calculus will feel easier now.'},
  set:{list:SET,cp:'sc',name:'Sets & Numbers',head:'#3b2a7a',title:'Sets and numbers',sub:'The language maths is written in: sets, number families, intervals, distance.',done:'Sets & Numbers cleared! You can read the language limits are written in.'},
  fn:{list:FN,cp:'fc',name:'Functions',head:'#7a1f05',title:'Functions',sub:'Domain and range, one-one and onto, f(g(x)), inverses, |x| and [x]. BMTC131 Block 2.',done:'Functions cleared! You are ready for limits and continuity.'},
@@ -1692,9 +1971,9 @@ const ICON=['<path d="M6 30 34 10" stroke="#fff" stroke-width="5" stroke-linecap
 const LOCK='<svg viewBox="0 0 40 40"><rect x="9" y="18" width="22" height="16" rx="4" fill="#b8a690"/><path d="M14 18v-5a6 6 0 0 1 12 0v5" stroke="#b8a690" stroke-width="4" fill="none"/></svg>';
 function map(){const open=i=>i===0||S.crowns[i-1]>0;const next=S.crowns.findIndex((c,i)=>open(i)&&c===0);
  $('#map').innerHTML=basicsBlock()+gapsBlock()+trackBlock('gra')+U.map((u,i)=>{const pos=[50,30,62,38,66,50][i];const lk=!open(i);return `<div class="unit" style="--uc:${lk?'#b8a690':u.c}"><small>${u.t}</small><h2>${u.s}</h2><p>${u.d}</p></div>
- <div class="path" style="--uc:${u.c}"><button class="node${lk?' lock':''}" data-u="${i}" style="left:calc(${pos}% - 42px)" aria-label="${u.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40">'+ICON[i]+'</svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${S.crowns[i]>k?'on':''}"></i>`).join('')}</span></button></div>`+(i===0?trackBlock('set')+trackBlock('fn')+trackBlock('trg')+trackBlock('lab'):'')+(i===1?trackBlock('cd'):'')}).join('');
+ <div class="path" style="--uc:${u.c}"><button class="node${lk?' lock':''}" data-u="${i}" style="left:calc(${pos}% - 42px)" aria-label="${u.s}${lk?' (locked)':''}">${next===i?'<span class="start">START</span>':''}${lk?LOCK:'<svg viewBox="0 0 40 40">'+ICON[i]+'</svg>'}<span class="crowns">${[0,1,2].map(k=>`<i class="${S.crowns[i]>k?'on':''}"></i>`).join('')}</span></button></div>`+(i===0?trackBlock('set')+trackBlock('fn')+trackBlock('trg')+trackBlock('lab'):'')+(i===0?'<button class="solvebanner" id="goSolve"><b>Limit Solver</b><span>Real problems, step by step, with every theorem one tap away →</span></button>':'')+(i===1?trackBlock('cd'):'')}).join('');
  const done=S.crowns.filter(c=>c>0).length;$('#hi').textContent=done===0?'Tap the glowing stone to start. Five minutes is enough.':done===6?'All six units cleared! Earn more crowns or try the lightning round.':pick(['Keep going, one stone at a time.','Short and daily beats long and rare.','Next stone is waiting.'])}
-$('#map').addEventListener('click',e=>{const gb=e.target.closest('.gapbtn');if(gb){startTrack(gb.dataset.tr,+gb.dataset.i);return}const b=e.target.closest('.node');if(!b||b.classList.contains('lock'))return;b.dataset.boss?startBoss(b.dataset.boss):b.dataset.tr?startTrack(b.dataset.tr,+b.dataset.i):b.dataset.u==='b'?startBasics():startLesson(+b.dataset.u)});
+$('#map').addEventListener('click',e=>{if(e.target.closest('#goSolve')){showTab('vSolve');return}const gb=e.target.closest('.gapbtn');if(gb){startTrack(gb.dataset.tr,+gb.dataset.i);return}const b=e.target.closest('.node');if(!b||b.classList.contains('lock'))return;b.dataset.boss?startBoss(b.dataset.boss):b.dataset.tr?startTrack(b.dataset.tr,+b.dataset.i):b.dataset.u==='b'?startBasics():startLesson(+b.dataset.u)});
 function basicsBlock(){const need=basicsNeeded();if(!need.length)return'';return `<div class="unit" style="--uc:#5b6b8c"><small>Made for you</small><h2>Your Basics</h2><p>${need.slice(0,5).map(b=>B[b].n).join(' · ')}</p></div><div class="path" style="--uc:#5b6b8c"><button class="node" data-u="b" style="left:calc(50% - 42px)" aria-label="Your Basics level"><span class="start">FIX GAPS</span><svg viewBox="0 0 40 40"><rect x="6" y="22" width="12" height="10" rx="2" fill="#fff"/><rect x="22" y="22" width="12" height="10" rx="2" fill="#fff"/><rect x="14" y="9" width="12" height="10" rx="2" fill="#fff"/></svg></button></div>`}
 function renderReport(){const hard=Object.entries(S.hard).sort((a,b)=>b[1].n-a[1].n);const miss=Object.entries(S.miss).filter(([k,n])=>n>=2&&!S.hard[k]).sort((a,b)=>b[1]-a[1]);const need=basicsNeeded();
  let h='';if(!hard.length&&!miss.length)h='<p>Nothing yet. Tap <b>Hard</b> in any lesson when something feels tricky.</p>';
@@ -1873,11 +2152,12 @@ $('#newSheet').onclick=()=>{sheet();$('#sheet').classList.add('noans');$('#showA
 $('#showAns').onclick=()=>{const s=$('#sheet');s.classList.toggle('noans');$('#showAns').textContent=s.classList.contains('noans')?'Show answers':'Hide answers'};
 
 /* ---------- tabs, settings ---------- */
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-current',x===b));['vLearn','vPractice','vNotes'].forEach(v=>$('#'+v).classList.toggle('hide',v!==b.dataset.v));if(b.dataset.v==='vNotes')sheet();if(b.dataset.v==='vPractice'){$('#best').textContent=S.best?`Your best: ${S.best} right`:'';renderReport()}scrollTo(0,0)});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-current',x===b));['vLearn','vPractice','vSolve','vNotes'].forEach(v=>$('#'+v).classList.toggle('hide',v!==b.dataset.v));if(b.dataset.v==='vSolve')renderSolve();if(b.dataset.v==='vNotes')sheet();if(b.dataset.v==='vPractice'){$('#best').textContent=S.best?`Your best: ${S.best} right`:'';renderReport()}scrollTo(0,0)});
 $('#snd').textContent='Sound: '+(S.sound?'on':'off');$('#snd').onclick=()=>{S.sound=S.sound?0:1;save();$('#snd').textContent='Sound: '+(S.sound?'on':'off')};
 header();map();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-window.__U=U;window.__SET=SET;window.__FN=FN;window.__CD=CD;window.__TRG=TRG;window.__LAB=LAB;window.__GRA=GRA;window.__PICS=PICS;window.__KN=KN;window.__NEED=NEED;
+$('#svList').addEventListener('click',e=>{const b=e.target.closest('.svitem');if(b)svStart(b.dataset.p)});$('#svTools').addEventListener('click',e=>{const b=e.target.closest('.svtool');if(b)svToolOpen(b.dataset.t,1)});$('#svRand').onclick=()=>svStart(pick(PROBS).id);
+window.__U=U;window.__PROBS=PROBS;window.__TOOLS=TOOLS;window.__sv=()=>SV;window.__SET=SET;window.__FN=FN;window.__CD=CD;window.__TRG=TRG;window.__LAB=LAB;window.__GRA=GRA;window.__PICS=PICS;window.__KN=KN;window.__NEED=NEED;
 }
 </script>
 </body>
