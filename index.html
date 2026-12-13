@@ -362,9 +362,9 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .rem{margin-top:12px;padding:12px 14px;border-radius:14px;border:2px dashed var(--or);font-size:16px}.rem b{display:block;color:var(--or);font-size:13px;margin-bottom:2px}
 .svstat{text-align:center;color:var(--mute);font-size:14px;margin:12px 0 0}
 .paper.mini{margin-top:6px;padding-top:2px;padding-bottom:4px}.paper.mini .pl{min-height:36px}
-.pm{max-width:100%;overflow-x:auto}.paper .frc{white-space:nowrap}.paper.mini .pl{font-size:clamp(15px,4.4vw,19px)}.paper.mini .frc{font-size:.85em}
+.pm{max-width:100%;overflow-x:auto}.paper .frc{white-space:nowrap}.paper.mini .pl{font-size:clamp(15px,4.4vw,19px)}.paper.mini .frc{font-size:.85em}.paper.mini .pm{overflow-x:visible}
 .solvehead .how{margin:0 0 14px;padding-left:20px}.solvehead .how li{margin:6px 0}
-.svlist{display:grid;gap:8px}
+.svlist{display:grid;gap:8px}.svset{margin:10px 0 0;font-size:15px;color:var(--mute)}
 .svitem{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);min-height:56px}
 .svn{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#1f7fbf;color:#fff;font-weight:900}
 .svt{flex:1}.svt b{display:block}.svt small{color:var(--mute);font-size:13px}
@@ -1702,6 +1702,127 @@ const PROBS=[
 ];
 PROBS.forEach(p=>{const i=p.mk();p.tools=[...new Set(i.ways.filter(w=>w.ok).map(w=>w.tool).concat(i.steps.map(s=>s.tool).filter(Boolean)))]});
 
+
+/* ---------- Limit Solver Stage B: harder and exam-style problems ---------- */
+Object.assign(TOOLS,{
+ exl:{n:'Standard limit: (eˣ − 1)/x → 1',kind:'Theorem',c:'#c2571a',st:'lim<sub>x→0</sub> (eˣ − 1)/x = 1. So (e<sup>kx</sup> − 1)/x → k, and (aˣ − 1)/x → ln a.',
+  learn:[{say:'Near 0, eˣ is almost exactly 1 + x.',pic:{html:vtab([['x','eˣ − 1','(eˣ − 1)/x'],['0.1','0.10517','1.0517'],['0.01','0.010050','1.0050'],['0.001','0.0010005','1.0005']])}},
+   {say:'On the graph: the curve eˣ and the line 1 + x touch at x = 0. Its slope there is 1.',pic:G([-2,2,-1,4],{curves:[{f:x=>Math.exp(x),c:'#c2571a'},{f:x=>1+x,c:'#2f8fd8'}],dots:[[0,1,'#2b2118']]})},
+   {say:'So the standard limit:',pic:{html:bigm(`lim<sub>x→0</sub> ${frc('eˣ − 1','x')} = 1`)}},
+   {say:'With kx inside, match the bottom to the power.',pic:{html:bigm(`${frc('e<sup>3x</sup> − 1','x')} = 3 · ${frc('e<sup>3x</sup> − 1','3x')} → 3`)}},
+   {say:'Any base a: aˣ = e<sup>x ln a</sup>, so the answer is ln a.',pic:{html:bigm(`${frc('aˣ − 1','x')} → ln a`,'e.g. (2ˣ − 1)/x → ln 2')}}],
+  check:[()=>{const k=nz(-6,7);return{type:'num',q:`lim<sub>x→0</sub> (e<sup>${neg(k)}x</sup> − 1) / x`,ans:k,why:`Matches (e<sup>kx</sup> − 1)/x → k, with k = ${neg(k)}.`}},
+   ()=>{const a=pick([3,5,7,10]);return{type:'mc',q:`lim<sub>x→0</sub> (${a}ˣ − 1) / x = ?`,ch:[`ln ${a}`,`${a}`,'1'],ans:0,why:'(aˣ − 1)/x → ln a.'}}]},
+ lnl:{n:'Standard limit: ln(1 + x)/x → 1',kind:'Theorem',c:'#6d8a1f',st:'lim<sub>x→0</sub> ln(1 + x)/x = 1. So ln(1 + kx)/x → k.',
+  learn:[{say:'Near 0, ln(1 + x) is almost exactly x.',pic:{html:vtab([['x','ln(1 + x)','ratio'],['0.1','0.09531','0.9531'],['0.01','0.0099503','0.99503'],['0.001','0.00099950','0.99950']])}},
+   {say:'ln is the mirror of eˣ, so it touches the line y = x at 0.',pic:G([-0.9,3,-2,2],{curves:[{f:x=>Math.log(1+x),c:'#6d8a1f'},{f:x=>x,c:'#2f8fd8'}],dots:[[0,0,'#2b2118']]})},
+   {say:'The standard limit:',pic:{html:bigm(`lim<sub>x→0</sub> ${frc('ln(1 + x)','x')} = 1`)}},
+   {say:'With kx inside, match the bottom.',pic:{html:bigm(`${frc('ln(1 + 4x)','x')} = 4 · ${frc('ln(1 + 4x)','4x')} → 4`)}}],
+  check:[()=>{const k=ri(2,9);return{type:'num',q:`lim<sub>x→0</sub> ln(1 + ${k}x) / x`,ans:k,why:`${k} · ln(1 + ${k}x)/(${k}x) → ${k}.`}},
+   ()=>({type:'tf',q:'ln(1 + x)/x → 1 as x → ∞.',ans:1,why:'It works as x → 0. As x → ∞ it goes to 0.'})]},
+ elim:{n:'The e-limit: (1 + x)<sup>1/x</sup> → e',kind:'Theorem',c:'#9b2c6f',st:'lim<sub>x→0</sub> (1 + x)<sup>1/x</sup> = e ≈ 2.718. Also (1 + k/x)<sup>x</sup> → e<sup>k</sup> as x → ∞.',
+  learn:[{say:'Base close to 1, power huge. Who wins? Neither: it settles at e.',pic:{html:vtab([['x','(1 + x)^(1/x)'],['0.1','2.5937'],['0.01','2.7048'],['0.001','2.7169'],['→ 0','e = 2.71828…']])}},
+   {say:'So 1<sup>∞</sup> is <b>not</b> 1. It is indeterminate, like 0/0.',pic:{html:bigm('1<sup>∞</sup> → use the e-limit')}},
+   {say:'Make the power the flip of what is added to 1.',pic:{html:bigm('(1 + 3x)<sup>1/x</sup> = [(1 + 3x)<sup>1/(3x)</sup>]<sup>3</sup> → e³')}},
+   {say:'Towards infinity: same idea. (Think compound interest.)',pic:{html:bigm('(1 + 2/x)<sup>x</sup> = [(1 + 2/x)<sup>x/2</sup>]² → e²')}}],
+  check:[()=>{const k=ri(2,5);const ch=[`e<sup>${k}</sup>`,'1',`e<sup>1/${k}</sup>`];return{type:'mc',q:`lim<sub>x→0</sub> (1 + ${k}x)<sup>1/x</sup> = ?`,ch,ans:0,why:`[(1 + ${k}x)<sup>1/(${k}x)</sup>]<sup>${k}</sup> → e<sup>${k}</sup>.`}},
+   ()=>({type:'tf',q:'If the base → 1 and the power → ∞, the limit is 1.',ans:1,why:'1<sup>∞</sup> is indeterminate. (1 + x)<sup>1/x</sup> → e, not 1.'})]},
+ cosl:{n:'Standard limit: (1 − cos x)/x² → ½',kind:'Theorem',c:'#1f6f8b',st:'1 − cos x = 2 sin²(x/2). So (1 − cos x)/x² → 1/2, and (1 − cos kx)/x² → k²/2.',
+  learn:[{say:'Double-angle rule, read backwards.',pic:{html:bigm('1 − cos x = 2 sin²(x/2)')}},
+   {say:'Divide by x² and build sin u / u.',pic:{html:bigm(`${frc('2 sin²(x/2)','x²')} = 2 · (${frc('sin(x/2)','x/2')})² · ${frc('1','4')}`)}},
+   {say:'The bracket → 1, so the answer is 2 · ¼.',pic:{html:bigm('→ 2 · 1 · ¼ = ½')}},
+   {say:'With cos kx: the same, times k².',pic:{html:bigm(`${frc('1 − cos kx','x²')} → ${frc('k²','2')}`,'e.g. (1 − cos 4x)/x² → 8')}}],
+  check:[()=>{const k=ri(2,6);return{type:'num',q:`lim<sub>x→0</sub> (1 − cos ${k}x) / x²<br><small style="font-size:15px;color:var(--mute)">fractions are fine</small>`,ans:k*k/2,disp:frac(k*k,2),why:`${k}²/2 = ${frac(k*k,2)}.`}},
+   ()=>{const R='2 sin²(3x)';const ch=shuf([R,'sin²(6x)','2 cos²(3x)']);return{type:'mc',q:'1 − cos 6x = ?',ch,ans:ch.indexOf(R),why:'1 − cos 2θ = 2 sin²θ, with θ = 3x.'}}]},
+ gif:{n:'Greatest integer [x]',kind:'Function',c:'#4f5d75',st:'[x] = the biggest whole number ≤ x. It jumps at every whole number: there the left and right limits differ.',
+  learn:[{say:'[x] rounds <b>down</b> to a whole number.',pic:{html:vtab([['x','[x]'],['2.7','2'],['2','2'],['−1.3','−2'],['−1','−1']])}},
+   {say:'Its graph is a staircase: filled dot on the left of each step, open at the right end.',pic:G([-2,3,-3,3],{curves:[{f:x=>(x-Math.floor(x))>.985?NaN:Math.floor(x),c:'#4f5d75'}],dots:[[-2,-2,'#4f5d75'],[-1,-1,'#4f5d75'],[0,0,'#4f5d75'],[1,1,'#4f5d75'],[2,2,'#4f5d75']],holes:[[-1,-2,'#4f5d75'],[0,-1,'#4f5d75'],[1,0,'#4f5d75'],[2,1,'#4f5d75']]})},
+   {say:'At a whole number n: from the left the step is n − 1, from the right it is n.',pic:{html:bigm('x → n⁻: [x] = n − 1 &nbsp; x → n⁺: [x] = n')}},
+   {say:'So no limit at whole numbers. Between them, [x] is flat and the limit exists.',pic:{html:bigm('lim<sub>x→2.5</sub> [x] = 2')}}],
+  check:[()=>{const v=pick([-2.4,-0.5,1.7,3.2,-3.9]);return{type:'num',q:`[${neg(String(v))}] = ?`,ans:Math.floor(v),why:`Round down: ${neg(Math.floor(v))}.`}},
+   ()=>{const n=ri(-2,5);return{type:'num',q:`lim<sub>x→${neg(n)}⁻</sub> [x]`,ans:n-1,why:`Just left of ${neg(n)}, [x] = ${neg(n-1)}.`}}]}
+});
+TOOLS.sinx.learn.push({say:'Partner limits: tan x / x → 1, and x / sin x → 1 too.',pic:{html:bigm(`${frc('tan x','x')} = ${frc('sin x','x')} · ${frc('1','cos x')} → 1 · 1`)}});
+
+const sup=v=>`<sup>${v}</sup>`;
+const LOOK1=['a number','0/0','1<sup>∞</sup>','∞/∞'];
+PROBS.push(
+ {id:'p13',n:'Squeeze: x² sin(1/x)',set:'B',ex:'lim x→0 x² sin(1/x)',mk:()=>{const c=ri(1,5),fn=pick(['sin','cos']),k=ri(1,4),C=c===1?'':c,inn=`${fn}(${k===1?'':k}/x)`.replace('(/','(1/');
+  return{q:LIMH('0',`${C}x² ${inn}`),at:'0',look:2,lookCh:['a number','0/0',`${fn}(${k}/0): no value`,'∞/∞'],plug:`${k}/0 is not a number, so ${fn}(${k}/0) has no value.`,lookWhy:`And ${inn} keeps wobbling between −1 and 1 forever. We trap it instead.`,
+   ways:[W('Sandwich (squeeze) theorem',1,`${inn} is stuck between −1 and 1, and ${C}x² → 0 squashes it.`,'squeeze'),W('Standard limit sin u / u → 1',0,'That needs the inside → 0. Here 1/x → ∞.','sinx'),W('Plug in x = 0',0,`${inn} has no value at 0.`,'forms')],
+   steps:[SS(`Bound the wobbly part. For every x ≠ 0:`,MC(`−1 ≤ ${inn} ≤ 1`,[`0 ≤ ${inn} ≤ 1`,`−x ≤ ${inn} ≤ x`]),`−1 ≤ ${inn} ≤ 1`,'squeeze','bound it'),
+    SS(`Multiply all three by ${C}x² (it is ≥ 0, so the signs stay).`,MC(`−${C}x² ≤ ${C}x² ${inn} ≤ ${C}x²`,[`${C}x² ≤ ${C}x² ${inn} ≤ −${C}x²`,`−1 ≤ ${C}x² ${inn} ≤ 1`]),`−${C}x² ≤ ${C}x² ${inn} ≤ ${C}x²`,'squeeze','× '+C+'x² ≥ 0'),
+    SS(`As x → 0, the two outside pieces −${C}x² and ${C}x² both →`,NUM(0),'outside: both → 0','poly','both outsides → 0'),
+    SS('So by the sandwich theorem, the middle →',NUM(0),'⇒ middle → 0','squeeze','sandwich theorem')],
+   ans:'0',rem:'(→ 0) × (stuck between −1 and 1) → 0. Show it with the sandwich theorem.'}}},
+ {id:'p14',n:'(e^ax − 1)/(bx)',set:'B',ex:'lim x→0 (e³ˣ − 1)/(2x)',mk:()=>{const a=ri(2,9);let b=ri(2,9);while(b===a)b=ri(2,9);const E=`e${sup(a+'x')}`,S=frc(`${E} − 1`,`${a}x`);
+  return{q:LIMH('0',frc(`${E} − 1`,`${b}x`)),at:'0',look:1,plug:`${frc('e⁰ − 1','0')} = ${frc('1 − 1','0')} = ${frc('0','0')}`,
+   ways:[W('Standard limit (eᵘ − 1)/u → 1',1,'The top is e to something, minus 1. Match the bottom to that something.','exl'),W('Factor and cancel',0,'eˣ cannot be factored like a polynomial.','fact'),W('Divide by the highest power',0,'That is for x → ∞.','inf')],
+   steps:[SS(`Make the bottom match the power ${a}x: multiply and divide by ${a}.`,MC(`${frac(a,b)} · ${S}`,[`${frac(b,a)} · ${S}`,`${a*b} · ${S}`]),`= ${frac(a,b)} · ${S}`,'exl','match the power'),
+    SS(`As x → 0, ${a}x → 0. So ${S} →`,MC('1',['0','e']),`→ ${frac(a,b)} · 1`,'exl','(eᵘ − 1)/u → 1'),
+    SS('Answer (a fraction is fine):',NUM(a/b,frac(a,b)),`= ${frac(a,b)}`,null,'done')],
+   ans:frac(a,b),rem:'(e^(stuff) − 1)/(same stuff) → 1. Make the bottom match.'}}},
+ {id:'p15',n:'ln(1 + ax)/(bx)',set:'B',ex:'lim x→0 ln(1 + 4x)/(3x)',mk:()=>{const a=ri(2,9);let b=ri(2,9);while(b===a)b=ri(2,9);const S=frc(`ln(1 + ${a}x)`,`${a}x`);
+  return{q:LIMH('0',frc(`ln(1 + ${a}x)`,`${b}x`)),at:'0',look:1,plug:`${frc('ln 1','0')} = ${frc('0','0')}`,
+   ways:[W('Standard limit ln(1 + u)/u → 1',1,`The inside of ln is 1 + ${a}x. Match the bottom to ${a}x.`,'lnl'),W('Plug in x = 0',0,'It gives 0/0.','forms'),W('Factor and cancel',0,'ln cannot be factored like a polynomial.','fact')],
+   steps:[SS(`Make the bottom match ${a}x.`,MC(`${frac(a,b)} · ${S}`,[`${frac(b,a)} · ${S}`,`${a*b} · ${S}`]),`= ${frac(a,b)} · ${S}`,'lnl','match the inside'),
+    SS(`${S} → ?`,MC('1',['0','ln '+a]),`→ ${frac(a,b)} · 1`,'lnl','ln(1 + u)/u → 1'),
+    SS('Answer (a fraction is fine):',NUM(a/b,frac(a,b)),`= ${frac(a,b)}`,null,'done')],
+   ans:frac(a,b),rem:'ln(1 + stuff)/(same stuff) → 1.'}}},
+ {id:'p16',n:'(aˣ − bˣ)/x',set:'B',ex:'lim x→0 (5ˣ − 3ˣ)/x',mk:()=>{const [a,b]=shuf([2,3,5,7]);const A=frc(`${a}ˣ − 1`,'x'),B=frc(`${b}ˣ − 1`,'x');
+  return{q:LIMH('0',frc(`${a}ˣ − ${b}ˣ`,'x')),at:'0',look:1,plug:`${frc('1 − 1','0')} = ${frc('0','0')}`,
+   ways:[W('Subtract and add 1, then use (aˣ − 1)/x → ln a',1,'Splitting gives two standard limits.','exl'),W('Factor out x',0,'There is no x to take out of the top.','fact'),W('Plug in x = 0',0,'0/0.','forms')],
+   steps:[SS('Write the top as (aˣ − 1) − (bˣ − 1), then split.',MC(`${A} − ${B}`,[`${A} + ${B}`,frc(`${neg(a-b)}ˣ`,'x')]),`= ${A} − ${B}`,'alg','− 1 + 1, then split'),
+    SS('Each piece is a standard limit.',MC(`ln ${a} − ln ${b}`,[`${a} − ${b}`,`ln ${a} + ln ${b}`]),`→ ln ${a} − ln ${b}`,'exl','(aˣ − 1)/x → ln a'),
+    SS('Log rule: ln p − ln q = ln(p/q).',MC(`ln(${a}/${b})`,[`ln(${a*b})`,`ln ${a} / ln ${b}`]),`= ln(${a}/${b})`,null,'log rule')],
+   ans:`ln(${a}/${b})`,rem:'Subtract and add 1 to split into standard limits.'}}},
+ {id:'p17',n:'1^∞: the e-limit',set:'B',ex:'lim x→0 (1 + 2x)^(1/x)',mk:()=>{if(Math.random()<.5){const a=nz(-4,4);let b=ri(1,4);while(b===Math.abs(a))b=ri(1,4);const base=`(1 ${sg(a)}x)`,pw=b===1?'1/x':`1/(${b}x)`;
+   return{q:LIMH('0',`${base}${sup(pw)}`),at:'0',look:2,lookCh:LOOK1,plug:'Base → 1, power → ∞: the form 1<sup>∞</sup>.',lookWhy:'1<sup>∞</sup> is NOT 1. It is indeterminate: use (1 + u)<sup>1/u</sup> → e.',
+    ways:[W('Use the e-limit (1 + u)^(1/u) → e',1,`Base 1 + something, power huge: exactly the e-limit shape.`,'elim'),W('Plug in: 1 to any power is 1',0,'The power is not fixed: it → ∞. 1<sup>∞</sup> can be anything.','forms'),W('Factor and cancel',0,'Nothing to cancel.','fact')],
+    steps:[SS(`Make the power the flip of ${neg(a)}x.`,MC(`[${base}${sup(`1/(${neg(a)}x)`)}]${sup(frac(a,b))}`,[`[${base}${sup(`1/(${neg(a)}x)`)}]${sup(frac(b,a))}`,`[${base}${sup(`1/(${neg(a)}x)`)}]${sup(neg(a+b))}`]),`= [${base}${sup(`1/(${neg(a)}x)`)}]${sup(frac(a,b))}`,'elim','flip the power'),
+     SS('The inside bracket →',MC('e',['1','0']),`→ e${sup(frac(a,b))}`,'elim','(1 + u)^(1/u) → e'),
+     SS('So the answer is',MC(`e${sup(frac(a,b))}`,['1',`e${sup(frac(b,a))}`]),`= e${sup(frac(a,b))}`,null,'done')],
+    ans:`e${sup(frac(a,b))}`,rem:'1^∞ → rewrite as [(1 + u)^(1/u)]^(power) → e^(power).'}}
+  const a=nz(-3,3),b=ri(1,3),base=`(1 ${sg(a)}/x)`,pw=b===1?'x':`${b}x`,f=`x/${neg(a)}`;
+  return{q:LIMH('∞',`${base}${sup(pw)}`),at:'∞',look:2,lookCh:LOOK1,plug:`Base → 1 (since ${neg(a)}/x → 0), power → ∞: 1<sup>∞</sup>.`,lookWhy:'1<sup>∞</sup> is indeterminate: use the e-limit.',
+   ways:[W('Use the e-limit (1 + k/x)^x → e^k',1,'Base 1 + small, power huge.','elim'),W('Plug in: 1 to any power is 1',0,'The power → ∞; 1<sup>∞</sup> can be anything.','forms'),W('Divide by the highest power',0,'That is for fractions, not powers.','inf')],
+   steps:[SS(`Make the power the flip of ${neg(a)}/x, that is ${f}.`,MC(`[${base}${sup(f)}]${sup(neg(a*b))}`,[`[${base}${sup(f)}]${sup(frac(b,a))}`,`[${base}${sup(f)}]${sup(neg(a+b))}`]),`= [${base}${sup(f)}]${sup(neg(a*b))}`,'elim','flip the power'),
+    SS('The inside bracket →',MC('e',['1','∞']),`→ e${sup(neg(a*b))}`,'elim','e-limit'),
+    SS('So the answer is',MC(`e${sup(neg(a*b))}`,['1','∞']),`= e${sup(neg(a*b))}`,null,'done')],
+   ans:`e${sup(neg(a*b))}`,rem:'(1 + k/x)^(bx) → e^(kb) as x → ∞.'}}},
+ {id:'p18',n:'(1 − cos ax)/x²',set:'B',ex:'lim x→0 (1 − cos 4x)/x²',mk:()=>{const a=ri(2,8),S=frc(`sin(${a}x/2)`,`${a}x/2`);
+  return{q:LIMH('0',frc(`1 − cos ${a}x`,'x²')),at:'0',look:1,plug:`${frc('1 − cos 0','0')} = ${frc('1 − 1','0')} = ${frc('0','0')}`,
+   ways:[W('Half-angle rule, then sin u / u → 1',1,'1 − cos turns into sin², and sin u / u is standard.','cosl'),W('Factor and cancel',0,'cos cannot be factored like a polynomial.','fact'),W('Use sin x / x straight away',0,'There is no sin yet. Change 1 − cos first.','sinx')],
+   steps:[SS('Use 1 − cos 2θ = 2 sin²θ, with 2θ = '+a+'x.',MC(`2 sin²(${a}x/2)`,[`sin²(${a}x)`,`2 cos²(${a}x/2)`]),`= ${frc(`2 sin²(${a}x/2)`,'x²')}`,'cosl','1 − cos 2θ = 2 sin²θ'),
+    SS(`Build sin u / u with u = ${a}x/2.`,MC(`2 · (${S})² · (${a}/2)²`,[`2 · (${S})² · (2/${a})²`,`2 · (${S})² · ${a}/2`]),`= 2 · (${S})² · (${a}/2)²`,'sinx','build sin u / u'),
+    SS('Bracket → 1. Work it out (a fraction is fine).',NUM(a*a/2,frac(a*a,2)),`→ 2 · 1 · ${a*a}/4 = ${frac(a*a,2)}`,null,'2 · a²/4')],
+   ans:frac(a*a,2),rem:'1 − cos(kx) over x² → k²/2. Use the half-angle rule.'}}},
+ {id:'p19',n:'Greatest integer [x]',set:'B',ex:'lim x→2 [x]',mk:()=>{const n=ri(-3,4),t=Math.random()<.5,F=t?'(x − [x])':'[x]',R=t?0:n,Lf=t?1:n-1;
+  const st=[SS(`Right side: x a little more than ${neg(n)} (like ${neg(n)} + 0.01). Then [x] =`,NUM(n),`x → ${neg(n)}⁺: [x] = ${neg(n)}`,'gif','right: [x] = n')];
+  if(t)st.push(SS(`So the right limit of x − [x] is`,NUM(0),`right limit = ${neg(n)} − ${pr(n)} = 0`,null,'right limit'));
+  st.push(SS(`Left side: x a little less than ${neg(n)} (like ${neg(n)} − 0.01). Then [x] =`,NUM(n-1),`x → ${neg(n)}⁻: [x] = ${neg(n-1)}`,'gif','left: [x] = n − 1'));
+  if(t)st.push(SS(`So the left limit of x − [x] is`,NUM(1),`left limit = ${neg(n)} − ${pr(n-1)} = 1`,null,'left limit'));
+  st.push(SS('Compare the two sides.',MC(`${neg(Lf)} ≠ ${neg(R)}: the limit does not exist`,[`the limit is ${neg(R)}`,`the limit is ${neg(Lf)}`]),'LHL ≠ RHL → no limit','lr','compare'));
+  return{q:LIMH(neg(n),F),at:neg(n),look:1,lookCh:['a number, so that is the limit','a number, but [x] jumps here: check sides','0/0'],plug:`At x = ${neg(n)} the value is ${neg(R)}.`,lookWhy:`But ${neg(n)} is a whole number, where [x] jumps. The value is not the limit there.`,
+   ways:[W('Check the left and right limits',1,'[x] changes step at every whole number.','gif'),W('Plug in',0,'The value at the point is not the limit when the graph jumps there.','forms'),W('Factor and cancel',0,'Nothing to cancel.','fact')],
+   steps:st,ans:'does not exist',rem:'[x] at a whole number n: left gives n − 1, right gives n.'}}},
+ {id:'p20',n:'(e^ax − e^bx)/x',set:'B',ex:'lim x→0 (e³ˣ − e⁻²ˣ)/x',mk:()=>{const P0=[-4,-3,-2,2,3,4,5],[a,b]=shuf(P0);const A=frc(`e${sup(neg(a)+'x')} − 1`,'x'),B=frc(`e${sup(neg(b)+'x')} − 1`,'x');
+  return{q:LIMH('0',frc(`e${sup(neg(a)+'x')} − e${sup(neg(b)+'x')}`,'x')),at:'0',look:1,plug:`${frc('1 − 1','0')} = ${frc('0','0')}`,
+   ways:[W('Subtract and add 1, then (e^(kx) − 1)/x → k',1,'Splitting gives two standard limits.','exl'),W('Factor and cancel',0,'Exponentials do not factor like polynomials.','fact'),W('Plug in',0,'0/0.','forms')],
+   steps:[SS('Write the top as (e^(ax) − 1) − (e^(bx) − 1), then split.',MC(`${A} − ${B}`,[`${A} + ${B}`,`${A} · ${B}`]),`= ${A} − ${B}`,'alg','− 1 + 1, then split'),
+    SS('(e^(kx) − 1)/x → k. So this →',MC(`${neg(a)} − ${pr(b)}`,[`${neg(a)} + ${pr(b)}`,'1 − 1']),`→ ${neg(a)} − ${pr(b)}`,'exl','(e^(kx) − 1)/x → k'),
+    SS('Work it out.',NUM(a-b),`= ${neg(a-b)}`,null,'done')],
+   ans:neg(a-b),rem:'Exponentials minus each other: subtract and add 1, split.'}}},
+ {id:'p21',n:'tan(ax)/sin(bx)',set:'B',ex:'lim x→0 tan 3x / sin 5x',mk:()=>{const a=ri(2,9);let b=ri(2,9);while(b===a)b=ri(2,9);
+  return{q:LIMH('0',frc(`tan ${a}x`,`sin ${b}x`)),at:'0',look:1,plug:`${frc('tan 0','sin 0')} = ${frc('0','0')}`,
+   ways:[W('Turn it into standard pieces: tan u / u and u / sin u',1,'Both → 1. Then only the ratio of the angles is left.','sinx'),W('Cancel the x',0,'You cannot cancel x out of tan and sin.','fact'),W('Plug in',0,'0/0.','forms')],
+   steps:[SS('Rewrite with three pieces.',MC(`${frc(`tan ${a}x`,`${a}x`)} · ${frc(`${b}x`,`sin ${b}x`)} · ${frc(`${a}x`,`${b}x`)}`,[`${frc(`tan ${a}x`,`${a}x`)} · ${frc(`${b}x`,`sin ${b}x`)} · ${frc(`${b}x`,`${a}x`)}`,`${frc(`tan ${a}x`,`${b}x`)} · ${frc(`${a}x`,`sin ${b}x`)} · ${a*b}`]),`= ${frc(`tan ${a}x`,`${a}x`)} · ${frc(`${b}x`,`sin ${b}x`)} · ${frc(a,b)}`,'sinx','standard pieces'),
+    SS('What do the first two pieces do?',MC('both → 1',['both → 0',`→ ${a} and ${b}`]),`→ 1 · 1 · ${frc(a,b)}`,'sinx','tan u / u → 1, u / sin u → 1'),
+    SS('Answer (a fraction is fine):',NUM(a/b,frac(a,b)),`= ${frac(a,b)}`,null,'done')],
+   ans:frac(a,b),rem:'tan(ax)/sin(bx) → a/b. Same for sin/sin, tan/tan.'}}}
+);
+PROBS.forEach(p=>{if(!p.tools){const i=p.mk();p.tools=[...new Set(i.ways.filter(w=>w.ok).map(w=>w.tool).concat(i.steps.map(s=>s.tool).filter(Boolean)))]}});
+
 /* ---- solver engine ---- */
 let SV=null;
 const svNote=t=>noteOf(t);
@@ -1714,7 +1835,7 @@ const tChip=(id,pre)=>id&&TOOLS[id]?`<button class="tchip" data-t="${id}" style=
 const svPaper=(all)=>SV.lines.length?`<div class="paper${all?' full':''}">${SV.lines.map((r,j)=>`<div class="pl${!all&&j===SV.lines.length-1&&SV.fresh?' now':''}${all?' seq':''}" style="${all?'animation-delay:'+(j*.4)+'s':''}"><span class="pm">${r.m}</span><span class="pn">${r.n}</span></div>`).join('')}</div>`:'';
 const svPad=()=>`<div class="disp" id="sdisp" aria-live="polite"></div><div class="pad spad">${['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','',''].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'delete':k}">${k}</button>`:'<span></span>').join('')}</div>`;
 function svRender(){cancelAnimationFrame(PICRAF);hardReset(false);$('#combo').textContent='';$('#lbody').scrollTop=0;if(SV.tool)return tvRender();const P=SV.P;svProg();
- if(SV.ph==='look'){$('#lbody').innerHTML=`<div class="kind">FIRST LOOK · PLUG IN</div><div class="probq">${P.q}</div><p class="svp">Before any trick, put x = ${P.at} in. What do you get?</p><div class="ch">${FORMS.map((f,i)=>`<button class="opt" data-f="${i}">${f}</button>`).join('')}</div><div class="svtools">${tChip('forms','Help')}</div>`;setFoot('','Tap an answer',null);return}
+ if(SV.ph==='look'){$('#lbody').innerHTML=`<div class="kind">FIRST LOOK · PLUG IN</div><div class="probq">${P.q}</div><p class="svp">${P.at==='∞'?'Before any trick, let x grow without end. What form do you get?':`Before any trick, put x = ${P.at} in. What do you get?`}</p><div class="ch">${(P.lookCh||FORMS).map((f,i)=>`<button class="opt" data-f="${i}">${f}</button>`).join('')}</div><div class="svtools">${tChip('forms','Help')}</div>`;setFoot('','Tap an answer',null);return}
  if(SV.ph==='ways'){$('#lbody').innerHTML=`<div class="kind">WAYS TO THINK</div><div class="probq">${P.q}</div><p class="svp">Which way would you try? Tap one to see if it works.</p><div class="ways">${P.ways.map((w,i)=>{const t=SV.tried[i];return `<div class="way${t?(w.ok?' ok':' no'):''}"><button class="opt wopt" data-w="${i}">${w.t}</button>${t?`<div class="wfb"><b>${w.ok?'This works.':'Not this time.'}</b> ${w.why}</div>`:''}<div class="wtool">${tChip(w.tool,'What is this')}</div></div>`}).join('')}</div>`;
   const good=P.ways.some((w,i)=>w.ok&&SV.tried[i]);setFoot(good?'good':'',good?'Let’s solve it →':'Pick a way',good?()=>{SV.ph='step';SV.i=0;svRender()}:null);return}
  if(SV.ph==='step'){const s=P.steps[SV.i],n=P.steps.length;SV.ans=null;
@@ -1732,7 +1853,7 @@ document.addEventListener('click',e=>{if(!L||L.mode!=='solve'||!SV||!e.target.cl
  if(SV.tool)return tvClick(e);
  const P=SV.P;
  const f=e.target.closest('.opt[data-f]');if(f&&SV.ph==='look'&&!SV.lookDone){const i=+f.dataset.f,ok=i===P.look;SV.lookDone=1;document.querySelectorAll('.opt[data-f]').forEach((o,j)=>{o.classList.toggle('good',j===P.look);if(j===i&&!ok)o.classList.add('bad');o.disabled=true});tone(ok);if(!ok)SV.miss++;
-  setFoot(ok?'good':'bad','Ways to think →',()=>{SV.ph='ways';svRender()},`<h3>${ok?'Right':'Not quite'}: ${FORMS[P.look]}</h3><p>${P.plug}<br>${FORMWHY[P.look]}</p>`);return}
+  setFoot(ok?'good':'bad','Ways to think →',()=>{SV.ph='ways';svRender()},`<h3>${ok?'Right':'Not quite'}: ${(P.lookCh||FORMS)[P.look]}</h3><p>${P.plug}<br>${P.lookWhy||FORMWHY[P.look]}</p>`);return}
  const w=e.target.closest('.wopt');if(w&&SV.ph==='ways'){const i=+w.dataset.w;if(!SV.tried[i]){SV.tried[i]=1;const ok=P.ways[i].ok;tone(ok);if(!ok)SV.miss++}svRender();return}
  const o=e.target.closest('.opt[data-s]');if(o&&SV.ph==='step'&&!o.disabled&&!/good/.test($('#foot').className)){const s=P.steps[SV.i],i=+o.dataset.s;if(i===s.ask.ans){o.classList.add('good');document.querySelectorAll('#lbody .opt').forEach(x=>x.disabled=true);tone(true);svStepDone(false)}else{o.classList.add('bad');o.disabled=true;svWrong()}return}
  const k=e.target.closest('.spad button');if(k&&SV.ph==='step'&&!/good/.test($('#foot').className))svKey(k.dataset.k)});
@@ -1768,7 +1889,8 @@ function tvNumReady(v){const tv=SV.tool,q=tv.qs[tv.ci];setFoot('','Check',v&&v!=
 
 /* ---- Solve tab ---- */
 function renderSolve(){const D=(S.solve&&S.solve.done)||{},TT=(S.solve&&S.solve.tools)||{};
- $('#svList').innerHTML=PROBS.map((p,i)=>`<button class="svitem" data-p="${p.id}"><span class="svn">${i+1}</span><span class="svt"><b>${p.n}</b><small>${p.ex}</small></span>${D[p.id]?`<span class="svd">✓ ${D[p.id]}</span>`:'<span class="svd new">new</span>'}</button>`).join('');
+ const SETN={A:'Set A · Core methods',B:'Set B · Harder, exam style'};let lastSet='';
+ $('#svList').innerHTML=PROBS.map((p,i)=>(p.set!==lastSet?`<h3 class="svset">${SETN[lastSet=p.set]}</h3>`:'')+`<button class="svitem" data-p="${p.id}"><span class="svn">${i+1}</span><span class="svt"><b>${p.n}</b><small>${p.ex}</small></span>${D[p.id]?`<span class="svd">✓ ${D[p.id]}</span>`:'<span class="svd new">new</span>'}</button>`).join('');
  $('#svTools').innerHTML=Object.entries(TOOLS).map(([id,t])=>`<button class="svtool" data-t="${id}" style="--tc:${t.c}"><small>${t.kind}</small><b>${t.n}</b>${TT[id]===2?'<i>✓ checked</i>':TT[id]?'<i>revise</i>':''}</button>`).join('')}
 function showTab(v){const b=document.querySelector(`#tabs button[data-v="${v}"]`);if(b)b.click()}
 

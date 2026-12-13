@@ -155,3 +155,9 @@ Real limit problems, solved the way you think in an exam:
 12 problem types (new numbers each time): plug in, quotient, difference of squares, factor a quadratic, conjugate, ∞/∞ same degree, degree rule, sin(ax)/(bx), (xⁿ − aⁿ)/(x − a), number ÷ 0 (one-sided), |x − a|/(x − a), algebra of limits.
 
 Toolbox (9): read the form, algebra of limits, polynomials are continuous, factor and cancel, conjugate, limits at infinity, sin x / x → 1, sandwich theorem, (xⁿ − aⁿ)/(x − a), left and right limits.
+
+## Limit Solver — Stage B (harder, exam style)
+
+9 more problem types: squeeze theorem (x² sin(1/x)), (eᵃˣ − 1)/(bx), ln(1 + ax)/(bx), (aˣ − bˣ)/x, 1^∞ with the e-limit (x → 0 and x → ∞), (1 − cos ax)/x², greatest integer [x] at whole numbers, (eᵃˣ − eᵇˣ)/x, tan(ax)/sin(bx).
+
+5 new Toolbox entries: (eˣ − 1)/x → 1 and (aˣ − 1)/x → ln a, ln(1 + x)/x → 1, the e-limit, (1 − cos x)/x² → ½, greatest integer [x].
