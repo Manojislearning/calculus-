@@ -161,3 +161,10 @@ Toolbox (9): read the form, algebra of limits, polynomials are continuous, facto
 9 more problem types: squeeze theorem (x² sin(1/x)), (eᵃˣ − 1)/(bx), ln(1 + ax)/(bx), (aˣ − bˣ)/x, 1^∞ with the e-limit (x → 0 and x → ∞), (1 − cos ax)/x², greatest integer [x] at whole numbers, (eᵃˣ − eᵇˣ)/x, tan(ax)/sin(bx).
 
 5 new Toolbox entries: (eˣ − 1)/x → 1 and (aˣ − 1)/x → ln a, ln(1 + x)/x → 1, the e-limit, (1 − cos x)/x² → ½, greatest integer [x].
+
+## Limit Solver — Stage C (proofs, exam, hints, mistakes)
+
+- **Set C · ε–δ proofs:** straight line (δ = ε/|m|), x² (δ = min(1, ε/K)), x·sin(1/x) (δ = ε/c). Each proof is built step by step, and you choose the correct check line. The Toolbox has the ε–δ definition with a band picture and a 5-step recipe.
+- **Hint ladder:** on every step. Hint 1 names the tool, hint 2 gives the key idea, hint 3 shows the line.
+- **Mistakes notebook:** every wrong step is saved with the right line. From each entry you can revise its tool, retry a similar problem, or tick it off.
+- **Exam mode:** 5 random problems from Sets A and B, with no hints, no tool chips and no "why" explanations. You get one try per step. The result screen lists your slips and the tools to revise.

@@ -151,8 +151,9 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 <section id="vSolve" class="hide">
   <div class="panel solvehead"><h2>Limit Solver</h2><p>Real limit problems, solved the way a mathematician thinks.</p>
     <ol class="how"><li><b>First look:</b> plug in and read the form.</li><li><b>Ways to think:</b> pick a strategy. Every choice is explained.</li><li><b>Step by step:</b> you choose each line. Tap a theorem to learn it, then come back to the same step.</li></ol>
-    <button class="btn" id="svRand">Random problem</button></div>
+    <div class="svbtns"><button class="btn" id="svRand">Random problem</button><button class="btn ghost" id="svExam">Exam mode: 5 problems, no hints</button></div><p id="svExLast" class="svstat"></p></div>
   <div class="panel"><h2>Problems</h2><p>New numbers every time you play one.</p><div id="svList" class="svlist"></div></div>
+  <div class="panel"><h2>Mistakes notebook</h2><p>Every step you got wrong. Revise the tool, retry, then tick it off.</p><div id="svMist"></div></div>
   <div class="panel"><h2>Toolbox</h2><p>Every theorem and method the problems use. Learn one, check it, then practise it.</p><div id="svTools" class="svtools grid"></div></div>
 </section>
 
@@ -364,7 +365,15 @@ main{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inse
 .paper.mini{margin-top:6px;padding-top:2px;padding-bottom:4px}.paper.mini .pl{min-height:36px}
 .pm{max-width:100%;overflow-x:auto}.paper .frc{white-space:nowrap}.paper.mini .pl{font-size:clamp(15px,4.4vw,19px)}.paper.mini .frc{font-size:.85em}.paper.mini .pm{overflow-x:visible}
 .solvehead .how{margin:0 0 14px;padding-left:20px}.solvehead .how li{margin:6px 0}
-.svlist{display:grid;gap:8px}.svset{margin:10px 0 0;font-size:15px;color:var(--mute)}
+.svlist{display:grid;gap:8px}
+.svbtns{display:grid;gap:8px}
+.hintrow{margin-top:12px}.hintbtn{all:unset;cursor:pointer;box-sizing:border-box;min-height:44px;padding:8px 14px;border-radius:12px;border:2px dashed #e9a23b;font-weight:900;color:#a86400}
+:root[data-theme=dark] .hintbtn{color:#f2c46b}
+.hintbox{margin-top:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#e9a23b 16%,var(--card));font-size:15px;line-height:1.4}
+.mist{padding:12px;border-radius:14px;border:2px solid var(--line);margin-top:10px}.mq{font-weight:900;font-size:17px;overflow-x:auto}.ms{font-size:14px;color:var(--mute);margin-top:4px}
+.mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.xres{display:grid;gap:8px;margin-top:10px}.xr{padding:10px 12px;border-radius:14px;border:2px solid var(--line)}.xr.ok{border-color:var(--ok)}.xr.no{border-color:var(--no)}
+.xq{font-weight:800;overflow-x:auto}.xm{font-size:14px;color:var(--mute);margin-top:4px}.svset{margin:10px 0 0;font-size:15px;color:var(--mute)}
 .svitem{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);min-height:56px}
 .svn{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#1f7fbf;color:#fff;font-weight:900}
 .svt{flex:1}.svt b{display:block}.svt small{color:var(--mute);font-size:13px}
@@ -1823,10 +1832,65 @@ PROBS.push(
 );
 PROBS.forEach(p=>{if(!p.tools){const i=p.mk();p.tools=[...new Set(i.ways.filter(w=>w.ok).map(w=>w.tool).concat(i.steps.map(s=>s.tool).filter(Boolean)))]}});
 
+
+/* ---------- Limit Solver Stage C: ε–δ proofs ---------- */
+TOOLS.eps={n:'ε–δ definition of a limit',kind:'Definition',c:'#7a3fbf',st:'lim<sub>x→a</sub> f(x) = L means: for every ε > 0 there is a δ > 0 with 0 < |x − a| < δ ⇒ |f(x) − L| < ε.',
+ learn:[{say:'"The limit is L" is a promise: f(x) can be made as close to L as anyone asks.',pic:{html:bigm('|f(x) − L| &lt; ε','ε = how close they ask (any size &gt; 0)')}},
+  {say:'You answer with a δ: keep x this close to a, and the promise holds.',pic:{html:bigm('0 &lt; |x − a| &lt; δ ⇒ |f(x) − L| &lt; ε')}},
+  {say:'Picture: an ε band around L (orange). Inside the δ window around a, the graph stays inside the band.',pic:G([0,4,0,7],{curves:[{f:x=>x+2,c:'#7a3fbf'},{f:x=>4.6,c:'#e9a23b'},{f:x=>3.4,c:'#e9a23b'}],v:2,dots:[[2,4,'#2b2118']]})},
+  {say:'The recipe for every proof.',pic:{html:flow([['1','start from |f(x) − L|','#7a3fbf'],['2','make |x − a| appear','#7a3fbf'],['3','bound anything else','#7a3fbf'],['4','choose δ','#7a3fbf'],['5','check: |x − a| &lt; δ ⇒ &lt; ε','#7a3fbf']])}},
+  {say:'Example: f(x) = 3x − 1 at a = 2, L = 5.',pic:{html:bigm('|3x − 1 − 5| = 3|x − 2| &lt; ε ⇐ |x − 2| &lt; ε/3','choose δ = ε/3')}}],
+ check:[()=>{const m=ri(2,5),d0=pick([0.01,0.02,0.05]),e=+(m*d0).toFixed(2);return{type:'num',q:`f(x) = ${m}x + 1, ε = ${e}. Largest δ that works?`,ans:d0,disp:String(d0),why:`δ = ε/${m} = ${d0}.`}},
+  ()=>({type:'tf',q:'In ε–δ, you choose ε and the challenger chooses δ.',ans:1,why:'The other way round: ε is given (any size), you choose δ.'})]};
+
+const EPSW=()=>[W('Start from |f(x) − L| and make |x − a| appear',1,'That is the ε–δ recipe: turn the distance from L into the distance from a.','eps'),W('Plug in x = a and get L',0,'That finds L. It does not prove the promise for every ε.','forms'),W('Make a table of values near a',0,'A table suggests the answer. It cannot cover every ε.','eps')];
+PROBS.push(
+ {id:'e1',n:'ε–δ: a straight line',set:'C',ex:'prove lim x→2 (3x − 1) = 5',mk:()=>{const m=pick([-5,-4,-3,-2,2,3,4,5]),c=ri(-5,5),a=ri(-3,4),L=m*a+c,M=Math.abs(m),f=poly([[m,1],[c,0]]),X=xma(a),FL=`|f(x) − ${pr(L)}|`,d0=pick([0.01,0.02,0.05,0.1]),e=+(M*d0).toFixed(2);
+  return{proof:1,q:`Prove: ${LIMH(neg(a),`(${f})`)} = ${neg(L)}`,at:neg(a),look:null,ways:EPSW(),
+   steps:[SS(`Start from |f(x) − L| and simplify.`,MC(`${M}|${X}|`,[`${M}|${xma(-a)}|`,`|${X}| + ${Math.abs(c)}`]),`${FL} = |${poly([[m,1],[-m*a,0]])}| = ${M}|${X}|`,'eps','make |x − a| appear'),
+    SS('We want this &lt; ε. So we need',MC(`|${X}| &lt; ε/${M}`,[`|${X}| &lt; ${M}ε`,`|${X}| &lt; ε − ${M}`]),`${M}|${X}| &lt; ε ⇔ |${X}| &lt; ε/${M}`,'eps','aim for &lt; ε'),
+    SS('So choose',MC(`δ = ε/${M}`,[`δ = ${M}ε`,'δ = ε']),`Choose δ = ε/${M}.`,'eps','choose δ'),
+    SS('Write the check (the direction matters).',MC(`0 &lt; |${X}| &lt; δ ⇒ ${FL} = ${M}|${X}| &lt; ${M}·ε/${M} = ε`,[`${FL} &lt; ε ⇒ |${X}| &lt; δ`,`|${X}| &lt; ε ⇒ ${FL} &lt; δ`]),`0 &lt; |${X}| &lt; δ ⇒ ${FL} &lt; ${M}δ = ε &nbsp;∎`,'eps','the check ∎'),
+    SS(`Try it with numbers: if ε = ${e}, then δ =`,NUM(d0,String(d0)),`ε = ${e} → δ = ${d0}`,null,'a number check')],
+   ans:`δ = ε/${M}`,rem:'Straight line: |f(x) − L| = |m||x − a|, so δ = ε/|m|.'}}},
+ {id:'e2',n:'ε–δ: x²',set:'C',ex:'prove lim x→3 x² = 9',mk:()=>{const a=nz(-3,4),A=Math.abs(a),K=2*A+1,X=xma(a),Y=xma(-a),FL=`|x² − ${a*a}|`;
+  return{proof:1,q:`Prove: ${LIMH(neg(a),'x²')} = ${a*a}`,at:neg(a),look:null,ways:EPSW(),
+   steps:[SS('Start from |f(x) − L| and factor.',MC(`|${X}| · |${Y}|`,[`|${X}|²`,`|${X}| + |${Y}|`]),`${FL} = |${X}| · |${Y}|`,'fact','difference of squares'),
+    SS(`|${Y}| changes with x, so keep x near ${neg(a)}: first ask |${X}| &lt; 1. Then x is between ${neg(a-1)} and ${neg(a+1)}, so |${Y}| is less than`,NUM(K),`|${X}| &lt; 1 ⇒ |${Y}| &lt; ${K}`,'eps','bound the other factor'),
+    SS(`So ${FL} &lt; ${K}|${X}|. To make it &lt; ε we need`,MC(`|${X}| &lt; ε/${K}`,[`|${X}| &lt; ${K}ε`,`|${X}| &lt; ε`]),`${K}|${X}| &lt; ε ⇔ |${X}| &lt; ε/${K}`,'eps','aim for &lt; ε'),
+    SS(`We used two conditions: |${X}| &lt; 1 and |${X}| &lt; ε/${K}. A δ that gives both:`,MC(`δ = min(1, ε/${K})`,[`δ = ε/${K}`,`δ = max(1, ε/${K})`]),`Choose δ = min(1, ε/${K}).`,'eps','two conditions ⇒ min'),
+    SS('Write the check.',MC(`0 &lt; |${X}| &lt; δ ⇒ ${FL} &lt; ${K} · ε/${K} = ε`,[`${FL} &lt; ε ⇒ |${X}| &lt; δ`,`|${X}| &lt; 1 ⇒ ${FL} &lt; 1`]),`0 &lt; |${X}| &lt; δ ⇒ ${FL} &lt; ${K}|${X}| &lt; ε &nbsp;∎`,'eps','the check ∎')],
+   ans:`δ = min(1, ε/${K})`,rem:'Curved f: bound the extra factor first (|x − a| &lt; 1), then δ = min(1, ε/K).'}}},
+ {id:'e3',n:'ε–δ: x sin(1/x)',set:'C',ex:'prove lim x→0 x sin(1/x) = 0',mk:()=>{const c=ri(1,4),C=c===1?'':c,fn=pick(['sin','cos']),F=`${C}x ${fn}(1/x)`,dE=c===1?'ε':`ε/${c}`;
+  return{proof:1,q:`Prove: ${LIMH('0',F)} = 0`,at:'0',look:null,ways:EPSW(),
+   steps:[SS('Start from |f(x) − 0|.',MC(`${C}|x| · |${fn}(1/x)|`,[`${C}|x| + |${fn}(1/x)|`,`${C}|${fn} x|`]),`|${F} − 0| = ${C}|x| · |${fn}(1/x)|`,'eps','start from |f(x) − L|'),
+    SS(`|${fn}(1/x)| ≤ 1, so the whole thing is`,MC(`≤ ${C}|x|`,[`≤ ${c}`,`≤ ${C}|x|²`]),`≤ ${C}|x|`,'squeeze','|sin|, |cos| ≤ 1'),
+    SS('To make it &lt; ε, choose',MC(`δ = ${dE}`,[`δ = ${c}ε`,'δ = 1']),`Choose δ = ${dE}.`,'eps','choose δ'),
+    SS('Write the check.',MC(`0 &lt; |x| &lt; δ ⇒ |f(x)| ≤ ${C}|x| &lt; ${C}δ = ε`,[`|f(x)| &lt; ε ⇒ |x| &lt; δ`,`|x| &lt; ε ⇒ |f(x)| &lt; δ`]),`0 &lt; |x| &lt; δ ⇒ |f(x)| &lt; ${c===1?'δ':c+'δ'} = ε &nbsp;∎`,'eps','the check ∎')],
+   ans:`δ = ${dE}`,rem:'Bounded × |x|: |f(x)| ≤ c|x|, so δ = ε/c.'}}}
+);
+PROBS.forEach(p=>{if(!p.tools){const i=p.mk();p.tools=[...new Set(i.ways.filter(w=>w.ok).map(w=>w.tool).concat(i.steps.map(s=>s.tool).filter(Boolean)))]}});
+
+/* ---- hint ladder, mistakes notebook, exam mode ---- */
+function svHint(){const s=SV.P.steps[SV.i],T0=s.tool&&TOOLS[s.tool];SV.hl++;let h;
+ if(SV.hl===1)h=`<b>Hint 1:</b> ${T0?`This step uses <b>${T0.n}</b>.`:'Nothing new here: use the line just above.'}`;
+ else if(SV.hl===2)h=`<b>Hint 2:</b> Key idea: <b>${s.note||''}</b>.${T0?'<br>'+T0.st:''}`;
+ else{if(s.ask.type==='mc')document.querySelectorAll('#lbody .opt').forEach((o,i)=>{o.classList.toggle('good',i===s.ask.ans);o.disabled=true});return svStepDone(true)}
+ $('#svHintBox').insertAdjacentHTML('beforeend',`<div class="hintbox">${h}</div>`);$('#svHint').textContent=SV.hl===1?'Hint 2 of 3':'Show the line (hint 3)'}
+function mistake(){const s=SV.P.steps[SV.i];S.solve=S.solve||{done:{},tools:{}};const M=S.solve.mist=S.solve.mist||[];
+ if(M.some(m=>m.pid===SV.pid&&m.q===SV.P.q&&m.say===s.say))return;
+ M.unshift({pid:SV.pid,q:SV.P.q,say:s.say,line:s.line,tool:s.tool,d:today()});if(M.length>40)M.length=40;save()}
+function startExam(){const list=shuf(PROBS.filter(p=>p.set!=='C').map(p=>p.id)).slice(0,5);svStart(list[0],{list,k:0,res:[]})}
+function xEnd(){const X=SV.exam,clean=X.res.filter(r=>!r.miss).length;$('#prog').style.width='100%';$('#combo').textContent='';
+ if(!X.paid){X.paid=1;X.xp=X.res.length+clean*3;S.xp+=X.xp;S.dayXp+=X.xp;const t=today();if(S.last!==t){S.streak=S.last===yesterday()?S.streak+1:1;S.last=t}
+  S.solve=S.solve||{done:{},tools:{}};S.solve.exams=S.solve.exams||[];S.solve.exams.unshift({d:t,s:clean,n:X.res.length});if(S.solve.exams.length>20)S.solve.exams.length=20;save();if(clean===X.res.length)confetti()}
+ $('#lbody').innerHTML=`<div class="kind">EXAM RESULT</div><div class="done">${delta(clean>=4?'happy':'wow',88)}<h2>${clean} of ${X.res.length} clean</h2><p>+${X.xp} XP · no hints used</p></div><div class="xres">${X.res.map(r=>`<div class="xr ${r.miss?'no':'ok'}"><div class="xq">${r.q} <b>= ${r.ans}</b></div><div class="xm">${r.miss?`${r.miss} slip${r.miss>1?'s':''}. Revise:`:'Clean ✓'}</div>${r.miss?`<div class="svtools">${r.tools.map(t=>tChip(t,'Revise')).join('')}</div>`:''}</div>`).join('')}</div>`;
+ setFoot('good','Back to problems',()=>{close();showTab('vSolve')},'<button class="flagbtn" id="xAgain">New exam</button>');$('#xAgain').onclick=startExam}
+
 /* ---- solver engine ---- */
 let SV=null;
 const svNote=t=>noteOf(t);
-function svStart(pid){const pr0=PROBS.find(p=>p.id===pid),P=pr0.mk();SV={pid,P,ph:P.look==null?'ways':'look',i:0,lines:[],miss:0,help:0,tried:{},tool:null,ans:null};
+function svStart(pid,ex){const pr0=PROBS.find(p=>p.id===pid),P=pr0.mk();SV={pid,P,ph:P.look==null?'ways':'look',i:0,lines:[],miss:0,help:0,tried:{},tool:null,ans:null,exam:ex||null,hl:0};
  L={mode:'solve',u:-1,cards:[],q:[],done:0,total:1,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};cur=null;open();svRender()}
 function svToolOpen(id,standalone){if(standalone){SV={standalone:1,tool:null};L={mode:'solve',u:-1,cards:[],q:[],done:0,total:1,right:0,wrong:0,combo:0,best:0,xp:0,retried:new Set()};cur=null;open()}
  SV.tool={id,i:0,ph:'learn'};svRender()}
@@ -1834,27 +1898,28 @@ function svProg(){const P=SV.P,tot=(P.look==null?0:1)+1+P.steps.length;let at=SV
 const tChip=(id,pre)=>id&&TOOLS[id]?`<button class="tchip" data-t="${id}" style="--tc:${TOOLS[id].c}"><span>${pre||'Uses'}: <b>${TOOLS[id].n}</b></span><i>Learn / revise</i></button>`:'';
 const svPaper=(all)=>SV.lines.length?`<div class="paper${all?' full':''}">${SV.lines.map((r,j)=>`<div class="pl${!all&&j===SV.lines.length-1&&SV.fresh?' now':''}${all?' seq':''}" style="${all?'animation-delay:'+(j*.4)+'s':''}"><span class="pm">${r.m}</span><span class="pn">${r.n}</span></div>`).join('')}</div>`:'';
 const svPad=()=>`<div class="disp" id="sdisp" aria-live="polite"></div><div class="pad spad">${['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','',''].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'delete':k}">${k}</button>`:'<span></span>').join('')}</div>`;
-function svRender(){cancelAnimationFrame(PICRAF);hardReset(false);$('#combo').textContent='';$('#lbody').scrollTop=0;if(SV.tool)return tvRender();const P=SV.P;svProg();
- if(SV.ph==='look'){$('#lbody').innerHTML=`<div class="kind">FIRST LOOK · PLUG IN</div><div class="probq">${P.q}</div><p class="svp">${P.at==='∞'?'Before any trick, let x grow without end. What form do you get?':`Before any trick, put x = ${P.at} in. What do you get?`}</p><div class="ch">${(P.lookCh||FORMS).map((f,i)=>`<button class="opt" data-f="${i}">${f}</button>`).join('')}</div><div class="svtools">${tChip('forms','Help')}</div>`;setFoot('','Tap an answer',null);return}
- if(SV.ph==='ways'){$('#lbody').innerHTML=`<div class="kind">WAYS TO THINK</div><div class="probq">${P.q}</div><p class="svp">Which way would you try? Tap one to see if it works.</p><div class="ways">${P.ways.map((w,i)=>{const t=SV.tried[i];return `<div class="way${t?(w.ok?' ok':' no'):''}"><button class="opt wopt" data-w="${i}">${w.t}</button>${t?`<div class="wfb"><b>${w.ok?'This works.':'Not this time.'}</b> ${w.why}</div>`:''}<div class="wtool">${tChip(w.tool,'What is this')}</div></div>`}).join('')}</div>`;
-  const good=P.ways.some((w,i)=>w.ok&&SV.tried[i]);setFoot(good?'good':'',good?'Let’s solve it →':'Pick a way',good?()=>{SV.ph='step';SV.i=0;svRender()}:null);return}
- if(SV.ph==='step'){const s=P.steps[SV.i],n=P.steps.length;SV.ans=null;
-  $('#lbody').innerHTML=`<div class="kind">STEP ${SV.i+1} OF ${n}</div><div class="recap">${P.q}</div>${svPaper(false)}<p class="svp">${s.say}</p>${s.ask.type==='mc'?`<div class="ch">${s.ask.ch.map((c,i)=>`<button class="opt" data-s="${i}">${c}</button>`).join('')}</div>`:svPad()}<div class="svtools">${tChip(s.tool)}</div>`;SV.fresh=0;
+function svRender(){cancelAnimationFrame(PICRAF);hardReset(false);$('#combo').textContent='';$('#lbody').scrollTop=0;if(SV.tool)return tvRender();if(SV.ph==='xend')return xEnd();const P=SV.P;svProg();const XP0=SV.exam?`EXAM ${SV.exam.k+1} OF ${SV.exam.list.length} · `:'';
+ if(SV.ph==='look'){$('#lbody').innerHTML=`<div class="kind">${XP0}FIRST LOOK · PLUG IN</div><div class="probq">${P.q}</div><p class="svp">${P.at==='∞'?'Before any trick, let x grow without end. What form do you get?':`Before any trick, put x = ${P.at} in. What do you get?`}</p><div class="ch">${(P.lookCh||FORMS).map((f,i)=>`<button class="opt" data-f="${i}">${f}</button>`).join('')}</div>${SV.exam?'':`<div class="svtools">${tChip('forms','Help')}</div>`}`;setFoot('','Tap an answer',null);return}
+ if(SV.ph==='ways'){$('#lbody').innerHTML=`<div class="kind">${XP0}${P.proof?'HOW TO PROVE IT':'WAYS TO THINK'}</div><div class="probq">${P.q}</div><p class="svp">${SV.exam?'Pick the way you would use. One try.':'Which way would you try? Tap one to see if it works.'}</p><div class="ways">${P.ways.map((w,i)=>{const t=SV.tried[i];return `<div class="way${t?(w.ok?' ok':' no'):''}"><button class="opt wopt" data-w="${i}">${w.t}</button>${t?`<div class="wfb"><b>${w.ok?'This works.':'Not this time.'}</b> ${SV.exam?'':w.why}</div>`:''}${SV.exam?'':`<div class="wtool">${tChip(w.tool,'What is this')}</div>`}</div>`}).join('')}</div>`;
+  const good=SV.exam?Object.keys(SV.tried).length>0:P.ways.some((w,i)=>w.ok&&SV.tried[i]);setFoot(good?'good':'',good?(SV.exam?'Solve →':'Let’s solve it →'):'Pick a way',good?()=>{SV.ph='step';SV.i=0;svRender()}:null);return}
+ if(SV.ph==='step'){const s=P.steps[SV.i],n=P.steps.length;SV.ans=null;SV.hl=0;
+  $('#lbody').innerHTML=`<div class="kind">${XP0}STEP ${SV.i+1} OF ${n}</div><div class="recap">${P.q}</div>${svPaper(false)}<p class="svp">${s.say}</p>${s.ask.type==='mc'?`<div class="ch">${s.ask.ch.map((c,i)=>`<button class="opt" data-s="${i}">${c}</button>`).join('')}</div>`:svPad()}${SV.exam?'':`<div class="hintrow"><button class="hintbtn" id="svHint">Hint 1 of 3</button></div><div id="svHintBox"></div><div class="svtools">${tChip(s.tool)}</div>`}`;SV.fresh=0;
   setFoot('',s.ask.type==='mc'?'Tap the next line':'Check',null);return}
- if(SV.ph==='done'){const xp=SV.miss?4:6;if(!SV.paid){SV.paid=1;S.xp+=xp;S.dayXp+=xp;const t=today();if(S.last!==t){S.streak=S.last===yesterday()?S.streak+1:1;S.last=t}S.solve=S.solve||{done:{},tools:{}};S.solve.done[SV.pid]=(S.solve.done[SV.pid]||0)+1;save()}
-  $('#lbody').innerHTML=`<div class="kind">SOLVED</div><div class="svans">${P.q} <b>= ${P.ans}</b></div>${svPaper(true)}<div class="rem"><b>Remember</b>${P.rem}</div><div class="svtools">${PROBS.find(p=>p.id===SV.pid).tools.map(t=>tChip(t,'Used')).join('')}</div><p class="svstat">+${xp} XP · ${SV.miss?SV.miss+' slip'+(SV.miss>1?'s':'')+' on the way':'no slips'}${SV.help?' · '+SV.help+' shown':''}</p>`;
+ if(SV.ph==='done'){if(SV.exam){const X=SV.exam,pr1=PROBS.find(p=>p.id===SV.pid);X.res.push({pid:SV.pid,miss:SV.miss,q:P.q,ans:P.ans,tools:pr1.tools});X.k++;if(X.k<X.list.length)return svStart(X.list[X.k],X);SV.ph='xend';return xEnd()}const xp=SV.miss?4:6;if(!SV.paid){SV.paid=1;S.xp+=xp;S.dayXp+=xp;const t=today();if(S.last!==t){S.streak=S.last===yesterday()?S.streak+1:1;S.last=t}S.solve=S.solve||{done:{},tools:{}};S.solve.done[SV.pid]=(S.solve.done[SV.pid]||0)+1;save()}
+  $('#lbody').innerHTML=`<div class="kind">SOLVED</div><div class="svans">${P.proof?`${P.q}<br><b>Proved ∎ with ${P.ans}</b>`:`${P.q} <b>= ${P.ans}</b>`}</div>${svPaper(true)}<div class="rem"><b>Remember</b>${P.rem}</div><div class="svtools">${PROBS.find(p=>p.id===SV.pid).tools.map(t=>tChip(t,'Used')).join('')}</div><p class="svstat">+${xp} XP · ${SV.miss?SV.miss+' slip'+(SV.miss>1?'s':'')+' on the way':'no slips'}${SV.help?' · '+SV.help+' shown':''}</p>`;
   setFoot('good','Try a similar one →',()=>svStart(SV.pid),'<button class="flagbtn" id="svBack">Back to problems</button>');$('#svBack').onclick=()=>{close();showTab('vSolve')};if(!SV.miss)confetti()}}
 function svStepDone(shown){const s=SV.P.steps[SV.i];SV.lines.push({m:s.line,n:s.note||svNote(s.say)});SV.fresh=1;if(shown)SV.help++;
  const last=SV.i===SV.P.steps.length-1;
- setFoot('good',last?'See the answer →':'Next step →',()=>{if(last)SV.ph='done';else SV.i++;svRender()},`<h3>${shown?'Here it is.':pick(['Yes.','Right.','That’s the line.','Exactly.'])}</h3><div class="paper mini"><div class="pl now"><span class="pm">${s.line}</span></div></div>`)}
-function svWrong(why){SV.miss++;tone(false);const s=SV.P.steps[SV.i];setFoot('bad','Show me',()=>{if(s.ask.type==='mc')document.querySelectorAll('#lbody .opt').forEach((o,i)=>{o.classList.toggle('good',i===s.ask.ans);o.disabled=true});svStepDone(true)},`<h3>Not this one.</h3><p>${why||'Read the step again, then try another.'}${s.tool?' Stuck? Tap the tool below.':''}</p>`)}
+ setFoot('good',last?'See the answer →':'Next step →',()=>{if(last)SV.ph='done';else SV.i++;svRender()},`<h3>${shown?(SV.exam?'Not this one. The right line:':'Here it is.'):pick(['Yes.','Right.','That’s the line.','Exactly.'])}</h3><div class="paper mini"><div class="pl now"><span class="pm">${s.line}</span></div></div>`)}
+function svWrong(why){SV.miss++;tone(false);const s=SV.P.steps[SV.i];mistake();if(SV.exam){if(s.ask.type==='mc')document.querySelectorAll('#lbody .opt').forEach((o,i)=>{o.classList.toggle('good',i===s.ask.ans);o.disabled=true});return svStepDone(true)}setFoot('bad','Show me',()=>{if(s.ask.type==='mc')document.querySelectorAll('#lbody .opt').forEach((o,i)=>{o.classList.toggle('good',i===s.ask.ans);o.disabled=true});svStepDone(true)},`<h3>Not this one.</h3><p>${why||'Read the step again, then try another.'}${s.tool?' Stuck? Tap the tool below.':''}</p>`)}
 document.addEventListener('click',e=>{if(!L||L.mode!=='solve'||!SV||!e.target.closest('#lesson'))return;
  const tc=e.target.closest('.tchip');if(tc&&!SV.tool){SV.tool={id:tc.dataset.t,i:0,ph:'learn'};svRender();return}
  if(SV.tool)return tvClick(e);
+ if(e.target.closest('#svHint')&&SV.ph==='step'&&!/good/.test($('#foot').className)){svHint();return}
  const P=SV.P;
  const f=e.target.closest('.opt[data-f]');if(f&&SV.ph==='look'&&!SV.lookDone){const i=+f.dataset.f,ok=i===P.look;SV.lookDone=1;document.querySelectorAll('.opt[data-f]').forEach((o,j)=>{o.classList.toggle('good',j===P.look);if(j===i&&!ok)o.classList.add('bad');o.disabled=true});tone(ok);if(!ok)SV.miss++;
-  setFoot(ok?'good':'bad','Ways to think →',()=>{SV.ph='ways';svRender()},`<h3>${ok?'Right':'Not quite'}: ${(P.lookCh||FORMS)[P.look]}</h3><p>${P.plug}<br>${P.lookWhy||FORMWHY[P.look]}</p>`);return}
- const w=e.target.closest('.wopt');if(w&&SV.ph==='ways'){const i=+w.dataset.w;if(!SV.tried[i]){SV.tried[i]=1;const ok=P.ways[i].ok;tone(ok);if(!ok)SV.miss++}svRender();return}
+  setFoot(ok?'good':'bad','Ways to think →',()=>{SV.ph='ways';svRender()},`<h3>${ok?'Right':'Not quite'}: ${(P.lookCh||FORMS)[P.look]}</h3><p>${P.plug}${SV.exam?'':'<br>'+(P.lookWhy||FORMWHY[P.look])}</p>`);return}
+ const w=e.target.closest('.wopt');if(w&&SV.ph==='ways'){if(SV.exam&&Object.keys(SV.tried).length)return;const i=+w.dataset.w;if(!SV.tried[i]){SV.tried[i]=1;const ok=P.ways[i].ok;tone(ok);if(!ok)SV.miss++}svRender();return}
  const o=e.target.closest('.opt[data-s]');if(o&&SV.ph==='step'&&!o.disabled&&!/good/.test($('#foot').className)){const s=P.steps[SV.i],i=+o.dataset.s;if(i===s.ask.ans){o.classList.add('good');document.querySelectorAll('#lbody .opt').forEach(x=>x.disabled=true);tone(true);svStepDone(false)}else{o.classList.add('bad');o.disabled=true;svWrong()}return}
  const k=e.target.closest('.spad button');if(k&&SV.ph==='step'&&!/good/.test($('#foot').className))svKey(k.dataset.k)});
 function svKey(k){const d=$('#sdisp');if(!d)return;let v=d.textContent;if(k==='⌫')v=v.slice(0,-1);else if(v.length<9)v+=k;d.textContent=v;
@@ -1889,9 +1954,12 @@ function tvNumReady(v){const tv=SV.tool,q=tv.qs[tv.ci];setFoot('','Check',v&&v!=
 
 /* ---- Solve tab ---- */
 function renderSolve(){const D=(S.solve&&S.solve.done)||{},TT=(S.solve&&S.solve.tools)||{};
- const SETN={A:'Set A · Core methods',B:'Set B · Harder, exam style'};let lastSet='';
+ const SETN={A:'Set A · Core methods',B:'Set B · Harder, exam style',C:'Set C · ε–δ proofs'};let lastSet='';
  $('#svList').innerHTML=PROBS.map((p,i)=>(p.set!==lastSet?`<h3 class="svset">${SETN[lastSet=p.set]}</h3>`:'')+`<button class="svitem" data-p="${p.id}"><span class="svn">${i+1}</span><span class="svt"><b>${p.n}</b><small>${p.ex}</small></span>${D[p.id]?`<span class="svd">✓ ${D[p.id]}</span>`:'<span class="svd new">new</span>'}</button>`).join('');
- $('#svTools').innerHTML=Object.entries(TOOLS).map(([id,t])=>`<button class="svtool" data-t="${id}" style="--tc:${t.c}"><small>${t.kind}</small><b>${t.n}</b>${TT[id]===2?'<i>✓ checked</i>':TT[id]?'<i>revise</i>':''}</button>`).join('')}
+ renderMist();$('#svTools').innerHTML=Object.entries(TOOLS).map(([id,t])=>`<button class="svtool" data-t="${id}" style="--tc:${t.c}"><small>${t.kind}</small><b>${t.n}</b>${TT[id]===2?'<i>✓ checked</i>':TT[id]?'<i>revise</i>':''}</button>`).join('')}
+function renderMist(){const M=(S.solve&&S.solve.mist)||[],E=(S.solve&&S.solve.exams)||[];
+ $('#svExLast').textContent=E.length?`Last exam: ${E[0].s} of ${E[0].n} clean`+(E.length>1?` · best: ${Math.max(...E.map(x=>x.s))} of 5`:''):'';
+ $('#svMist').innerHTML=M.length?M.map((m,j)=>`<div class="mist"><div class="mq">${m.q}</div><div class="ms">${m.say}</div><div class="paper mini"><div class="pl now"><span class="pm">${m.line}</span></div></div><div class="mrow">${m.tool&&TOOLS[m.tool]?tChip(m.tool,'Revise'):''}<button class="flagbtn" data-r="${m.pid}">Retry a similar one</button><button class="flagbtn" data-g="${j}">Got it ✓</button></div></div>`).join(''):'<p class="svstat">No mistakes yet. Slip on a step and it lands here.</p>'}
 function showTab(v){const b=document.querySelector(`#tabs button[data-v="${v}"]`);if(b)b.click()}
 
 const TRK={gra:{list:GRA,cp:'gc',name:'Graph School',head:'#0b4f3a',title:'Read graphs from zero',sub:'Start here if graphs feel hard. Pictures, one step at a time.',done:'Graph School cleared! Every graph in calculus will feel easier now.'},
@@ -2278,7 +2346,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.que
 $('#snd').textContent='Sound: '+(S.sound?'on':'off');$('#snd').onclick=()=>{S.sound=S.sound?0:1;save();$('#snd').textContent='Sound: '+(S.sound?'on':'off')};
 header();map();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-$('#svList').addEventListener('click',e=>{const b=e.target.closest('.svitem');if(b)svStart(b.dataset.p)});$('#svTools').addEventListener('click',e=>{const b=e.target.closest('.svtool');if(b)svToolOpen(b.dataset.t,1)});$('#svRand').onclick=()=>svStart(pick(PROBS).id);
+$('#svList').addEventListener('click',e=>{const b=e.target.closest('.svitem');if(b)svStart(b.dataset.p)});$('#svTools').addEventListener('click',e=>{const b=e.target.closest('.svtool');if(b)svToolOpen(b.dataset.t,1)});$('#svRand').onclick=()=>svStart(pick(PROBS).id);$('#svExam').onclick=startExam;$('#svMist').addEventListener('click',e=>{const t=e.target.closest('.tchip');if(t)return svToolOpen(t.dataset.t,1);const r=e.target.closest('[data-r]');if(r)return svStart(r.dataset.r);const g=e.target.closest('[data-g]');if(g){S.solve.mist.splice(+g.dataset.g,1);save();renderMist()}});
 window.__U=U;window.__PROBS=PROBS;window.__TOOLS=TOOLS;window.__sv=()=>SV;window.__SET=SET;window.__FN=FN;window.__CD=CD;window.__TRG=TRG;window.__LAB=LAB;window.__GRA=GRA;window.__PICS=PICS;window.__KN=KN;window.__NEED=NEED;
 }
 </script>
